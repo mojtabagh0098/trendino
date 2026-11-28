@@ -1,0 +1,652 @@
+/* ==========================================================================
+   Trendino Stories Carousel & Fullscreen Lightbox + Comments Drawer
+   ========================================================================== */
+.tno-stories-wrap {
+	--tno-story-ring-1: #E81327;
+	--tno-story-ring-2: #9D000F;
+	width: 100%;
+	position: relative;
+}
+
+.tno-stories-viewport {
+	overflow-x: auto;
+	overflow-y: hidden;
+	scrollbar-width: none;
+	-ms-overflow-style: none;
+	padding: 8px 4px;
+	cursor: grab;
+	user-select: none;
+}
+
+.tno-stories-viewport::-webkit-scrollbar {
+	display: none;
+}
+
+.tno-stories-viewport.is-dragging {
+	cursor: grabbing;
+}
+
+.tno-stories-track {
+	display: flex;
+	align-items: flex-start;
+	gap: 16px;
+	width: max-content;
+}
+
+.tno-story-item {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 8px;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	flex-shrink: 0;
+	cursor: pointer;
+	font-family: inherit;
+	outline: none;
+}
+
+.tno-story-item__ring {
+	width: 78px;
+	height: 78px;
+	border-radius: 50%;
+	padding: 2.5px;
+	background: linear-gradient(179.61deg, var(--tno-story-ring-1) 3.6%, var(--tno-story-ring-2) 99.66%);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	transition: transform 0.22s ease, opacity 0.22s ease;
+}
+
+.tno-story-item:hover .tno-story-item__ring {
+	transform: scale(1.04);
+}
+
+.tno-story-item.is-viewed .tno-story-item__ring {
+	background: #d1d5db;
+}
+
+.tno-story-item__inner {
+	width: 100%;
+	height: 100%;
+	border-radius: 50%;
+	padding: 3px;
+	background-color: #ffffff;
+	display: block;
+	overflow: hidden;
+}
+
+.tno-story-item__inner img {
+	width: 100%;
+	height: 100%;
+	border-radius: 50%;
+	object-fit: cover;
+	display: block;
+	pointer-events: none;
+}
+
+.tno-story-item__title {
+	font-size: 12.5px;
+	font-weight: 600;
+	color: #374151;
+	line-height: 1.5;
+	max-width: 84px;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	transition: color 0.18s ease;
+}
+
+.tno-story-item:hover .tno-story-item__title,
+.tno-story-item.is-active .tno-story-item__title {
+	color: #03255c;
+	font-weight: 700;
+}
+
+/* ==========================================================================
+   Fullscreen Story Viewer Overlay (Image 2)
+   ========================================================================== */
+.tno-story-modal {
+	position: fixed;
+	inset: 0;
+	z-index: 99998;
+	background: rgba(34, 34, 34, 0.95);
+	backdrop-filter: blur(4px);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 20px;
+}
+
+.tno-story-modal[hidden] {
+	display: none;
+}
+
+.tno-story-modal__close {
+	position: fixed;
+	top: 22px;
+	right: 26px;
+	z-index: 10;
+	width: 38px;
+	height: 38px;
+	border: 0;
+	border-radius: 50%;
+	background: rgba(255, 255, 255, 0.08);
+	color: #ffffff;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	cursor: pointer;
+	transition: background-color 0.2s ease;
+}
+
+.tno-story-modal__close:hover {
+	background: rgba(255, 255, 255, 0.18);
+}
+
+.tno-story-stage {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 36px;
+	width: 100%;
+	max-width: 1200px;
+}
+
+/* Side Preview Cards */
+.tno-story-preview {
+	width: 190px;
+	height: 335px;
+	border-radius: 14px;
+	overflow: hidden;
+	position: relative;
+	background: #111827;
+	opacity: 0.62;
+	cursor: pointer;
+	flex-shrink: 0;
+	border: 0;
+	padding: 0;
+	transition: opacity 0.22s ease, transform 0.22s ease;
+}
+
+.tno-story-preview:hover {
+	opacity: 0.9;
+	transform: scale(1.03);
+}
+
+.tno-story-preview.is-empty {
+	visibility: hidden;
+	pointer-events: none;
+}
+
+.tno-story-preview img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	display: block;
+}
+
+.tno-story-preview::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background: rgba(0, 0, 0, 0.24);
+}
+
+/* Prev / Next Circle Buttons */
+.tno-story-nav-btn {
+	width: 36px;
+	height: 36px;
+	border-radius: 50%;
+	border: 0;
+	background: #ffffff;
+	color: #1f2937;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	cursor: pointer;
+	flex-shrink: 0;
+	box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+	transition: transform 0.18s ease, opacity 0.18s ease;
+}
+
+.tno-story-nav-btn:hover:not(:disabled) {
+	transform: scale(1.08);
+}
+
+.tno-story-nav-btn:disabled {
+	opacity: 0.3;
+	cursor: default;
+}
+
+/* Main Active 9:16 Story Card */
+.tno-story-active {
+	position: relative;
+	width: 365px;
+	max-width: calc(100vw - 32px);
+	height: 648px;
+	max-height: 88vh;
+	border-radius: 18px;
+	overflow: hidden;
+	background: #0f172a;
+	box-shadow: 0 28px 65px rgba(0, 0, 0, 0.55);
+	flex-shrink: 0;
+}
+
+.tno-story-active__media {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+}
+
+.tno-story-active__img,
+.tno-story-active__video {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	display: block;
+}
+
+.tno-story-active::before {
+	content: "";
+	position: absolute;
+	top: 0;
+	left: 0;
+	right: 0;
+	height: 130px;
+	background: linear-gradient(to bottom, rgba(0, 0, 0, 0.55), transparent);
+	z-index: 2;
+	pointer-events: none;
+}
+
+.tno-story-active::after {
+	content: "";
+	position: absolute;
+	bottom: 0;
+	left: 0;
+	right: 0;
+	height: 220px;
+	background: linear-gradient(to top, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.35) 55%, transparent 100%);
+	z-index: 2;
+	pointer-events: none;
+}
+
+/* Segmented Progress Bars */
+.tno-story-bars {
+	position: absolute;
+	top: 14px;
+	left: 14px;
+	right: 14px;
+	z-index: 4;
+	display: flex;
+	gap: 5px;
+}
+
+.tno-story-bar {
+	flex: 1;
+	height: 3px;
+	border-radius: 999px;
+	background: rgba(255, 255, 255, 0.34);
+	overflow: hidden;
+}
+
+.tno-story-bar__fill {
+	height: 100%;
+	width: 0%;
+	background: #ffffff;
+	border-radius: 999px;
+}
+
+.tno-story-bar.is-done .tno-story-bar__fill {
+	width: 100%;
+}
+
+/* Top Toolbar (inside active card, left side in RTL) */
+.tno-story-toolbar {
+	position: absolute;
+	top: 28px;
+	left: 16px;
+	right: 16px;
+	z-index: 4;
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 12px;
+}
+
+.tno-story-tool-btn {
+	border: 0;
+	background: transparent;
+	color: #ffffff;
+	padding: 4px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	cursor: pointer;
+	opacity: 0.92;
+	transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.tno-story-tool-btn:hover {
+	opacity: 1;
+	transform: scale(1.08);
+}
+
+/* Center Video Play Trigger */
+.tno-story-center-play {
+	position: absolute;
+	left: 50%;
+	top: 46%;
+	transform: translate(-50%, -50%);
+	z-index: 4;
+	width: 60px;
+	height: 60px;
+	border-radius: 50%;
+	border: 0;
+	background: rgba(255, 255, 255, 0.35);
+	backdrop-filter: blur(6px);
+	color: #ffffff;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	cursor: pointer;
+	transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.tno-story-center-play[hidden] {
+	display: none;
+}
+
+.tno-story-center-play:hover {
+	transform: translate(-50%, -50%) scale(1.06);
+	background: rgba(255, 255, 255, 0.45);
+}
+
+/* Left-Bottom Vertical Action Icons (Like, Comment, Share) */
+.tno-story-actions {
+	position: absolute;
+	bottom: 20px;
+	left: 14px;
+	z-index: 4;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 14px;
+}
+
+.tno-story-action-btn {
+	border: 0;
+	background: transparent;
+	color: #ffffff;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 4px;
+	padding: 0;
+	cursor: pointer;
+	font-family: inherit;
+	transition: transform 0.18s ease;
+}
+
+.tno-story-action-btn:hover {
+	transform: scale(1.08);
+}
+
+.tno-story-action-btn.is-liked svg {
+	fill: #e81327;
+	stroke: #e81327;
+}
+
+.tno-story-action-count {
+	font-size: 10.5px;
+	font-weight: 600;
+	color: rgba(255, 255, 255, 0.9);
+}
+
+/* Bottom-Right Story Title + Quick Comment Form */
+.tno-story-bottom-info {
+	position: absolute;
+	bottom: 18px;
+	right: 16px;
+	left: 64px;
+	z-index: 4;
+}
+
+.tno-story-active__title {
+	margin: 0 0 12px;
+	font-size: 13px;
+	font-weight: 700;
+	color: #ffffff;
+	line-height: 1.5;
+	text-align: right;
+}
+
+.tno-story-comment-form {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	height: 40px;
+	padding: 0 14px;
+	border: 1px solid rgba(255, 255, 255, 0.35);
+	border-radius: 999px;
+	background: rgba(0, 0, 0, 0.36);
+	backdrop-filter: blur(4px);
+}
+
+.tno-story-comment-form input {
+	flex: 1;
+	min-width: 0;
+	border: 0;
+	background: transparent;
+	color: #ffffff;
+	font-family: inherit;
+	font-size: 11.5px;
+	outline: none;
+}
+
+.tno-story-comment-form input::placeholder {
+	color: rgba(255, 255, 255, 0.72);
+}
+
+.tno-story-comment-form button {
+	flex-shrink: 0;
+	border: 0;
+	background: transparent;
+	color: #ffffff;
+	font-family: inherit;
+	font-size: 11.5px;
+	font-weight: 700;
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	cursor: pointer;
+	padding: 2px 4px;
+}
+
+.tno-story-toast {
+	position: absolute;
+	top: 66px;
+	left: 50%;
+	transform: translateX(-50%);
+	z-index: 6;
+	padding: 6px 14px;
+	border-radius: 999px;
+	background: rgba(17, 24, 39, 0.85);
+	color: #ffffff;
+	font-size: 11.5px;
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+.tno-story-toast[hidden] {
+	display: none;
+}
+
+/* ==========================================================================
+   Story Comments Drawer Overlay (Image 3)
+   ========================================================================== */
+.tno-story-comments-modal {
+	position: fixed;
+	inset: 0;
+	z-index: 99999;
+	background: rgba(34, 34, 34, 0.94);
+	backdrop-filter: blur(5px);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 24px 16px;
+}
+
+.tno-story-comments-modal[hidden] {
+	display: none;
+}
+
+.tno-story-comments__close {
+	position: fixed;
+	top: 22px;
+	left: 26px;
+	z-index: 10;
+	width: 38px;
+	height: 38px;
+	border: 0;
+	border-radius: 50%;
+	background: rgba(255, 255, 255, 0.08);
+	color: #ffffff;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	cursor: pointer;
+	transition: background-color 0.2s ease;
+}
+
+.tno-story-comments__close:hover {
+	background: rgba(255, 255, 255, 0.18);
+}
+
+.tno-story-comments__scroll {
+	width: 100%;
+	max-width: 440px;
+	max-height: 86vh;
+	overflow-y: auto;
+	padding-left: 16px;
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+}
+
+.tno-story-comments__scroll::-webkit-scrollbar {
+	width: 6px;
+}
+
+.tno-story-comments__scroll::-webkit-scrollbar-track {
+	background: #ffffff;
+	border-radius: 999px;
+}
+
+.tno-story-comments__scroll::-webkit-scrollbar-thumb {
+	background: #9ca3af;
+	border-radius: 999px;
+}
+
+.tno-story-comment-card {
+	background-color: #ffffff;
+	border-radius: 16px;
+	padding: 20px 22px;
+	color: #1f2937;
+	box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
+}
+
+.tno-story-comment-card__head {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	margin-bottom: 14px;
+}
+
+.tno-story-comment-card__avatar {
+	width: 46px;
+	height: 46px;
+	border-radius: 50%;
+	background-color: #f5f6f8;
+	color: #374151;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+}
+
+.tno-story-comment-card__meta {
+	display: flex;
+	flex-direction: column;
+	gap: 3px;
+}
+
+.tno-story-comment-card__author {
+	font-size: 13.5px;
+	font-weight: 700;
+	color: #1f2937;
+}
+
+.tno-story-comment-card__date {
+	font-size: 11.5px;
+	color: #9ca3af;
+}
+
+.tno-story-comment-card__text {
+	margin: 0;
+	font-size: 13px;
+	line-height: 1.9;
+	color: #374151;
+}
+
+.tno-story-comments__empty {
+	background-color: #ffffff;
+	border-radius: 16px;
+	padding: 36px 24px;
+	text-align: center;
+	font-size: 13px;
+	color: #6b7280;
+}
+
+@media (max-width: 1024px) {
+	.tno-story-preview {
+		display: none;
+	}
+
+	.tno-story-stage {
+		gap: 14px;
+	}
+}
+
+@media (max-width: 576px) {
+	.tno-story-modal {
+		padding: 0;
+	}
+
+	.tno-story-modal__close {
+		display: none;
+	}
+
+	.tno-story-nav-btn {
+		position: fixed;
+		top: 50%;
+		transform: translateY(-50%);
+		z-index: 8;
+		width: 30px;
+		height: 30px;
+		background: rgba(255, 255, 255, 0.85);
+	}
+
+	.tno-story-nav-btn--prev { right: 8px; }
+	.tno-story-nav-btn--next { left: 8px; }
+
+	.tno-story-active {
+		width: 100vw;
+		max-width: 100vw;
+		height: 100vh;
+		max-height: 100vh;
+		border-radius: 0;
+	}
+}

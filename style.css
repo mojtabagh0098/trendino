@@ -15,6 +15,7 @@ Text Domain: trendino
     font-family: rokh;
     src: url('./assets/fonts/rokh/variable/RokhVFGX.ttf');
 }
+
 @font-face {
     font-family: yekanbakh;
     src: url('./assets/fonts/yekanbakh/YekanBakhFaNum-VF.ttf');
@@ -83,6 +84,7 @@ Text Domain: trendino
     font-style: normal;
     font-display: swap;
 }
+
 :root {
     --red: #ED1C24;
     --red-dark: #D8151C;
@@ -369,13 +371,13 @@ button {
 }
 
 .c-header__cart-qty {
-  background: #fff;
-  color: #012561;
-  font-size: 16px;
-  border-radius: 50%;
-  width: 24px;
-  height: 24px;
-  text-align: center;
+    background: #fff;
+    color: #012561;
+    font-size: 16px;
+    border-radius: 50%;
+    width: 24px;
+    height: 24px;
+    text-align: center;
 }
 
 /* ===== Stories Component ===== */
@@ -620,6 +622,13 @@ button {
     line-height: 36px;
 }
 
+.c-cat-card a {
+    display: flex;
+    flex-flow: column;
+    align-items: center;
+    gap: 18px;
+}
+
 /* ===== Section header ===== */
 .sec-head {
     display: flex;
@@ -760,7 +769,7 @@ button {
 }
 
 .prod-price ins {
-  text-decoration: none;
+    text-decoration: none;
 }
 
 del bdi .woocommerce-Price-currencySymbol {
@@ -1358,8 +1367,7 @@ footer {
     height: 22px;
 }
 
-.amazing-offer {
-}
+.amazing-offer {}
 
 .widget-title {
     font-family: rokh;
@@ -1442,7 +1450,7 @@ footer {
     align-items: center;
 }
 
-.newest-products-widget .widget-title  .dot {
+.newest-products-widget .widget-title .dot {
     width: 24px;
     height: 24px;
     background-color: #E81327;
@@ -1492,7 +1500,8 @@ footer {
     right: 20px;
 }
 
-.swiper-button-prev, .swiper-button-next {
+.swiper-button-prev,
+.swiper-button-next {
     background-color: #fff;
     display: flex;
     align-items: center;
@@ -1502,7 +1511,8 @@ footer {
     justify-content: center;
 }
 
-.swiper-button-prev:not(.swiper-button-disabled), .swiper-button-next:not(.swiper-button-disabled) {
+.swiper-button-prev:not(.swiper-button-disabled),
+.swiper-button-next:not(.swiper-button-disabled) {
     cursor: pointer;
 }
 
@@ -1585,7 +1595,8 @@ footer {
     flex-flow: row;
 }
 
-.tno-carousel .swiper-button-prev, .tno-carousel .swiper-button-next {
+.tno-carousel .swiper-button-prev,
+.tno-carousel .swiper-button-next {
     position: absolute;
     background-color: #fff;
     display: flex;
@@ -1672,7 +1683,8 @@ footer .container {
 
 .trendino-widget-wrapper {
     direction: rtl;
-    font-family: inherit; /* Inherits your theme's font (IRANSans/Yekan) */
+    font-family: inherit;
+    /* Inherits your theme's font (IRANSans/Yekan) */
     width: 100%;
 }
 
@@ -1750,6 +1762,7 @@ footer .container {
     display: none;
     animation: fadeIn 0.4s ease-in-out;
 }
+
 .tr-tab-pane.active {
     display: block;
 }
@@ -1769,14 +1782,16 @@ footer .container {
     align-items: center;
     transition: box-shadow 0.3s ease;
 }
+
 .tr-card:hover {
-    box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
 }
 
 .tr-image {
     width: 35%;
     flex-shrink: 0;
 }
+
 .tr-image img {
     max-width: 100%;
     height: auto;
@@ -1830,9 +1845,11 @@ footer .container {
     display: block;
     margin-bottom: 2px;
 }
+
 .tr-price-wrap ins {
     text-decoration: none;
 }
+
 .tr-price-wrap ins .woocommerce-Price-amount {
     color: #333;
     font-size: 16px;
@@ -1840,19 +1857,41 @@ footer .container {
 }
 
 @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(5px); }
-    to { opacity: 1; transform: translateY(0); }
+    from {
+        opacity: 0;
+        transform: translateY(5px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 /* Responsive */
 @media(max-width: 992px) {
-    .tr-products-grid { grid-template-columns: repeat(2, 1fr); }
-    .tr-header { flex-wrap: wrap; gap: 15px; }
+    .tr-products-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .tr-header {
+        flex-wrap: wrap;
+        gap: 15px;
+    }
 }
+
 @media(max-width: 768px) {
-    .tr-products-grid { grid-template-columns: 1fr; }
-    .tr-tabs-nav { overflow-x: auto; white-space: nowrap; padding-bottom: 5px; }
+    .tr-products-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .tr-tabs-nav {
+        overflow-x: auto;
+        white-space: nowrap;
+        padding-bottom: 5px;
+    }
 }
+
 /* ==================================================
    Trendino Best Sellers Widget (Horizontal Layout)
    ================================================== */
@@ -1975,7 +2014,7 @@ footer .container {
 }
 
 .tno-hz-card:hover {
-    box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
 }
 
 .tno-hz-image {
@@ -2057,48 +2096,78 @@ footer .container {
 }
 
 @keyframes fadeTab {
-    from { opacity: 0; transform: translateY(5px); }
-    to { opacity: 1; transform: translateY(0); }
+    from {
+        opacity: 0;
+        transform: translateY(5px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 /* Responsive */
 @media (max-width: 992px) {
-    .tno-bs-header { flex-direction: column; align-items: flex-start; gap: 15px; }
-    .tno-bs-left { width: 100%; justify-content: space-between; }
+    .tno-bs-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 15px;
+    }
+
+    .tno-bs-left {
+        width: 100%;
+        justify-content: space-between;
+    }
 }
+
 @media (max-width: 768px) {
-    .tno-bs-grid { grid-template-columns: 1fr; }
-    .tno-bs-tabs { overflow-x: auto; padding-bottom: 5px; }
-    .tno-tab-btn { white-space: nowrap; }
+    .tno-bs-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .tno-bs-tabs {
+        overflow-x: auto;
+        padding-bottom: 5px;
+    }
+
+    .tno-tab-btn {
+        white-space: nowrap;
+    }
 }
+
 /* Divider Style */
 .tno-bs-divider {
-    flex-grow: 1; /* پر کردن فضای خالی بین راست و چپ */
+    flex-grow: 1;
+    /* پر کردن فضای خالی بین راست و چپ */
     height: 1px;
     background-color: #eaeaea;
-    margin: 0 24px; /* فاصله از عنوان و تب‌ها */
-    min-width: 50px; /* جلوگیری از ناپدید شدن در عرض‌های میانی */
+    margin: 0 24px;
+    /* فاصله از عنوان و تب‌ها */
+    min-width: 50px;
+    /* جلوگیری از ناپدید شدن در عرض‌های میانی */
 }
 
 /* اصلاح Media Query موجود برای ریسپانسیو */
 @media (max-width: 992px) {
-    .tno-bs-header { 
-        flex-direction: column; 
-        align-items: flex-start; 
-        gap: 15px; 
+    .tno-bs-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 15px;
     }
-    
+
     .tno-bs-divider {
         width: 100%;
         margin: 0;
         flex-grow: 0;
     }
-    
-    .tno-bs-left { 
-        width: 100%; 
-        justify-content: space-between; 
+
+    .tno-bs-left {
+        width: 100%;
+        justify-content: space-between;
     }
 }
+
 .tno-promo-banner {
     display: flex;
     align-items: center;
@@ -2118,7 +2187,7 @@ footer .container {
 
 a.tno-promo-banner:hover {
     transform: translateY(-3px);
-    box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
 }
 
 .tno-promo-badge {
@@ -2141,7 +2210,7 @@ a.tno-promo-banner:hover {
     display: flex;
     flex-direction: column;
     gap: 8px;
-    margin-top: 15px; 
+    margin-top: 15px;
     z-index: 2;
     flex: 1;
 }
@@ -2164,7 +2233,8 @@ a.tno-promo-banner:hover {
 /* استایل کانتینر عکس */
 .tno-promo-image {
     flex-shrink: 0;
-    width: 160px; /* حداکثر عرض مجاز برای عکس محصول */
+    width: 160px;
+    /* حداکثر عرض مجاز برای عکس محصول */
     display: flex;
     align-items: center;
     justify-content: center;
@@ -2175,7 +2245,8 @@ a.tno-promo-banner:hover {
     max-width: 100%;
     height: auto;
     object-fit: contain;
-    filter: drop-shadow(0 10px 15px rgba(0,0,0,0.2)); /* افکت سایه برای جدا شدن عکس از بکگراند */
+    filter: drop-shadow(0 10px 15px rgba(0, 0, 0, 0.2));
+    /* افکت سایه برای جدا شدن عکس از بکگراند */
 }
 
 /* تنظیمات ریسپانسیو */
@@ -2186,16 +2257,17 @@ a.tno-promo-banner:hover {
         text-align: center;
         padding: 40px 20px 20px;
     }
-    
+
     .tno-promo-desc {
         max-width: 100%;
     }
-    
+
     .tno-promo-image {
         width: 140px;
         margin-top: 20px;
     }
 }
+
 /* ==================================================
    Trendino Section Header Widget
    ================================================== */
@@ -2217,10 +2289,12 @@ a.tno-promo-banner:hover {
 .tno-sh-dot {
     width: 14px;
     height: 14px;
-    background-color: #0a1440; /* Default overridden by Elementor */
+    background-color: #0a1440;
+    /* Default overridden by Elementor */
     border-radius: 50%;
     display: block;
-    box-shadow: 0 0 0 5px #93c5fd; /* Default overridden by Elementor */
+    box-shadow: 0 0 0 5px #93c5fd;
+    /* Default overridden by Elementor */
 }
 
 .tno-sh-title {
@@ -2275,13 +2349,16 @@ a.tno-promo-banner:hover {
     .tno-sh-title {
         font-size: 18px;
     }
+
     .tno-sh-divider {
         margin: 0 12px;
     }
+
     .tno-sh-text {
         font-size: 12px;
     }
 }
+
 /* ==================================================
    Trendino Taste Box Widget (style.css)
    ================================================== */
@@ -2297,16 +2374,17 @@ a.tno-promo-banner:hover {
     cursor: pointer;
 }
 
-a.tno-taste-box-wrapper:hover, 
+a.tno-taste-box-wrapper:hover,
 .tno-taste-box-wrapper:hover {
-    box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
     border-color: #e5e5e5;
 }
 
 .tno-tb-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    grid-template-rows: repeat(2, 140px); /* Fixed height for uniformity */
+    grid-template-rows: repeat(2, 140px);
+    /* Fixed height for uniformity */
     gap: 12px;
 }
 
@@ -2405,6 +2483,7 @@ a.tno-taste-box-wrapper:hover,
     .tno-tb-grid {
         grid-template-rows: repeat(2, 120px);
     }
+
     .tno-tb-main-img {
         max-height: 70px;
     }
@@ -2414,6 +2493,7 @@ a.tno-taste-box-wrapper:hover,
     .tno-tb-grid {
         grid-template-rows: repeat(2, 150px);
     }
+
     .tno-tb-title {
         font-size: 14px;
     }
@@ -2442,7 +2522,7 @@ a.tno-taste-box-wrapper:hover,
 }
 
 .tno-flash-deal-wrapper .swiper-slide {
-    height: auto; 
+    height: auto;
     flex-shrink: 0;
 }
 
@@ -2486,12 +2566,23 @@ a.tno-taste-box-wrapper:hover,
 }
 
 /* موقعیت فلش‌ها در حالت LTR و RTL به صورت خودکار توسط خود Swiper هندل می‌شود */
-[dir="rtl"] .tno-flash-deal-wrapper .tno-swiper-prev { right: -22px; }
-[dir="rtl"] .tno-flash-deal-wrapper .tno-swiper-next { left: -22px; }
-[dir="ltr"] .tno-flash-deal-wrapper .tno-swiper-prev { left: -22px; }
-[dir="ltr"] .tno-flash-deal-wrapper .tno-swiper-next { right: -22px; }
+[dir="rtl"] .tno-flash-deal-wrapper .tno-swiper-prev {
+    right: -22px;
+}
 
-.tno-flash-deal-wrapper .swiper-pagination { 
+[dir="rtl"] .tno-flash-deal-wrapper .tno-swiper-next {
+    left: -22px;
+}
+
+[dir="ltr"] .tno-flash-deal-wrapper .tno-swiper-prev {
+    left: -22px;
+}
+
+[dir="ltr"] .tno-flash-deal-wrapper .tno-swiper-next {
+    right: -22px;
+}
+
+.tno-flash-deal-wrapper .swiper-pagination {
     position: relative;
     bottom: 0;
     margin-top: 15px;
@@ -2508,12 +2599,19 @@ a.tno-taste-box-wrapper:hover,
 
 /* ریسپانسیو */
 @media (max-width: 1024px) {
-    .tno-flash-deal-wrapper .prod-grid-inner { grid-template-columns: repeat(3, 1fr); }
+    .tno-flash-deal-wrapper .prod-grid-inner {
+        grid-template-columns: repeat(3, 1fr);
+    }
 }
 
 @media (max-width: 768px) {
-    .tno-flash-deal-wrapper .prod-grid-inner { grid-template-columns: repeat(2, 1fr); }
-    .tno-flash-deal-wrapper .tno-swiper-btn { display: none !important; }
+    .tno-flash-deal-wrapper .prod-grid-inner {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .tno-flash-deal-wrapper .tno-swiper-btn {
+        display: none !important;
+    }
 }
 
 /* ==================================================
@@ -2540,7 +2638,7 @@ a.tno-taste-box-wrapper:hover,
 }
 
 .tno-articles-wrapper .swiper-slide {
-    height: auto; 
+    height: auto;
     flex-shrink: 0;
 }
 
@@ -2558,7 +2656,7 @@ a.tno-taste-box-wrapper:hover,
 }
 
 .tno-article-card:hover {
-    box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
     border-color: #e5e5e5;
 }
 
@@ -2601,7 +2699,8 @@ a.tno-taste-box-wrapper:hover,
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-top: auto; /* هُل دادن متا به انتهای کارت */
+    margin-top: auto;
+    /* هُل دادن متا به انتهای کارت */
 }
 
 .tno-article-icon {
@@ -2611,11 +2710,18 @@ a.tno-taste-box-wrapper:hover,
     transition: transform 0.3s ease;
 }
 
-[dir="rtl"] .tno-article-card:hover .tno-article-icon { transform: translateX(-4px); }
-[dir="ltr"] .tno-article-card:hover .tno-article-icon { transform: translateX(4px); }
+[dir="rtl"] .tno-article-card:hover .tno-article-icon {
+    transform: translateX(-4px);
+}
+
+[dir="ltr"] .tno-article-card:hover .tno-article-icon {
+    transform: translateX(4px);
+}
 
 /* چرخاندن آیکون فلش در حالت چپ‌چین */
-[dir="ltr"] .tno-article-icon svg { transform: scaleX(-1); }
+[dir="ltr"] .tno-article-icon svg {
+    transform: scaleX(-1);
+}
 
 .tno-article-date {
     font-size: 11px;
@@ -2636,6 +2742,7 @@ a.tno-taste-box-wrapper:hover,
     bottom: 0;
     margin-top: 15px;
 }
+
 .tno-articles-wrapper .tno-swiper-btn {
     position: absolute;
     top: 50%;
@@ -2644,7 +2751,7 @@ a.tno-taste-box-wrapper:hover,
     height: 36px;
     background: #fff;
     border-radius: 50%;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -2653,17 +2760,35 @@ a.tno-taste-box-wrapper:hover,
     color: #333;
     transition: all 0.2s ease;
 }
-.tno-articles-wrapper .tno-swiper-btn:hover { background: #ef394e; color: #fff; }
-[dir="rtl"] .tno-articles-wrapper .tno-swiper-prev { right: -18px; }
-[dir="rtl"] .tno-articles-wrapper .tno-swiper-next { left: -18px; }
+
+.tno-articles-wrapper .tno-swiper-btn:hover {
+    background: #ef394e;
+    color: #fff;
+}
+
+[dir="rtl"] .tno-articles-wrapper .tno-swiper-prev {
+    right: -18px;
+}
+
+[dir="rtl"] .tno-articles-wrapper .tno-swiper-next {
+    left: -18px;
+}
 
 /* Responsive */
 @media (max-width: 1024px) {
-    .tno-articles-grid-inner { grid-template-columns: repeat(2, 1fr); }
+    .tno-articles-grid-inner {
+        grid-template-columns: repeat(2, 1fr);
+    }
 }
+
 @media (max-width: 768px) {
-    .tno-articles-grid-inner { grid-template-columns: 1fr; }
-    .tno-articles-wrapper .tno-swiper-btn { display: none !important; }
+    .tno-articles-grid-inner {
+        grid-template-columns: 1fr;
+    }
+
+    .tno-articles-wrapper .tno-swiper-btn {
+        display: none !important;
+    }
 }
 
 .tf-footer,
@@ -2706,7 +2831,8 @@ a.tno-taste-box-wrapper:hover,
 
 .tf-footer__box {
     position: relative;
-    overflow: hidden; /* جلوگیری از بیرون‌زدگی لبه‌های سفید از border-radius */
+    overflow: hidden;
+    /* جلوگیری از بیرون‌زدگی لبه‌های سفید از border-radius */
     padding-top: 80px;
     border-radius: 13px;
 }
@@ -2717,7 +2843,8 @@ a.tno-taste-box-wrapper:hover,
     left: 50%;
     transform: translateX(-50%);
     width: min(60%, 820px);
-    height: 92px; /* هماهنگ با ارتفاع بخش خبرنامه */
+    height: 92px;
+    /* هماهنگ با ارتفاع بخش خبرنامه */
     z-index: 1;
     pointer-events: none;
 }
@@ -2989,7 +3116,8 @@ a.tno-taste-box-wrapper:hover,
     font-weight: 500;
 }
 
-.tf-footer__contact .contact-label, .tf-footer__contact .contact-value {
+.tf-footer__contact .contact-label,
+.tf-footer__contact .contact-value {
     display: flex;
     align-items: center;
     gap: 8px;
@@ -3119,19 +3247,19 @@ a.tno-taste-box-wrapper:hover,
     padding: 8px 0;
 }
 
-.main-header-menu > ul {
+.main-header-menu>ul {
     display: flex;
     align-items: center;
     gap: 28px;
     position: relative;
 }
 
-.main-header-menu > ul > li {
+.main-header-menu>ul>li {
     position: static;
     padding: 8px 0;
 }
 
-.main-header-menu > ul > li > a {
+.main-header-menu>ul>li>a {
     display: inline-flex;
     align-items: center;
     gap: 8px;
@@ -3141,12 +3269,12 @@ a.tno-taste-box-wrapper:hover,
     transition: color 0.2s ease;
 }
 
-.main-header-menu > ul > li.current-menu-item > a {
+.main-header-menu>ul>li.current-menu-item>a {
     font-weight: 800;
     color: #131313;
 }
 
-.main-header-menu > ul > li.current-menu-item > a::before {
+.main-header-menu>ul>li.current-menu-item>a::before {
     content: "";
     display: inline-block;
     width: 6px;
@@ -3156,11 +3284,11 @@ a.tno-taste-box-wrapper:hover,
     margin-left: 4px;
 }
 
-.main-header-menu > ul > li > a .tno-menu-chevron {
+.main-header-menu>ul>li>a .tno-menu-chevron {
     transition: transform 0.25s ease;
 }
 
-.main-header-menu > ul > li.has-tno-megamenu:hover > a .tno-menu-chevron {
+.main-header-menu>ul>li.has-tno-megamenu:hover>a .tno-menu-chevron {
     transform: rotate(180deg);
 }
 
@@ -3183,7 +3311,7 @@ a.tno-taste-box-wrapper:hover,
     z-index: 1000;
 }
 
-.main-header-menu > ul > li.has-tno-megamenu:hover .tno-megamenu-dropdown {
+.main-header-menu>ul>li.has-tno-megamenu:hover .tno-megamenu-dropdown {
     opacity: 1;
     visibility: visible;
     transform: translateY(0);
@@ -3221,7 +3349,7 @@ a.tno-taste-box-wrapper:hover,
     width: 100%;
 }
 
-.tno-mm-tab-item > a {
+.tno-mm-tab-item>a {
     display: flex !important;
     align-items: center;
     gap: 12px !important;
@@ -3234,8 +3362,8 @@ a.tno-taste-box-wrapper:hover,
     transition: background-color 0.2s ease, font-weight 0.2s ease;
 }
 
-.tno-mm-tab-item.active > a,
-.tno-mm-tab-item:hover > a {
+.tno-mm-tab-item.active>a,
+.tno-mm-tab-item:hover>a {
     background-color: #F5F5F5;
     font-weight: 700;
     color: #131313;
@@ -3261,11 +3389,13 @@ a.tno-taste-box-wrapper:hover,
     flex: 1;
     overflow-y: auto;
     padding-left: 16px;
-    direction: ltr; /* برای قرارگیری اسکرول‌بار در سمت چپ باکس طبق عکس */
+    direction: ltr;
+    /* برای قرارگیری اسکرول‌بار در سمت چپ باکس طبق عکس */
 }
 
 .tno-mm-panel {
-    direction: rtl; /* بازگرداندن جهت متن محتوا به راست‌چین */
+    direction: rtl;
+    /* بازگرداندن جهت متن محتوا به راست‌چین */
     display: none;
 }
 
@@ -3275,8 +3405,13 @@ a.tno-taste-box-wrapper:hover,
 }
 
 @keyframes tnoMegaFade {
-    from { opacity: 0; }
-    to { opacity: 1; }
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
 }
 
 /* استایل اسکرول‌بار سمت چپ مگامنو */
@@ -3406,6 +3541,7 @@ a.tno-taste-box-wrapper:hover,
     .tno-megamenu-dropdown {
         width: 100%;
     }
+
     .tno-mm-columns {
         column-count: 2;
     }
@@ -3551,7 +3687,8 @@ a.tno-taste-box-wrapper:hover,
     font-size: var(--tno-hd-size, 15px);
     font-weight: 700;
     transition: opacity 0.2s ease;
-    margin-bottom: 11px; /* هم‌تراز شدن عمودی با باکس‌های قرمز تایمر */
+    margin-bottom: 11px;
+    /* هم‌تراز شدن عمودی با باکس‌های قرمز تایمر */
 }
 
 .tno-header-deal:not(:has(.tno-header-deal__timer)) .tno-header-deal__link {
@@ -3573,6 +3710,7 @@ a.tno-taste-box-wrapper:hover,
     .tno-nav-bar {
         flex-wrap: wrap;
     }
+
     .c-announcement__side--right {
         display: none;
     }
@@ -4114,6 +4252,7 @@ a.tno-taste-box-wrapper:hover,
 .tno-cart-drop__submit:hover {
     background: #E81327;
 }
+
 /* ==========================================================================
    TNO Widget: Page Intro (سرصفحه و عنوان صفحه)
    ========================================================================== */
@@ -4122,8 +4261,13 @@ a.tno-taste-box-wrapper:hover,
     text-align: center;
 }
 
-.tno-intro-align-right .tno-page-intro { text-align: right; }
-.tno-intro-align-left .tno-page-intro  { text-align: left; }
+.tno-intro-align-right .tno-page-intro {
+    text-align: right;
+}
+
+.tno-intro-align-left .tno-page-intro {
+    text-align: left;
+}
 
 .tno-page-intro__badge-wrap {
     line-height: 1;
@@ -4180,8 +4324,13 @@ a.tno-taste-box-wrapper:hover,
     margin-bottom: 14px;
 }
 
-.tno-intro-align-right .tno-page-intro__heading-row { justify-content: flex-start; }
-.tno-intro-align-left .tno-page-intro__heading-row  { justify-content: flex-end; }
+.tno-intro-align-right .tno-page-intro__heading-row {
+    justify-content: flex-start;
+}
+
+.tno-intro-align-left .tno-page-intro__heading-row {
+    justify-content: flex-end;
+}
 
 .tno-page-intro__title {
     margin: 0;
@@ -4215,8 +4364,15 @@ a.tno-taste-box-wrapper:hover,
     line-height: 1.95;
 }
 
-.tno-intro-align-right .tno-page-intro__desc { margin-right: 0; margin-left: auto; }
-.tno-intro-align-left .tno-page-intro__desc  { margin-left: 0; margin-right: auto; }
+.tno-intro-align-right .tno-page-intro__desc {
+    margin-right: 0;
+    margin-left: auto;
+}
+
+.tno-intro-align-left .tno-page-intro__desc {
+    margin-left: 0;
+    margin-right: auto;
+}
 
 /* ==========================================================================
    TNO Widget: Categorized FAQ (سوالات متداول دسته‌بندی‌شده)
@@ -4405,8 +4561,13 @@ a.tno-taste-box-wrapper:hover,
     opacity: 1;
 }
 
-.tno-faq__answer-inner > :first-child { margin-top: 0; }
-.tno-faq__answer-inner > :last-child  { margin-bottom: 0; }
+.tno-faq__answer-inner> :first-child {
+    margin-top: 0;
+}
+
+.tno-faq__answer-inner> :last-child {
+    margin-bottom: 0;
+}
 
 /* ریسپانسیو موبایل */
 @media (max-width: 768px) {
@@ -4494,8 +4655,13 @@ a.tno-taste-box-wrapper:hover,
     z-index: 1;
 }
 
-.tno-about-stat-wire--right { right: 16px; }
-.tno-about-stat-wire--left  { left: 16px; }
+.tno-about-stat-wire--right {
+    right: 16px;
+}
+
+.tno-about-stat-wire--left {
+    left: 16px;
+}
 
 .tno-about-stat-tag {
     position: relative;
@@ -4522,8 +4688,13 @@ a.tno-taste-box-wrapper:hover,
     transition: background-color 0.25s ease;
 }
 
-.tno-about-stat-pin--right { right: 14px; }
-.tno-about-stat-pin--left  { left: 14px; }
+.tno-about-stat-pin--right {
+    right: 14px;
+}
+
+.tno-about-stat-pin--left {
+    left: 14px;
+}
 
 .tno-about-stat-tag__text {
     font-size: 12.5px;
@@ -4831,8 +5002,13 @@ a.tno-taste-box-wrapper:hover,
     color: #111827;
 }
 
-.tno-about-testi__nav--prev { right: -12px; }
-.tno-about-testi__nav--next { left: -12px; }
+.tno-about-testi__nav--prev {
+    right: -12px;
+}
+
+.tno-about-testi__nav--next {
+    left: -12px;
+}
 
 @media (max-width: 1024px) {
     .tno-about-stats__grid {
@@ -4850,6 +5026,7 @@ a.tno-taste-box-wrapper:hover,
 }
 
 @media (max-width: 767px) {
+
     .tno-about-stats__grid,
     .tno-about-team__grid {
         grid-template-columns: 1fr;
@@ -4869,8 +5046,13 @@ a.tno-taste-box-wrapper:hover,
         max-width: 100%;
     }
 
-    .tno-about-testi__nav--prev { right: 4px; }
-    .tno-about-testi__nav--next { left: 4px; }
+    .tno-about-testi__nav--prev {
+        right: 4px;
+    }
+
+    .tno-about-testi__nav--next {
+        left: 4px;
+    }
 }
 
 /* ==========================================================================
@@ -5423,7 +5605,3 @@ a.tno-taste-box-wrapper:hover,
         padding: 12px 14px;
     }
 }
-
-
-
-
