@@ -13,12 +13,40 @@ Text Domain: trendino
 */
 @font-face {
     font-family: rokh;
-    src: url('./assets/fonts/rokh/variable/RokhVFGX.ttf');
+    src: url('./assets/fonts/rokh/variable/RokhVFGX.ttf') format('truetype');
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
 }
 
 @font-face {
     font-family: yekanbakh;
-    src: url('./assets/fonts/yekanbakh/YekanBakhFaNum-VF.ttf');
+    src: url('./assets/fonts/yekanbakh/webfonts/YekanBakhFaNum-VF.woff2') format('woff2'),
+         url('./assets/fonts/yekanbakh/webfonts/YekanBakhFaNum-VF.woff') format('woff'),
+         url('./assets/fonts/yekanbakh/YekanBakhFaNum-VF.ttf') format('truetype');
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'YekanBakhFaNum';
+    src: url('./assets/fonts/yekanbakh/webfonts/YekanBakhFaNum-VF.woff2') format('woff2'),
+         url('./assets/fonts/yekanbakh/webfonts/YekanBakhFaNum-VF.woff') format('woff'),
+         url('./assets/fonts/yekanbakh/YekanBakhFaNum-VF.ttf') format('truetype');
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'YekanBakh';
+    src: url('./assets/fonts/yekanbakh/webfonts/YekanBakhFaNum-VF.woff2') format('woff2'),
+         url('./assets/fonts/yekanbakh/webfonts/YekanBakhFaNum-VF.woff') format('woff'),
+         url('./assets/fonts/yekanbakh/YekanBakhFaNum-VF.ttf') format('truetype');
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
 }
 
 @font-face {
@@ -105,11 +133,11 @@ Text Domain: trendino
 }
 
 ::placeholder {
-    font-family: 'Yekan Bakh', sans-serif;
+    font-family: inherit;
 }
 
 body {
-    font-family: 'Yekan Bakh', sans-serif;
+    font-family: yekanbakh, 'Yekan Bakh', 'YekanBakhFaNum', sans-serif;
     background-color: #FBFBFB;
     color: #1B1F2A;
     direction: rtl;
@@ -118,7 +146,7 @@ body {
 a {
     text-decoration: none;
     color: inherit;
-    font-family: 'Yekan Bakh', sans-serif;
+    font-family: inherit;
 }
 
 ul {
@@ -130,8 +158,14 @@ img {
     max-width: 100%;
 }
 
-button {
+button,
+input,
+select,
+textarea {
     font-family: inherit;
+}
+
+button {
     cursor: pointer;
     border: none;
 }
@@ -618,7 +652,7 @@ button {
 .c-cat-card__title {
     font-size: 18px;
     color: #212121;
-    font-weight: 900;
+    font-weight: 800;
     line-height: 36px;
 }
 

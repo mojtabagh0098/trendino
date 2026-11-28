@@ -76,6 +76,25 @@ function tno_register_elementor_widgets( $widgets_manager ) {
 
 }
 
+/**
+ * افزودن گروه فونت اختصاصی قالب به المنتور
+ */
+add_filter( 'elementor/fonts/groups', function ( array $font_groups ): array {
+	return array_merge(
+		array( 'trendino_fonts' => 'فونت‌های ترندینو' ),
+		$font_groups
+	);
+} );
+
+/**
+ * ثبت فونت‌های rokh و yekanbakh در لیست انتخاب فونت تایپوگرافی المنتور
+ */
+add_filter( 'elementor/fonts/additional_fonts', function ( array $additional_fonts ): array {
+	$additional_fonts['rokh']      = 'trendino_fonts';
+	$additional_fonts['yekanbakh'] = 'trendino_fonts';
+	return $additional_fonts;
+} );
+
 // استفاده از هوک استاندارد المنتور برای ثبت ویجت
 add_action( 'elementor/widgets/register', 'tno_register_elementor_widgets' );
 
