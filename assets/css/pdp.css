@@ -1523,9 +1523,6 @@
     .tno-chart-label { font-size: 9px; }
     .tno-share-bottom { flex-wrap: wrap; }
 }
-@media (min-width: 1025px) {
-    .tno-gallery-actions .tno-action-icon::before { opacity: 1; }
-}
 @media (max-width: 767px) {
     .tno-pdp-container { flex-direction: column; }
     .tno-pdp-container .main-content, .tno-pdp-container .sidebar { width: 100%; }
