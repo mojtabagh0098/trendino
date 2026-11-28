@@ -247,6 +247,13 @@ jQuery(window).on('elementor/frontend/init', function () {
         initAboutTestimonialsCarousel($scope[0]);
     });
 
+    // ==========================================
+    // ۷. کاروسل عمومی ترندینو (سازگار با ویرایشگر المنتور)
+    // ==========================================
+    elementorFrontend.hooks.addAction('frontend/element_ready/tno_carousel.default', function ($scope) {
+        initTnoCarousels($scope[0]);
+    });
+
 });
 
 // ==========================================
@@ -256,7 +263,54 @@ document.addEventListener("DOMContentLoaded", function () {
     initTrendinoTabs();
     initTrendinoBestSellersTabs();
     initAboutTestimonialsCarousel(document);
+    initTnoCarousels(document);
 });
+
+if (window.elementorFrontend && window.elementorFrontend.hooks) {
+    window.elementorFrontend.hooks.addAction('frontend/element_ready/tno_carousel.default', function ($scope) {
+        initTnoCarousels($scope[0]);
+    });
+    initTnoCarousels(document);
+}
+
+function initTnoCarousels(root) {
+    if (typeof Swiper === 'undefined') return;
+    const carousels = (root || document).querySelectorAll('.tno-carousel');
+    carousels.forEach((el) => {
+        let settings = {};
+        try {
+            settings = JSON.parse(el.getAttribute('data-settings') || '{}');
+        } catch (_) {
+            settings = {};
+        }
+
+        if (el.swiper && typeof el.swiper.destroy === 'function') {
+            el.swiper.destroy(true, true);
+        }
+
+        const prevBtn = el.querySelector('.swiper-button-prev');
+        const nextBtn = el.querySelector('.swiper-button-next');
+        if (prevBtn && nextBtn) {
+            settings.navigation = {
+                prevEl: prevBtn,
+                nextEl: nextBtn,
+            };
+        }
+
+        const instance = new Swiper(el, settings);
+
+        // Re-measure slide dimensions once lazy/cached images finish loading
+        el.querySelectorAll('img').forEach((img) => {
+            if (!img.complete) {
+                img.addEventListener('load', () => {
+                    if (instance && !instance.destroyed) {
+                        instance.update();
+                    }
+                }, { once: true });
+            }
+        });
+    });
+}
 
 function initAboutTestimonialsCarousel(root) {
     const containers = (root || document).querySelectorAll('[data-tno-testi-carousel]');
