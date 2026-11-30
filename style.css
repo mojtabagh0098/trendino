@@ -1504,70 +1504,133 @@ footer {
 .tno-hero-swiper {
     overflow: hidden;
     position: relative;
+    border-radius: 14px;
+    width: 100%;
 }
 
 /* قرار دادن اسلایدها به صورت افقی (کنار هم) */
 .tno-hero-swiper .swiper-wrapper {
     display: flex;
+    align-items: stretch;
     position: relative;
     width: 100%;
-    height: 100%;
     z-index: 1;
-    box-sizing: content-box;
+    box-sizing: border-box;
+}
+
+/* حالت پیش از راه‌اندازی Swiper (جلوگیری از شکستگی چیدمان در رندر اولیه ویرایشگر) */
+.tno-hero-swiper:not(.swiper-initialized) .swiper-slide {
+    flex: 0 0 100%;
 }
 
 /* تنظیمات هر اسلاید که اجازه ندهد مچاله شوند */
 .tno-hero-swiper .swiper-slide {
     flex-shrink: 0;
     width: 100%;
-    height: 100%;
+    height: auto;
     position: relative;
+    box-sizing: border-box;
 }
 
-.swiper-navigation {
-    display: flex;
-    position: absolute;
-    bottom: 20px;
-    z-index: 1;
-    gap: 12px;
-    flex-flow: row;
-    right: 20px;
-}
-
-.swiper-button-prev,
-.swiper-button-next {
-    background-color: #fff;
+/* دکمه‌های ناوبری اختصاصی هیرو (بدون تداخل با استایل پیش‌فرض Swiper) */
+.tno-hero-swiper .tno-hero-nav {
     display: flex;
     align-items: center;
+    gap: 10px;
+    position: absolute;
+    bottom: 20px;
+    right: 20px;
+    z-index: 10;
+    flex-direction: row;
+}
+
+[dir="ltr"] .tno-hero-swiper .tno-hero-nav {
+    right: auto;
+    left: 20px;
+}
+
+.tno-hero-swiper .tno-hero-nav-btn {
+    appearance: none;
+    -webkit-appearance: none;
+    border: none;
+    padding: 0;
+    margin: 0;
+    background-color: #fff;
+    color: #1D1E20;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     border-radius: 50%;
     width: 32px;
     height: 32px;
-    justify-content: center;
-}
-
-.swiper-button-prev:not(.swiper-button-disabled),
-.swiper-button-next:not(.swiper-button-disabled) {
+    line-height: 1;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease;
     cursor: pointer;
 }
 
-.swiper-pagination {
+.tno-hero-swiper .tno-hero-nav-btn svg {
+    width: 13px;
+    height: 13px;
+    fill: currentColor;
+    display: block;
+    flex-shrink: 0;
+}
+
+.tno-hero-swiper .tno-hero-nav-btn i {
+    font-size: 13px;
+    line-height: 1;
+}
+
+.tno-hero-swiper .tno-hero-nav-btn.swiper-button-disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.tno-hero-swiper .tno-hero-nav-btn:not(.swiper-button-disabled):hover {
+    transform: scale(1.06);
+}
+
+/* صفحه‌بندی اختصاصی هیرو (کپسول جمع‌وجور در گوشه مخالف دکمه‌ها) */
+.tno-hero-swiper .tno-hero-pagination {
     background-color: #fff;
-    padding: 6px 8px;
+    padding: 6px 10px;
     position: absolute;
-    z-index: 5;
-    bottom: 26px;
+    z-index: 10;
+    bottom: 24px;
     left: 20px;
-    display: flex;
-    flex-flow: row;
-    gap: 4px;
+    right: auto;
+    width: auto !important;
+    max-width: max-content;
+    display: inline-flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 5px;
     border-radius: 32px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+[dir="ltr"] .tno-hero-swiper .tno-hero-pagination {
+    left: auto;
+    right: 20px;
+}
+
+.tno-hero-swiper .tno-hero-pagination .swiper-pagination-bullet {
+    margin: 0 !important;
+    opacity: 1;
+    transition: width 0.2s ease, background-color 0.2s ease;
+}
+
+.tno-hero-swiper .tno-hero-pagination .swiper-pagination-bullet-active {
+    width: 18px;
+    border-radius: 8px;
 }
 
 .swiper-pagination-bullet {
     width: 8px;
     height: 8px;
     display: block;
-    background-color: rgba(33, 33, 33, 0.1);
+    background-color: rgba(33, 33, 33, 0.15);
     border-radius: 50%;
 }
 
@@ -1579,10 +1642,17 @@ footer {
     cursor: pointer;
 }
 
+.c-hero__list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
 .c-hero__card {
     display: flex;
     flex-direction: column;
     padding: 33px 24px;
+    box-sizing: border-box;
 }
 
 .c-hero__card.has-image {
@@ -1595,16 +1665,26 @@ footer {
     justify-content: space-between;
     width: 100%;
     flex-wrap: wrap;
+    gap: 16px;
 }
 
 .c-hero__content {
     display: flex;
     flex-direction: column;
-    flex: 1;
+    flex: 1 1 200px;
+    min-width: 0;
+}
+
+.c-hero__btn svg {
+    width: 14px;
+    height: 14px;
+    fill: currentColor;
+    flex-shrink: 0;
 }
 
 .c-hero__media {
-    flex: 1;
+    flex: 1 1 180px;
+    min-width: 0;
     display: flex;
     justify-content: center;
     align-items: center;

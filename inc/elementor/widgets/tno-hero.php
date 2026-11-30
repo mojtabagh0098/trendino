@@ -22,7 +22,7 @@ class Elementor_TNO_Hero_Widget extends \Elementor\Widget_Base {
 	}
 
 	public function get_style_depends() {
-		return [ 'elementor-frontend' ]; 
+		return [ 'swiper', 'elementor-frontend' ]; 
 	}
 
 	public function get_script_depends() {
@@ -564,13 +564,17 @@ class Elementor_TNO_Hero_Widget extends \Elementor\Widget_Base {
 	}
 
 	protected function render() {
-		$settings = $this->get_settings_for_display();
-		$is_carousel = ( 'yes' === $settings['enable_carousel'] );
-		$loop = ( 'yes' === $settings['loop'] ) ? 'true' : 'false';
+		$settings    = $this->get_settings_for_display();
+		$slides      = ! empty( $settings['slides'] ) && is_array( $settings['slides'] ) ? $settings['slides'] : [];
+		if ( empty( $slides ) ) {
+			return;
+		}
+		$is_carousel = ( 'yes' === ( $settings['enable_carousel'] ?? '' ) );
+		$loop        = ( 'yes' === ( $settings['loop'] ?? 'yes' ) ) ? 'true' : 'false';
 		?>
 		<section class="c-hero <?php echo $is_carousel ? 'swiper tno-hero-swiper' : ''; ?>" data-loop="<?php echo esc_attr( $loop ); ?>">
-			<div class="<?php echo $is_carousel ? 'swiper-wrapper' : ''; ?>">
-				<?php foreach ( $settings['slides'] as $index => $item ) : 
+			<div class="<?php echo $is_carousel ? 'swiper-wrapper' : 'c-hero__list'; ?>">
+				<?php foreach ( $slides as $index => $item ) : 
 					$card_class = 'c-hero__card elementor-repeater-item-' . esc_attr( $item['_id'] );
 					
 					// تنظیمات چیدمان محتوا
@@ -586,7 +590,8 @@ class Elementor_TNO_Hero_Widget extends \Elementor\Widget_Base {
 						'bottom-right'  => [ 'justify-content' => 'flex-end', 'align-items' => 'flex-end', 'text-align' => 'left' ],
 					];
 
-					$align_config = isset( $alignment_map[ $item['content_alignment'] ] ) ? $alignment_map[ $item['content_alignment'] ] : $alignment_map['middle-right'];
+					$alignment_key = $item['content_alignment'] ?? 'middle-right';
+					$align_config  = isset( $alignment_map[ $alignment_key ] ) ? $alignment_map[ $alignment_key ] : $alignment_map['middle-right'];
 
 					$card_style = '';
 					$card_style .= 'justify-content: ' . $align_config['justify-content'] . ';';
@@ -597,11 +602,12 @@ class Elementor_TNO_Hero_Widget extends \Elementor\Widget_Base {
 						$card_style .= 'text-align: ' . $align_config['text-align'] . ';';
 					}
 
-					if ( 'color' === $item['bg_type'] && ! empty( $item['bg_color'] ) ) {
+					$bg_type = $item['bg_type'] ?? 'color';
+					if ( 'color' === $bg_type && ! empty( $item['bg_color'] ) ) {
 						$card_style .= 'background-color: ' . esc_attr( $item['bg_color'] ) . ';';
-					} elseif ( 'image' === $item['bg_type'] && ! empty( $item['bg_image']['url'] ) ) {
+					} elseif ( 'image' === $bg_type && ! empty( $item['bg_image']['url'] ) ) {
 						$card_style .= 'background-image: url(\'' . esc_url( $item['bg_image']['url'] ) . '\'); background-size: cover; background-position: center;';
-					} elseif ( 'gradient' === $item['bg_type'] ) {
+					} elseif ( 'gradient' === $bg_type ) {
 						$color_a = ! empty( $item['bg_gradient_color_a'] ) ? $item['bg_gradient_color_a'] : '#E81327';
 						$color_b = ! empty( $item['bg_gradient_color_b'] ) ? $item['bg_gradient_color_b'] : '#0000FF';
 						$angle = isset( $item['bg_gradient_angle']['size'] ) ? $item['bg_gradient_angle']['size'] : 135;
@@ -611,7 +617,7 @@ class Elementor_TNO_Hero_Widget extends \Elementor\Widget_Base {
 					$title_tag = ! empty( $item['title_tag'] ) ? $item['title_tag'] : 'h3';
 					$has_image = ! empty( $item['card_image']['url'] );
 					?>
-					<div class="<?php echo esc_attr($card_class . ($is_carousel ? ' swiper-slide' : '') . ($has_image ? ' has-image' : '')); ?>" style="<?php echo $card_style; ?>">
+					<div class="<?php echo esc_attr($card_class . ($is_carousel ? ' swiper-slide' : '') . ($has_image ? ' has-image' : '')); ?>" style="<?php echo esc_attr( $card_style ); ?>">
 						<div class="c-hero__inner">
 							<?php 
 							$content_style = '';
@@ -623,14 +629,14 @@ class Elementor_TNO_Hero_Widget extends \Elementor\Widget_Base {
 							$gap_unit = isset( $item['content_gap']['unit'] ) ? $item['content_gap']['unit'] : 'px';
 							$content_style .= ' gap: ' . $gap . $gap_unit . ';';
 							?>
-							<div class="c-hero__content" style="<?php echo $content_style; ?>">
-								<<?php echo esc_attr( $title_tag ); ?> class="c-hero__title"><?php echo esc_html( $item['card_title'] ); ?></<?php echo esc_attr( $title_tag ); ?>>
+							<div class="c-hero__content" style="<?php echo esc_attr( $content_style ); ?>">
+								<<?php echo esc_attr( $title_tag ); ?> class="c-hero__title"><?php echo esc_html( $item['card_title'] ?? '' ); ?></<?php echo esc_attr( $title_tag ); ?>>
 							
 								<?php if ( ! empty( $item['card_subtitle'] ) ) : ?>
 									<p class="c-hero__subtitle"><?php echo esc_html( $item['card_subtitle'] ); ?></p>
 								<?php endif; ?>
 
-								<?php if ( 'yes' === $item['show_button'] ) : ?>
+								<?php if ( 'yes' === ( $item['show_button'] ?? '' ) ) : ?>
 									<?php 
 									if ( ! empty( $item['button_link']['url'] ) ) {
 										$this->add_link_attributes( 'button_link_' . $item['_id'], $item['button_link'] );
@@ -642,7 +648,7 @@ class Elementor_TNO_Hero_Widget extends \Elementor\Widget_Base {
 									}
 									?>
 									<a class="c-hero__btn" <?php echo $this->get_render_attribute_string( 'button_link_' . $item['_id'] ); ?> <?php echo $btn_style; ?>>
-										<?php echo esc_html( $item['button_text'] ); ?>
+										<?php echo esc_html( $item['button_text'] ?? '' ); ?>
 										<?php if ( ! empty( $item['button_icon']['value'] ) ) : ?>
 											<?php \Elementor\Icons_Manager::render_icon( $item['button_icon'], [ 'aria-hidden' => 'true' ] ); ?>
 										<?php endif; ?>
@@ -660,18 +666,18 @@ class Elementor_TNO_Hero_Widget extends \Elementor\Widget_Base {
 				<?php endforeach; ?>
 			</div>
 			<?php if ( $is_carousel ) : ?>
-				<?php if ( 'yes' === $settings['show_arrows'] ) : ?>
-					<div class="swiper-navigation">
-						<div class="swiper-button-prev">
+				<?php if ( 'yes' === ( $settings['show_arrows'] ?? '' ) ) : ?>
+					<div class="tno-hero-nav">
+						<button type="button" class="tno-hero-nav-btn tno-hero-prev" aria-label="اسلاید قبلی">
 							<?php \Elementor\Icons_Manager::render_icon( $settings['prev_arrow_icon'], [ 'aria-hidden' => 'true' ] ); ?>
-						</div>
-						<div class="swiper-button-next">
+						</button>
+						<button type="button" class="tno-hero-nav-btn tno-hero-next" aria-label="اسلاید بعدی">
 							<?php \Elementor\Icons_Manager::render_icon( $settings['next_arrow_icon'], [ 'aria-hidden' => 'true' ] ); ?>
-						</div>
+						</button>
 					</div>
 				<?php endif; ?>
-				<?php if ( 'yes' === $settings['show_pagination'] ) : ?>
-					<div class="swiper-pagination"></div>
+				<?php if ( 'yes' === ( $settings['show_pagination'] ?? '' ) ) : ?>
+					<div class="tno-hero-pagination"></div>
 				<?php endif; ?>
 			<?php endif; ?>
 		</section>

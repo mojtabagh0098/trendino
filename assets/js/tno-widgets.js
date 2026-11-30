@@ -114,38 +114,8 @@ jQuery(window).on('elementor/frontend/init', function () {
     // ==========================================
     // ۲. ویجت هیرو
     // ==========================================
-    elementorFrontend.hooks.addAction('frontend/element_ready/tno_hero.default', function ($scope, $) {
-        var $heroCarousel = $scope.find('.tno-hero-swiper');
-        if (!$heroCarousel.length) return;
-
-        var loopAttr = $heroCarousel.data('loop');
-        var isLoop = loopAttr === true || loopAttr === "true";
-
-        var swiperOptions = {
-            slidesPerView: 1,
-            spaceBetween: 0,
-            loop: isLoop,
-        };
-
-        var $nextEl = $scope.find('.swiper-button-next');
-        var $prevEl = $scope.find('.swiper-button-prev');
-        if ($nextEl.length && $prevEl.length) {
-            swiperOptions.navigation = {
-                nextEl: $nextEl[0],
-                prevEl: $prevEl[0],
-            };
-        }
-
-        var $paginationEl = $scope.find('.swiper-pagination');
-        if ($paginationEl.length) {
-            swiperOptions.pagination = {
-                el: $paginationEl[0],
-                type: 'bullets',
-                clickable: true,
-            };
-        }
-
-        new Swiper($heroCarousel[0], swiperOptions);
+    elementorFrontend.hooks.addAction('frontend/element_ready/tno_hero.default', function ($scope) {
+        initTnoHeroCarousels($scope[0]);
     });
 
     // ==========================================
@@ -263,14 +233,77 @@ document.addEventListener("DOMContentLoaded", function () {
     initTrendinoTabs();
     initTrendinoBestSellersTabs();
     initAboutTestimonialsCarousel(document);
+    initTnoHeroCarousels(document);
     initTnoCarousels(document);
 });
 
 if (window.elementorFrontend && window.elementorFrontend.hooks) {
+    window.elementorFrontend.hooks.addAction('frontend/element_ready/tno_hero.default', function ($scope) {
+        initTnoHeroCarousels($scope[0]);
+    });
     window.elementorFrontend.hooks.addAction('frontend/element_ready/tno_carousel.default', function ($scope) {
         initTnoCarousels($scope[0]);
     });
+    initTnoHeroCarousels(document);
     initTnoCarousels(document);
+}
+
+function initTnoHeroCarousels(root) {
+    if (typeof Swiper === 'undefined') return;
+    const heroes = (root || document).querySelectorAll('.tno-hero-swiper');
+    heroes.forEach((el) => {
+        const initOne = () => {
+            const slideCount = el.querySelectorAll('.swiper-wrapper > .swiper-slide').length;
+            if (!slideCount) return;
+
+            if (el.swiper) {
+                el.swiper.destroy(true, true);
+            }
+
+            const isLoop = el.dataset.loop === 'true' && slideCount > 1;
+            const swiperOptions = {
+                slidesPerView: 1,
+                spaceBetween: 0,
+                loop: isLoop,
+                observer: true,
+                observeParents: true,
+                watchOverflow: true,
+            };
+
+            const nextEl = el.querySelector('.tno-hero-next');
+            const prevEl = el.querySelector('.tno-hero-prev');
+            if (nextEl && prevEl) {
+                swiperOptions.navigation = {
+                    nextEl: nextEl,
+                    prevEl: prevEl,
+                };
+            }
+
+            const paginationEl = el.querySelector('.tno-hero-pagination');
+            if (paginationEl) {
+                swiperOptions.pagination = {
+                    el: paginationEl,
+                    type: 'bullets',
+                    clickable: true,
+                };
+            }
+
+            const instance = new Swiper(el, swiperOptions);
+
+            el.querySelectorAll('img').forEach((img) => {
+                if (!img.complete) {
+                    img.addEventListener('load', () => {
+                        if (instance && !instance.destroyed) {
+                            instance.update();
+                        }
+                    }, { once: true });
+                }
+            });
+        };
+
+        // Defer one frame so Elementor editor layout width settles first
+        requestAnimationFrame(initOne);
+    });
 }
 
 function initTnoCarousels(root) {
