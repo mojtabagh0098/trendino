@@ -96,6 +96,9 @@ add_action( 'wp_ajax_tno_one_click_theme_update', function (): void {
 	require_once ABSPATH . 'wp-admin/includes/file.php';
 	require_once ABSPATH . 'wp-admin/includes/misc.php';
 	require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
+	if ( ! class_exists( 'WP_Ajax_Upgrader_Skin' ) && file_exists( ABSPATH . 'wp-admin/includes/class-wp-ajax-upgrader-skin.php' ) ) {
+		require_once ABSPATH . 'wp-admin/includes/class-wp-ajax-upgrader-skin.php';
+	}
 
 	$fs_ready = WP_Filesystem();
 	if ( ! $fs_ready ) {
@@ -113,7 +116,7 @@ add_action( 'wp_ajax_tno_one_click_theme_update', function (): void {
 	$GLOBALS['tno_one_click_sha'] = $sha;
 	wp_clean_themes_cache( true );
 
-	$skin     = new Automatic_Upgrader_Skin();
+	$skin     = class_exists( 'WP_Ajax_Upgrader_Skin' ) ? new WP_Ajax_Upgrader_Skin() : new Automatic_Upgrader_Skin();
 	$upgrader = new Theme_Upgrader( $skin );
 	$result   = $upgrader->upgrade( get_template() );
 
@@ -123,13 +126,17 @@ add_action( 'wp_ajax_tno_one_click_theme_update', function (): void {
 		wp_send_json_error( array( 'message' => $result->get_error_message() ), 500 );
 	}
 
-	$skin_errors = $skin->get_errors();
+	$skin_errors = method_exists( $skin, 'get_errors' ) ? $skin->get_errors() : null;
 	if ( is_wp_error( $skin_errors ) && $skin_errors->has_errors() ) {
 		wp_send_json_error( array( 'message' => $skin_errors->get_error_message() ), 500 );
 	}
 
 	if ( false === $result ) {
-		wp_send_json_error( array( 'message' => 'نصب بروزرسانی انجام نشد. لطفاً دسترسی نوشتن پوشه wp-content/themes را بررسی کنید.' ), 500 );
+		$messages = method_exists( $skin, 'get_upgrade_messages' ) ? $skin->get_upgrade_messages() : array();
+		$fallback = ! empty( $messages )
+			? implode( ' — ', array_map( 'wp_strip_all_tags', $messages ) )
+			: 'نصب بروزرسانی انجام نشد. لطفاً دسترسی نوشتن پوشه wp-content/themes را بررسی کنید.';
+		wp_send_json_error( array( 'message' => $fallback ), 500 );
 	}
 
 	update_option( 'tno_update_installed_commit', $sha, false );
