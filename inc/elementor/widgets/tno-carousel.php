@@ -40,15 +40,32 @@ class Elementor_TNO_Carousel_Widget extends \Elementor\Widget_Base {
 		$repeater->add_control(
 			'slide_bg',
 			[
-				'label' => 'تصویر / پس‌زمینه اسلاید',
+				'label' => 'تصویر / پس‌زمینه اسلاید (عادی)',
 				'type'  => \Elementor\Controls_Manager::MEDIA,
+			]
+		);
+
+		$repeater->add_control(
+			'slide_hover_bg',
+			[
+				'label'       => 'تصویر اسلاید در هاور (اختیاری)',
+				'type'        => \Elementor\Controls_Manager::MEDIA,
+				'description' => 'مثلاً نسخه سفید لوگو برای نمایش روی پس‌زمینه تیره در حالت هاور.',
 			]
 		);
 
 		$repeater->add_control(
 			'slide_bg_color',
 			[
-				'label' => 'رنگ پس‌زمینه اسلاید',
+				'label' => 'رنگ پس‌زمینه اسلاید (عادی)',
+				'type'  => \Elementor\Controls_Manager::COLOR,
+			]
+		);
+
+		$repeater->add_control(
+			'slide_bg_hover_color',
+			[
+				'label' => 'رنگ پس‌زمینه اسلاید (هاور)',
 				'type'  => \Elementor\Controls_Manager::COLOR,
 			]
 		);
@@ -85,9 +102,9 @@ class Elementor_TNO_Carousel_Widget extends \Elementor\Widget_Base {
 			[
 				'label'          => 'تعداد نمایش اسلاید',
 				'type'           => \Elementor\Controls_Manager::NUMBER,
-				'default'        => 3,
-				'tablet_default' => 2,
-				'mobile_default' => 1,
+				'default'        => 7,
+				'tablet_default' => 4,
+				'mobile_default' => 2,
 				'min'            => 1,
 				'max'            => 12,
 				'step'           => 0.5,
@@ -117,7 +134,7 @@ class Elementor_TNO_Carousel_Widget extends \Elementor\Widget_Base {
 			[
 				'label'   => 'فاصله اسلایدها (px)',
 				'type'    => \Elementor\Controls_Manager::SLIDER,
-				'default' => [ 'size' => 20 ],
+				'default' => [ 'size' => 14 ],
 				'range'   => [
 					'px' => [ 'min' => 0, 'max' => 100 ],
 				],
@@ -170,9 +187,9 @@ class Elementor_TNO_Carousel_Widget extends \Elementor\Widget_Base {
 			[
 				'label'     => 'رنگ آیکون',
 				'type'      => \Elementor\Controls_Manager::COLOR,
-				'default'   => '#1F2937',
+				'default'   => '#374151',
 				'selectors' => [
-					'{{WRAPPER}} .tno-carousel .swiper-button-prev, {{WRAPPER}} .tno-carousel .swiper-button-next' => 'color: {{VALUE}};',
+					'{{WRAPPER}} .tno-carousel-btn' => 'color: {{VALUE}};',
 				],
 			]
 		);
@@ -184,7 +201,7 @@ class Elementor_TNO_Carousel_Widget extends \Elementor\Widget_Base {
 				'type'      => \Elementor\Controls_Manager::COLOR,
 				'default'   => '#FFFFFF',
 				'selectors' => [
-					'{{WRAPPER}} .tno-carousel .swiper-button-prev, {{WRAPPER}} .tno-carousel .swiper-button-next' => 'background-color: {{VALUE}};',
+					'{{WRAPPER}} .tno-carousel-btn' => 'background-color: {{VALUE}};',
 				],
 			]
 		);
@@ -194,7 +211,7 @@ class Elementor_TNO_Carousel_Widget extends \Elementor\Widget_Base {
 			[
 				'name'     => 'arrow_border',
 				'label'    => 'حاشیه (Border)',
-				'selector' => '{{WRAPPER}} .tno-carousel .swiper-button-prev, {{WRAPPER}} .tno-carousel .swiper-button-next',
+				'selector' => '{{WRAPPER}} .tno-carousel-btn',
 			]
 		);
 
@@ -204,7 +221,7 @@ class Elementor_TNO_Carousel_Widget extends \Elementor\Widget_Base {
 				'label'     => 'شعاع حاشیه',
 				'type'      => \Elementor\Controls_Manager::SLIDER,
 				'selectors' => [
-					'{{WRAPPER}} .tno-carousel .swiper-button-prev, {{WRAPPER}} .tno-carousel .swiper-button-next' => 'border-radius: {{SIZE}}{{UNIT}};',
+					'{{WRAPPER}} .tno-carousel-btn' => 'border-radius: {{SIZE}}{{UNIT}};',
 				],
 			]
 		);
@@ -212,7 +229,7 @@ class Elementor_TNO_Carousel_Widget extends \Elementor\Widget_Base {
 		$this->end_controls_section();
 
 		/* =========================================================
-		 * TAB: STYLE - SLIDES
+		 * TAB: STYLE - SLIDES (Normal & Hover)
 		 * ========================================================= */
 		$this->start_controls_section(
 			'style_slides',
@@ -222,14 +239,122 @@ class Elementor_TNO_Carousel_Widget extends \Elementor\Widget_Base {
 			]
 		);
 
-		$this->add_responsive_control(
-			'slide_min_height',
+		$this->start_controls_tabs( 'tabs_slide_style' );
+
+		$this->start_controls_tab(
+			'tab_slide_normal',
+			[ 'label' => 'عادی' ]
+		);
+
+		$this->add_control(
+			'slide_global_bg_color',
 			[
-				'label'     => 'حداقل ارتفاع اسلاید',
-				'type'      => \Elementor\Controls_Manager::SLIDER,
-				'range'     => [ 'px' => [ 'min' => 40, 'max' => 600 ] ],
+				'label'     => 'رنگ پس‌زمینه پیش‌فرض اسلایدها',
+				'type'      => \Elementor\Controls_Manager::COLOR,
+				'default'   => '#FFFFFF',
 				'selectors' => [
-					'{{WRAPPER}} .tno-carousel-slide' => 'min-height: {{SIZE}}{{UNIT}};',
+					'{{WRAPPER}} .tno-carousel-outer' => '--tno-slide-default-bg: {{VALUE}};',
+				],
+			]
+		);
+
+		$this->add_control(
+			'slide_global_text_color',
+			[
+				'label'     => 'رنگ متن اسلایدها',
+				'type'      => \Elementor\Controls_Manager::COLOR,
+				'selectors' => [
+					'{{WRAPPER}} .tno-carousel-slide' => 'color: {{VALUE}};',
+				],
+			]
+		);
+
+		$this->add_group_control(
+			\Elementor\Group_Control_Border::get_type(),
+			[
+				'name'     => 'slide_border',
+				'label'    => 'حاشیه اسلاید',
+				'selector' => '{{WRAPPER}} .tno-carousel-slide',
+			]
+		);
+
+		$this->add_group_control(
+			\Elementor\Group_Control_Box_Shadow::get_type(),
+			[
+				'name'     => 'slide_shadow',
+				'selector' => '{{WRAPPER}} .tno-carousel-slide',
+			]
+		);
+
+		$this->end_controls_tab();
+
+		$this->start_controls_tab(
+			'tab_slide_hover',
+			[ 'label' => 'هاور' ]
+		);
+
+		$this->add_control(
+			'slide_global_hover_bg_color',
+			[
+				'label'     => 'رنگ پس‌زمینه اسلایدها (هاور)',
+				'type'      => \Elementor\Controls_Manager::COLOR,
+				'default'   => '#002460',
+				'selectors' => [
+					'{{WRAPPER}} .tno-carousel-outer' => '--tno-slide-default-bg-hover: {{VALUE}};',
+				],
+			]
+		);
+
+		$this->add_control(
+			'slide_global_hover_text_color',
+			[
+				'label'     => 'رنگ متن اسلایدها (هاور)',
+				'type'      => \Elementor\Controls_Manager::COLOR,
+				'default'   => '#FFFFFF',
+				'selectors' => [
+					'{{WRAPPER}} .tno-carousel-slide:hover' => 'color: {{VALUE}};',
+				],
+			]
+		);
+
+		$this->add_control(
+			'slide_hover_border_color',
+			[
+				'label'     => 'رنگ حاشیه اسلاید (هاور)',
+				'type'      => \Elementor\Controls_Manager::COLOR,
+				'selectors' => [
+					'{{WRAPPER}} .tno-carousel-slide:hover' => 'border-color: {{VALUE}};',
+				],
+			]
+		);
+
+		$this->add_control(
+			'hover_invert_logo',
+			[
+				'label'        => 'سفید شدن خودکار تصویر در هاور',
+				'type'         => \Elementor\Controls_Manager::SWITCHER,
+				'label_on'     => 'بله',
+				'label_off'    => 'خیر',
+				'return_value' => 'yes',
+				'default'      => 'no',
+				'description'  => 'مناسب برای لوگوهای تک‌رنگ یا تیره هنگام هاور روی پس‌زمینه تیره.',
+			]
+		);
+
+		$this->end_controls_tab();
+
+		$this->end_controls_tabs();
+
+		$this->add_responsive_control(
+			'slide_height',
+			[
+				'label'     => 'ارتفاع اسلاید',
+				'type'      => \Elementor\Controls_Manager::SLIDER,
+				'separator' => 'before',
+				'range'     => [ 'px' => [ 'min' => 40, 'max' => 500 ] ],
+				'default'   => [ 'size' => 64 ],
+				'selectors' => [
+					'{{WRAPPER}} .tno-carousel-slide' => 'height: {{SIZE}}{{UNIT}}; min-height: {{SIZE}}{{UNIT}};',
 				],
 			]
 		);
@@ -249,12 +374,12 @@ class Elementor_TNO_Carousel_Widget extends \Elementor\Widget_Base {
 		$this->add_control(
 			'image_fit',
 			[
-				'label'     => 'نحوه نمایش تصویر پس‌زمینه',
+				'label'     => 'نحوه نمایش تصویر',
 				'type'      => \Elementor\Controls_Manager::SELECT,
 				'default'   => 'contain',
 				'options'   => [
-					'contain' => 'کامل بدون برش (Contain)',
-					'cover'   => 'پر کردن کادر (Cover)',
+					'contain' => 'کامل بدون برش (لوگو / آیکون)',
+					'cover'   => 'پر کردن کادر (بنر کامل)',
 				],
 				'selectors' => [
 					'{{WRAPPER}} .tno-carousel-bg-img' => 'object-fit: {{VALUE}};',
@@ -267,6 +392,8 @@ class Elementor_TNO_Carousel_Widget extends \Elementor\Widget_Base {
 			[
 				'label'     => 'شعاع حاشیه اسلاید',
 				'type'      => \Elementor\Controls_Manager::SLIDER,
+				'default'   => [ 'size' => 12 ],
+				'range'     => [ 'px' => [ 'min' => 0, 'max' => 60 ] ],
 				'selectors' => [
 					'{{WRAPPER}} .tno-carousel-slide' => 'border-radius: {{SIZE}}{{UNIT}};',
 				],
@@ -284,23 +411,26 @@ class Elementor_TNO_Carousel_Widget extends \Elementor\Widget_Base {
 			return;
 		}
 
-		$desktop_slides = max( 1, (float) ( $settings['slides_to_show'] ?? 3 ) );
-		$tablet_slides  = max( 1, (float) ( $settings['slides_to_show_tablet'] ?? min( 2, $desktop_slides ) ) );
-		$mobile_slides  = max( 1, (float) ( $settings['slides_to_show_mobile'] ?? 1 ) );
-		$spacing        = (int) ( $settings['slide_spacing']['size'] ?? 20 );
+		$desktop_slides = max( 1, (float) ( $settings['slides_to_show'] ?? 7 ) );
+		$tablet_slides  = max( 1, (float) ( $settings['slides_to_show_tablet'] ?? min( 4, $desktop_slides ) ) );
+		$mobile_slides  = max( 1, (float) ( $settings['slides_to_show_mobile'] ?? 2 ) );
+		$spacing        = (int) ( $settings['slide_spacing']['size'] ?? 14 );
+		$show_arrows    = ( 'yes' === ( $settings['show_arrows'] ?? 'yes' ) );
 		$is_loop        = ( 'yes' === ( $settings['loop'] ?? 'yes' ) ) && count( $slides ) > 1;
 		$is_autoplay    = ( 'yes' === ( $settings['autoplay'] ?? 'no' ) );
+		$invert_hover   = ( 'yes' === ( $settings['hover_invert_logo'] ?? 'no' ) );
+		$image_fit      = ( $settings['image_fit'] ?? 'contain' ) === 'cover' ? 'cover' : 'contain';
 
 		$id = 'tno-carousel-' . $this->get_id();
 
 		$swiper_settings = [
-			'slidesPerView' => $mobile_slides,
-			'spaceBetween'  => $spacing,
-			'loop'          => $is_loop,
-			'watchOverflow' => true,
-			'observer'      => true,
-			'observeParents'=> true,
-			'breakpoints'   => [
+			'slidesPerView'  => $mobile_slides,
+			'spaceBetween'   => $spacing,
+			'loop'           => $is_loop,
+			'watchOverflow'  => true,
+			'observer'       => true,
+			'observeParents' => true,
+			'breakpoints'    => [
 				768  => [
 					'slidesPerView' => $tablet_slides,
 					'spaceBetween'  => $spacing,
@@ -319,14 +449,14 @@ class Elementor_TNO_Carousel_Widget extends \Elementor\Widget_Base {
 			];
 		}
 
-		if ( 'yes' === ( $settings['show_arrows'] ?? 'yes' ) ) {
+		if ( $show_arrows ) {
 			$swiper_settings['navigation'] = [
-				'nextEl' => '#' . $id . ' .swiper-button-next',
-				'prevEl' => '#' . $id . ' .swiper-button-prev',
+				'nextEl' => '#' . $id . '-outer .tno-carousel-next',
+				'prevEl' => '#' . $id . '-outer .tno-carousel-prev',
 			];
 		}
 
-		$css_vars = sprintf(
+		$outer_vars = sprintf(
 			'--tno-car-cols: %s; --tno-car-cols-tablet: %s; --tno-car-cols-mobile: %s; --tno-car-gap: %dpx;',
 			esc_attr( (string) $desktop_slides ),
 			esc_attr( (string) $tablet_slides ),
@@ -335,59 +465,86 @@ class Elementor_TNO_Carousel_Widget extends \Elementor\Widget_Base {
 		);
 		?>
 		<div
-			id="<?php echo esc_attr( $id ); ?>"
-			class="tno-carousel swiper"
+			id="<?php echo esc_attr( $id ); ?>-outer"
+			class="tno-carousel-outer<?php echo $show_arrows ? ' has-arrows' : ''; ?><?php echo $invert_hover ? ' is-invert-hover' : ''; ?> is-fit-<?php echo esc_attr( $image_fit ); ?>"
 			dir="rtl"
-			style="<?php echo $css_vars; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>"
-			data-settings="<?php echo esc_attr( wp_json_encode( $swiper_settings ) ); ?>"
+			style="<?php echo $outer_vars; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>"
 		>
-			<div class="swiper-wrapper">
-				<?php foreach ( $slides as $idx => $slide ) :
-					$bg_url = '';
-					if ( ! empty( $slide['slide_bg']['url'] ) ) {
-						$bg_url = (string) $slide['slide_bg']['url'];
-					} elseif ( ! empty( $slide['slide_bg']['id'] ) ) {
-						$bg_url = (string) wp_get_attachment_image_url( (int) $slide['slide_bg']['id'], 'full' );
-					}
-
-					$bg_color = ! empty( $slide['slide_bg_color'] ) ? $slide['slide_bg_color'] : '';
-					$content  = (string) ( $slide['slide_content'] ?? '' );
-					$has_img  = ( $bg_url !== '' );
-					$has_txt  = ( trim( wp_strip_all_tags( $content ) ) !== '' || strpos( $content, '<img' ) !== false );
-					$link_url = $slide['slide_link']['url'] ?? '';
-					$tag      = $link_url !== '' ? 'a' : 'div';
-
-					if ( $link_url !== '' ) {
-						$this->add_link_attributes( 'slide_link_' . $idx, $slide['slide_link'] );
-					}
-					?>
-					<<?php echo esc_attr( $tag ); ?>
-						<?php echo $link_url !== '' ? $this->get_render_attribute_string( 'slide_link_' . $idx ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-						class="swiper-slide tno-carousel-slide<?php echo $has_img ? ' has-bg-img' : ''; ?><?php echo $has_txt ? ' has-content' : ''; ?>"
-						<?php if ( $bg_color !== '' ) : ?>style="background-color: <?php echo esc_attr( $bg_color ); ?>;"<?php endif; ?>
-					>
-						<?php if ( $has_img ) : ?>
-							<img src="<?php echo esc_url( $bg_url ); ?>" class="tno-carousel-bg-img" alt="">
-						<?php endif; ?>
-
-						<?php if ( $has_txt ) : ?>
-							<div class="tno-carousel-slide-content">
-								<?php echo $content; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-							</div>
-						<?php endif; ?>
-					</<?php echo esc_attr( $tag ); ?>>
-				<?php endforeach; ?>
-			</div>
-
-			<?php if ( 'yes' === ( $settings['show_arrows'] ?? 'yes' ) ) : ?>
-				<button type="button" class="swiper-button-prev" aria-label="قبلی">
+			<?php if ( $show_arrows ) : ?>
+				<button type="button" class="tno-carousel-btn tno-carousel-prev" aria-label="قبلی">
 					<?php if ( ! empty( $settings['prev_arrow_icon']['value'] ) ) : ?>
 						<?php \Elementor\Icons_Manager::render_icon( $settings['prev_arrow_icon'], [ 'aria-hidden' => 'true' ] ); ?>
 					<?php else : ?>
 						<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
 					<?php endif; ?>
 				</button>
-				<button type="button" class="swiper-button-next" aria-label="بعدی">
+			<?php endif; ?>
+
+			<div
+				id="<?php echo esc_attr( $id ); ?>"
+				class="tno-carousel swiper"
+				data-settings="<?php echo esc_attr( wp_json_encode( $swiper_settings ) ); ?>"
+			>
+				<div class="swiper-wrapper">
+					<?php foreach ( $slides as $idx => $slide ) :
+						$bg_url = '';
+						if ( ! empty( $slide['slide_bg']['url'] ) ) {
+							$bg_url = (string) $slide['slide_bg']['url'];
+						} elseif ( ! empty( $slide['slide_bg']['id'] ) ) {
+							$bg_url = (string) wp_get_attachment_image_url( (int) $slide['slide_bg']['id'], 'full' );
+						}
+
+						$hover_img_url = '';
+						if ( ! empty( $slide['slide_hover_bg']['url'] ) ) {
+							$hover_img_url = (string) $slide['slide_hover_bg']['url'];
+						} elseif ( ! empty( $slide['slide_hover_bg']['id'] ) ) {
+							$hover_img_url = (string) wp_get_attachment_image_url( (int) $slide['slide_hover_bg']['id'], 'full' );
+						}
+
+						$slide_inline = '';
+						if ( ! empty( $slide['slide_bg_color'] ) ) {
+							$slide_inline .= '--tno-slide-bg: ' . esc_attr( $slide['slide_bg_color'] ) . ';';
+						}
+						if ( ! empty( $slide['slide_bg_hover_color'] ) ) {
+							$slide_inline .= '--tno-slide-bg-hover: ' . esc_attr( $slide['slide_bg_hover_color'] ) . ';';
+						}
+
+						$content  = (string) ( $slide['slide_content'] ?? '' );
+						$has_img  = ( $bg_url !== '' );
+						$has_himg = ( $hover_img_url !== '' );
+						$has_txt  = ( trim( wp_strip_all_tags( $content ) ) !== '' || strpos( $content, '<img' ) !== false );
+						$link_url = $slide['slide_link']['url'] ?? '';
+						$tag      = $link_url !== '' ? 'a' : 'div';
+
+						if ( $link_url !== '' ) {
+							$this->add_link_attributes( 'slide_link_' . $idx, $slide['slide_link'] );
+						}
+						?>
+						<<?php echo esc_attr( $tag ); ?>
+							<?php echo $link_url !== '' ? $this->get_render_attribute_string( 'slide_link_' . $idx ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+							class="swiper-slide tno-carousel-slide<?php echo $has_img ? ' has-bg-img' : ''; ?><?php echo $has_himg ? ' has-hover-img' : ''; ?><?php echo $has_txt ? ' has-content' : ''; ?>"
+							<?php if ( $slide_inline !== '' ) : ?>style="<?php echo $slide_inline; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>"<?php endif; ?>
+						>
+							<?php if ( $has_img ) : ?>
+								<img src="<?php echo esc_url( $bg_url ); ?>" class="tno-carousel-bg-img tno-carousel-bg-img--normal" alt="">
+							<?php endif; ?>
+
+							<?php if ( $has_himg ) : ?>
+								<img src="<?php echo esc_url( $hover_img_url ); ?>" class="tno-carousel-bg-img tno-carousel-bg-img--hover" alt="">
+							<?php endif; ?>
+
+							<?php if ( $has_txt ) : ?>
+								<div class="tno-carousel-slide-content">
+									<?php echo $content; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+								</div>
+							<?php endif; ?>
+						</<?php echo esc_attr( $tag ); ?>>
+					<?php endforeach; ?>
+				</div>
+			</div>
+
+			<?php if ( $show_arrows ) : ?>
+				<button type="button" class="tno-carousel-btn tno-carousel-next" aria-label="بعدی">
 					<?php if ( ! empty( $settings['next_arrow_icon']['value'] ) ) : ?>
 						<?php \Elementor\Icons_Manager::render_icon( $settings['next_arrow_icon'], [ 'aria-hidden' => 'true' ] ); ?>
 					<?php else : ?>

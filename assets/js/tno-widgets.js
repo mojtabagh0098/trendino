@@ -277,38 +277,43 @@ function initTnoCarousels(root) {
     if (typeof Swiper === 'undefined') return;
     const carousels = (root || document).querySelectorAll('.tno-carousel');
     carousels.forEach((el) => {
-        let settings = {};
-        try {
-            settings = JSON.parse(el.getAttribute('data-settings') || '{}');
-        } catch (_) {
-            settings = {};
-        }
-
-        if (el.swiper && typeof el.swiper.destroy === 'function') {
-            el.swiper.destroy(true, true);
-        }
-
-        const prevBtn = el.querySelector('.swiper-button-prev');
-        const nextBtn = el.querySelector('.swiper-button-next');
-        if (prevBtn && nextBtn) {
-            settings.navigation = {
-                prevEl: prevBtn,
-                nextEl: nextBtn,
-            };
-        }
-
-        const instance = new Swiper(el, settings);
-
-        // Re-measure slide dimensions once lazy/cached images finish loading
-        el.querySelectorAll('img').forEach((img) => {
-            if (!img.complete) {
-                img.addEventListener('load', () => {
-                    if (instance && !instance.destroyed) {
-                        instance.update();
-                    }
-                }, { once: true });
+        const initOne = () => {
+            let settings = {};
+            try {
+                settings = JSON.parse(el.getAttribute('data-settings') || '{}');
+            } catch (_) {
+                settings = {};
             }
-        });
+
+            if (el.swiper && typeof el.swiper.destroy === 'function') {
+                el.swiper.destroy(true, true);
+            }
+
+            const outer = el.closest('.tno-carousel-outer');
+            const prevBtn = outer ? outer.querySelector('.tno-carousel-prev') : null;
+            const nextBtn = outer ? outer.querySelector('.tno-carousel-next') : null;
+            if (prevBtn && nextBtn) {
+                settings.navigation = {
+                    prevEl: prevBtn,
+                    nextEl: nextBtn,
+                };
+            }
+
+            const instance = new Swiper(el, settings);
+
+            el.querySelectorAll('img').forEach((img) => {
+                if (!img.complete) {
+                    img.addEventListener('load', () => {
+                        if (instance && !instance.destroyed) {
+                            instance.update();
+                        }
+                    }, { once: true });
+                }
+            });
+        };
+
+        // Defer one animation frame so Elementor editor container width is settled
+        requestAnimationFrame(initOne);
     });
 }
 
