@@ -22,8 +22,8 @@ Text Domain: trendino
 @font-face {
     font-family: yekanbakh;
     src: url('./assets/fonts/yekanbakh/webfonts/YekanBakhFaNum-VF.woff2') format('woff2'),
-         url('./assets/fonts/yekanbakh/webfonts/YekanBakhFaNum-VF.woff') format('woff'),
-         url('./assets/fonts/yekanbakh/YekanBakhFaNum-VF.ttf') format('truetype');
+        url('./assets/fonts/yekanbakh/webfonts/YekanBakhFaNum-VF.woff') format('woff'),
+        url('./assets/fonts/yekanbakh/YekanBakhFaNum-VF.ttf') format('truetype');
     font-weight: 100 900;
     font-style: normal;
     font-display: swap;
@@ -32,8 +32,8 @@ Text Domain: trendino
 @font-face {
     font-family: 'YekanBakhFaNum';
     src: url('./assets/fonts/yekanbakh/webfonts/YekanBakhFaNum-VF.woff2') format('woff2'),
-         url('./assets/fonts/yekanbakh/webfonts/YekanBakhFaNum-VF.woff') format('woff'),
-         url('./assets/fonts/yekanbakh/YekanBakhFaNum-VF.ttf') format('truetype');
+        url('./assets/fonts/yekanbakh/webfonts/YekanBakhFaNum-VF.woff') format('woff'),
+        url('./assets/fonts/yekanbakh/YekanBakhFaNum-VF.ttf') format('truetype');
     font-weight: 100 900;
     font-style: normal;
     font-display: swap;
@@ -42,8 +42,8 @@ Text Domain: trendino
 @font-face {
     font-family: 'YekanBakh';
     src: url('./assets/fonts/yekanbakh/webfonts/YekanBakhFaNum-VF.woff2') format('woff2'),
-         url('./assets/fonts/yekanbakh/webfonts/YekanBakhFaNum-VF.woff') format('woff'),
-         url('./assets/fonts/yekanbakh/YekanBakhFaNum-VF.ttf') format('truetype');
+        url('./assets/fonts/yekanbakh/webfonts/YekanBakhFaNum-VF.woff') format('woff'),
+        url('./assets/fonts/yekanbakh/YekanBakhFaNum-VF.ttf') format('truetype');
     font-weight: 100 900;
     font-style: normal;
     font-display: swap;
@@ -1688,7 +1688,7 @@ footer {
     align-items: center;
     justify-content: space-between;
     width: 100%;
-    flex-wrap: wrap;
+    flex-flow: row;
     gap: 16px;
 }
 
