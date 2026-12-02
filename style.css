@@ -1550,10 +1550,8 @@ footer {
 }
 
 .tno-hero-swiper .tno-hero-nav-btn {
-    appearance: none;
-    -webkit-appearance: none;
     border: none;
-    padding: 0;
+    padding: 0 !important;
     margin: 0;
     background-color: #fff;
     color: #1D1E20;
@@ -1563,10 +1561,15 @@ footer {
     border-radius: 50%;
     width: 32px;
     height: 32px;
+    min-width: 32px;
+    min-height: 32px;
+    box-sizing: border-box;
+    flex-shrink: 0;
     line-height: 1;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
     transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease;
     cursor: pointer;
+    user-select: none;
 }
 
 .tno-hero-swiper .tno-hero-nav-btn svg {
@@ -1587,6 +1590,10 @@ footer {
     cursor: not-allowed;
 }
 
+.tno-hero-swiper .tno-hero-nav-btn.swiper-button-lock {
+    display: none;
+}
+
 .tno-hero-swiper .tno-hero-nav-btn:not(.swiper-button-disabled):hover {
     transform: scale(1.06);
 }
@@ -1597,11 +1604,13 @@ footer {
     padding: 6px 10px;
     position: absolute;
     z-index: 10;
-    bottom: 24px;
-    left: 20px;
-    right: auto;
+    top: auto !important;
+    bottom: 26px !important;
+    left: 20px !important;
+    right: auto !important;
     width: auto !important;
     max-width: max-content;
+    transform: none !important;
     display: inline-flex;
     flex-direction: row;
     align-items: center;
@@ -1610,9 +1619,13 @@ footer {
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
 }
 
+.tno-hero-swiper .tno-hero-pagination.swiper-pagination-lock {
+    display: none;
+}
+
 [dir="ltr"] .tno-hero-swiper .tno-hero-pagination {
-    left: auto;
-    right: 20px;
+    left: auto !important;
+    right: 20px !important;
 }
 
 .tno-hero-swiper .tno-hero-pagination .swiper-pagination-bullet {
@@ -1649,10 +1662,19 @@ footer {
 }
 
 .c-hero__card {
+    position: relative;
+    overflow: hidden;
     display: flex;
     flex-direction: column;
     padding: 33px 24px;
     box-sizing: border-box;
+}
+
+.c-hero__bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
 }
 
 .c-hero__card.has-image {
@@ -1660,6 +1682,8 @@ footer {
 }
 
 .c-hero__inner {
+    position: relative;
+    z-index: 1;
     display: flex;
     align-items: center;
     justify-content: space-between;

@@ -252,12 +252,22 @@ function initTnoHeroCarousels(root) {
     if (typeof Swiper === 'undefined') return;
     const heroes = (root || document).querySelectorAll('.tno-hero-swiper');
     heroes.forEach((el) => {
+        if (el._tnoHeroRaf) {
+            cancelAnimationFrame(el._tnoHeroRaf);
+        }
+
         const initOne = () => {
+            el._tnoHeroRaf = null;
             const slideCount = el.querySelectorAll('.swiper-wrapper > .swiper-slide').length;
             if (!slideCount) return;
 
-            if (el.swiper) {
-                el.swiper.destroy(true, true);
+            if (el.swiper && !el.swiper.destroyed) {
+                el.swiper.update();
+                return;
+            }
+
+            if (el.swiper && typeof el.swiper.destroy === 'function') {
+                el.swiper.destroy(true, false);
             }
 
             const isLoop = el.dataset.loop === 'true' && slideCount > 1;
@@ -302,7 +312,7 @@ function initTnoHeroCarousels(root) {
         };
 
         // Defer one frame so Elementor editor layout width settles first
-        requestAnimationFrame(initOne);
+        el._tnoHeroRaf = requestAnimationFrame(initOne);
     });
 }
 
@@ -310,7 +320,17 @@ function initTnoCarousels(root) {
     if (typeof Swiper === 'undefined') return;
     const carousels = (root || document).querySelectorAll('.tno-carousel');
     carousels.forEach((el) => {
+        if (el._tnoCarouselRaf) {
+            cancelAnimationFrame(el._tnoCarouselRaf);
+        }
+
         const initOne = () => {
+            el._tnoCarouselRaf = null;
+            if (el.swiper && !el.swiper.destroyed) {
+                el.swiper.update();
+                return;
+            }
+
             let settings = {};
             try {
                 settings = JSON.parse(el.getAttribute('data-settings') || '{}');
@@ -319,7 +339,7 @@ function initTnoCarousels(root) {
             }
 
             if (el.swiper && typeof el.swiper.destroy === 'function') {
-                el.swiper.destroy(true, true);
+                el.swiper.destroy(true, false);
             }
 
             const outer = el.closest('.tno-carousel-outer');
@@ -346,7 +366,7 @@ function initTnoCarousels(root) {
         };
 
         // Defer one animation frame so Elementor editor container width is settled
-        requestAnimationFrame(initOne);
+        el._tnoCarouselRaf = requestAnimationFrame(initOne);
     });
 }
 

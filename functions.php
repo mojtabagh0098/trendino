@@ -1,14 +1,18 @@
 <?php
 function add_theme_scripts() {
-	wp_enqueue_style( 'style', get_stylesheet_uri() );
+	$style_path = get_stylesheet_directory() . '/style.css';
+	$style_ver  = file_exists( $style_path ) ? (string) filemtime( $style_path ) : null;
+	wp_enqueue_style( 'style', get_stylesheet_uri(), array(), $style_ver );
 
 	// wp_enqueue_style( 'slider', get_template_directory_uri() . '/css/slider.css', array(), '1.1', 'all' );
 
+    $widgets_js_path = get_template_directory() . '/assets/js/tno-widgets.js';
+    $widgets_js_ver  = file_exists( $widgets_js_path ) ? (string) filemtime( $widgets_js_path ) : '1.1';
     wp_register_script( 
         'tno-widgets-script', 
         get_template_directory_uri() . '/assets/js/tno-widgets.js', 
         [ 'jquery', 'elementor-frontend' ], // وابستگی‌ها
-        '1.1', 
+        $widgets_js_ver, 
         true 
     );
 

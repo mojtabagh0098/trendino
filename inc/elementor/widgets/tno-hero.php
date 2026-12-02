@@ -602,22 +602,26 @@ class Elementor_TNO_Hero_Widget extends \Elementor\Widget_Base {
 						$card_style .= 'text-align: ' . $align_config['text-align'] . ';';
 					}
 
-					$bg_type = $item['bg_type'] ?? 'color';
+					$bg_style = '';
+					$bg_type  = $item['bg_type'] ?? 'color';
 					if ( 'color' === $bg_type && ! empty( $item['bg_color'] ) ) {
-						$card_style .= 'background-color: ' . esc_attr( $item['bg_color'] ) . ';';
+						$bg_style .= 'background-color: ' . esc_attr( $item['bg_color'] ) . ';';
 					} elseif ( 'image' === $bg_type && ! empty( $item['bg_image']['url'] ) ) {
-						$card_style .= 'background-image: url(\'' . esc_url( $item['bg_image']['url'] ) . '\'); background-size: cover; background-position: center;';
+						$bg_style .= 'background-image: url(' . esc_url( $item['bg_image']['url'] ) . '); background-size: cover; background-position: center; background-repeat: no-repeat;';
 					} elseif ( 'gradient' === $bg_type ) {
 						$color_a = ! empty( $item['bg_gradient_color_a'] ) ? $item['bg_gradient_color_a'] : '#E81327';
 						$color_b = ! empty( $item['bg_gradient_color_b'] ) ? $item['bg_gradient_color_b'] : '#0000FF';
 						$angle = isset( $item['bg_gradient_angle']['size'] ) ? $item['bg_gradient_angle']['size'] : 135;
-						$card_style .= 'background: linear-gradient(' . esc_attr( $angle ) . 'deg, ' . esc_attr( $color_a ) . ' 0%, ' . esc_attr( $color_b ) . ' 100%);';
+						$bg_style .= 'background: linear-gradient(' . esc_attr( $angle ) . 'deg, ' . esc_attr( $color_a ) . ' 0%, ' . esc_attr( $color_b ) . ' 100%);';
 					}
 
 					$title_tag = ! empty( $item['title_tag'] ) ? $item['title_tag'] : 'h3';
 					$has_image = ! empty( $item['card_image']['url'] );
 					?>
 					<div class="<?php echo esc_attr($card_class . ($is_carousel ? ' swiper-slide' : '') . ($has_image ? ' has-image' : '')); ?>" style="<?php echo esc_attr( $card_style ); ?>">
+						<?php if ( '' !== $bg_style ) : ?>
+							<div class="c-hero__bg" aria-hidden="true" style="<?php echo esc_attr( $bg_style ); ?>"></div>
+						<?php endif; ?>
 						<div class="c-hero__inner">
 							<?php 
 							$content_style = '';
@@ -668,12 +672,12 @@ class Elementor_TNO_Hero_Widget extends \Elementor\Widget_Base {
 			<?php if ( $is_carousel ) : ?>
 				<?php if ( 'yes' === ( $settings['show_arrows'] ?? '' ) ) : ?>
 					<div class="tno-hero-nav">
-						<button type="button" class="tno-hero-nav-btn tno-hero-prev" aria-label="اسلاید قبلی">
+						<div role="button" tabindex="0" class="tno-hero-nav-btn tno-hero-prev" aria-label="اسلاید قبلی">
 							<?php \Elementor\Icons_Manager::render_icon( $settings['prev_arrow_icon'], [ 'aria-hidden' => 'true' ] ); ?>
-						</button>
-						<button type="button" class="tno-hero-nav-btn tno-hero-next" aria-label="اسلاید بعدی">
+						</div>
+						<div role="button" tabindex="0" class="tno-hero-nav-btn tno-hero-next" aria-label="اسلاید بعدی">
 							<?php \Elementor\Icons_Manager::render_icon( $settings['next_arrow_icon'], [ 'aria-hidden' => 'true' ] ); ?>
-						</button>
+						</div>
 					</div>
 				<?php endif; ?>
 				<?php if ( 'yes' === ( $settings['show_pagination'] ?? '' ) ) : ?>
