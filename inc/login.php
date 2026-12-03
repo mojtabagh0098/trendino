@@ -4,7 +4,7 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 
 function tno_auth_url( $redirect = '' ) {
     $url = add_query_arg( 'tno_auth', '1', home_url( '/' ) );
-    return $redirect ? add_query_arg( 'redirect_to', rawurlencode( $redirect ), $url ) : $url;
+    return $redirect ? add_query_arg( 'redirect_to', $redirect, $url ) : $url;
 }
 // add_filter( 'login_url', function( $url, $redirect, $force_reauth ) { return tno_auth_url( $redirect ); }, 10, 3 );
 add_filter( 'register_url', function() { return tno_auth_url(); } );

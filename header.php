@@ -2,12 +2,12 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<title>ترندینو | فروشگاه اینترنتی</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <?php wp_head();?>
 </head>
-<body>
+<body <?php body_class(); ?>>
+<?php wp_body_open(); ?>
     <?php get_template_part( 'template-parts/components/announcement' ); ?>
     <?php
 $current_user  = wp_get_current_user();

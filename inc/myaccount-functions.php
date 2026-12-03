@@ -726,6 +726,10 @@ function tno_ajax_submit_order_review(): void {
 	$rating     = max( 1, min( 5, absint( $_POST['rating'] ?? 0 ) ) );
 	$content    = sanitize_textarea_field( wp_unslash( $_POST['comment'] ?? '' ) );
 
+	if ( ! tno_rate_limit_hit( 'order_review', 5, 10 * MINUTE_IN_SECONDS ) ) {
+		wp_send_json_error( [ 'message' => 'تعداد ارسال‌ها بیش از حد مجاز است. لطفاً کمی بعد تلاش کنید.' ], 429 );
+	}
+
 	if ( $product_id <= 0 || get_post_type( $product_id ) !== 'product' ) {
 		wp_send_json_error( [ 'message' => 'محصول معتبر نیست.' ], 400 );
 	}
@@ -748,15 +752,27 @@ function tno_ajax_submit_order_review(): void {
 		}
 	}
 
-	$comment_id = wp_insert_comment( [
+	$comment_data = [
 		'comment_post_ID'      => $product_id,
 		'comment_author'       => trim( $user->display_name ) ?: $user->user_login,
 		'comment_author_email' => $user->user_email,
+		'comment_author_url'   => '',
 		'comment_content'      => $content,
 		'comment_type'         => 'review',
+		'comment_parent'       => 0,
 		'user_id'              => $user_id,
+		'comment_author_IP'    => sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ?? '' ) ),
+		'comment_agent'        => substr( sanitize_text_field( wp_unslash( $_SERVER['HTTP_USER_AGENT'] ?? '' ) ), 0, 254 ),
 		'comment_approved'     => (int) get_option( 'comment_moderation' ) ? 0 : 1,
-	] );
+	];
+
+	$approved_state = wp_allow_comment( $comment_data, true );
+	if ( is_wp_error( $approved_state ) ) {
+		wp_send_json_error( [ 'message' => 'شما قبلاً همین دیدگاه را ثبت کرده‌اید یا ارسال متوالی مجاز نیست.' ], 409 );
+	}
+	$comment_data['comment_approved'] = ( 'spam' === $approved_state ) ? 'spam' : ( (int) get_option( 'comment_moderation' ) ? 0 : 1 );
+
+	$comment_id = wp_insert_comment( $comment_data );
 
 	if ( ! $comment_id || is_wp_error( $comment_id ) ) {
 		wp_send_json_error( [ 'message' => 'خطا در ذخیره دیدگاه.' ], 500 );
@@ -896,7 +912,35 @@ function tno_ajax_manage_address(): void {
 	$receiver_in = sanitize_text_field( wp_unslash( $_POST['receiver'] ?? '' ) );
 	$phone_in    = sanitize_text_field( wp_unslash( $_POST['phone'] ?? '' ) );
 	$receiver    = $receiver_in !== '' ? $receiver_in : (string) ( $existing_entry['receiver'] ?? $profile_name );
-	$phone       = $phone_in !== '' ? $phone_in : (string) ( $existing_entry['phone'] ?? $profile_tel );
+	$phone       = $phone_in !== '' ? preg_replace( '/\s+/', '', tno_account_to_latin_digits( $phone_in ) ) : (string) ( $existing_entry['phone'] ?? $profile_tel );
+
+	// Only validate a phone the user actually typed; legacy profile values must not block saving.
+	if ( $phone_in !== '' && $phone !== '' && ! preg_match( '/^0\d{9,10}$/', $phone ) ) {
+		wp_send_json_error( [
+			'field'   => 'phone',
+			'message' => 'شماره تماس وارد شده معتبر نیست.',
+		], 400 );
+	}
+
+	if ( $phone_in !== '' && $phone !== '' ) {
+		$phone_owners = get_users( [
+			'meta_key'   => 'billing_phone',
+			'meta_value' => $phone,
+			'fields'     => 'ID',
+			'number'     => 5,
+		] );
+		$phone_owners = array_diff( array_map( 'intval', (array) $phone_owners ), [ $user_id ] );
+		$login_owner  = get_user_by( 'login', $phone );
+		if ( $login_owner && (int) $login_owner->ID !== $user_id ) {
+			$phone_owners[] = (int) $login_owner->ID;
+		}
+		if ( ! empty( $phone_owners ) ) {
+			wp_send_json_error( [
+				'field'   => 'phone',
+				'message' => 'این شماره تماس قبلاً به حساب دیگری متصل شده است.',
+			], 400 );
+		}
+	}
 
 	$states     = WC()->countries->get_states( 'IR' ) ?: [];
 	$state_name = $states[ $state ] ?? $state;
@@ -951,7 +995,21 @@ function tno_ajax_manage_address(): void {
 		update_user_meta( $user_id, 'billing_postcode', $postcode );
 		update_user_meta( $user_id, 'billing_address_1', $addr1 );
 		if ( $phone !== '' ) {
-			update_user_meta( $user_id, 'billing_phone', $phone );
+			$phone_owners = get_users( [
+				'meta_key'   => 'billing_phone',
+				'meta_value' => $phone,
+				'fields'     => 'ID',
+				'number'     => 5,
+			] );
+			$phone_owners = array_diff( array_map( 'intval', (array) $phone_owners ), [ $user_id ] );
+			$login_owner  = get_user_by( 'login', $phone );
+			if ( $login_owner && (int) $login_owner->ID !== $user_id ) {
+				$phone_owners[] = (int) $login_owner->ID;
+			}
+			// Never overwrite the account phone with a number owned by someone else.
+			if ( empty( $phone_owners ) ) {
+				update_user_meta( $user_id, 'billing_phone', $phone );
+			}
 		}
 	}
 
@@ -1022,6 +1080,25 @@ function tno_ajax_save_account_details(): void {
 		wp_send_json_error( [ 'message' => 'شماره همراه باید ۱۱ رقم و با ۰۹ شروع شود.' ], 400 );
 	}
 
+	if ( $phone !== '' ) {
+		$owners = get_users( [
+			'meta_key'   => 'billing_phone',
+			'meta_value' => $phone,
+			'fields'     => 'ID',
+			'number'     => 5,
+		] );
+		$owners = array_diff( array_map( 'intval', (array) $owners ), [ $user_id ] );
+
+		$login_owner = get_user_by( 'login', $phone );
+		if ( $login_owner && (int) $login_owner->ID !== $user_id ) {
+			$owners[] = (int) $login_owner->ID;
+		}
+
+		if ( ! empty( $owners ) ) {
+			wp_send_json_error( [ 'message' => 'این شماره همراه قبلاً به حساب دیگری متصل شده است.' ], 400 );
+		}
+	}
+
 	if ( $email !== '' ) {
 		if ( ! is_email( $email ) ) {
 			wp_send_json_error( [ 'message' => 'فرمت ایمیل واردشده معتبر نیست.' ], 400 );
@@ -1045,9 +1122,8 @@ function tno_ajax_save_account_details(): void {
 	];
 	if ( $email !== '' ) {
 		$update_args['user_email'] = sanitize_email( $email );
-	} elseif ( $user && $user->user_email !== '' && $raw_email === '' ) {
-		$update_args['user_email'] = '';
 	}
+	// Never clear the account email: doing so breaks password recovery and notifications.
 
 	$result = wp_update_user( $update_args );
 	if ( is_wp_error( $result ) ) {

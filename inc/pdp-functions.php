@@ -475,14 +475,22 @@ class TNO_PDP_Manager {
     public static function ajax_tno_submit_review(): void {
         check_ajax_referer( 'tno_pdp_nonce', 'nonce' );
 
+        if ( ! tno_rate_limit_hit( 'pdp_review', 5, 10 * MINUTE_IN_SECONDS ) ) {
+            wp_send_json_error( array( 'message' => 'تعداد ارسال‌ها بیش از حد مجاز است. لطفاً کمی بعد تلاش کنید.' ), 429 );
+        }
+
         $product_id = isset( $_POST['product_id'] ) ? absint( $_POST['product_id'] ) : 0;
         $rating     = isset( $_POST['rating'] ) ? max( 1, min( 5, absint( $_POST['rating'] ) ) ) : 5;
         $content    = isset( $_POST['comment'] ) ? sanitize_textarea_field( wp_unslash( $_POST['comment'] ) ) : '';
         $recommend  = isset( $_POST['recommend'] ) ? sanitize_key( $_POST['recommend'] ) : 'yes';
         $is_anon    = ! empty( $_POST['is_anonymous'] );
 
-        if ( ! $product_id || empty( $content ) ) {
+        if ( ! $product_id || empty( $content ) || ! function_exists( 'wc_get_product' ) || ! wc_get_product( $product_id ) || 'publish' !== get_post_status( $product_id ) ) {
             wp_send_json_error( array( 'message' => 'لطفاً متن دیدگاه خود را وارد کنید.' ) );
+        }
+
+        if ( mb_strlen( $content ) > 5000 ) {
+            wp_send_json_error( array( 'message' => 'متن دیدگاه بیش از حد طولانی است.' ), 400 );
         }
 
         $user = wp_get_current_user();
@@ -492,7 +500,9 @@ class TNO_PDP_Manager {
             $user_id      = $user->ID;
         } else {
             $author_name  = ! empty( $_POST['author_name'] ) ? sanitize_text_field( wp_unslash( $_POST['author_name'] ) ) : 'کاربر مهمان';
-            $author_email = ! empty( $_POST['author_email'] ) ? sanitize_email( wp_unslash( $_POST['author_email'] ) ) : 'guest@' . wp_parse_url( home_url(), PHP_URL_HOST );
+            $guest_host   = wp_parse_url( home_url(), PHP_URL_HOST ) ?: 'example.com';
+            $guest_ip     = sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ?? 'unknown' ) );
+            $author_email = ! empty( $_POST['author_email'] ) ? sanitize_email( wp_unslash( $_POST['author_email'] ) ) : 'guest-' . substr( md5( $guest_ip ), 0, 12 ) . '@' . $guest_host;
             $user_id      = 0;
         }
 
@@ -500,12 +510,21 @@ class TNO_PDP_Manager {
             'comment_post_ID'      => $product_id,
             'comment_author'       => $author_name,
             'comment_author_email' => $author_email,
+            'comment_author_url'   => '',
             'comment_content'      => $content,
             'comment_type'         => 'review',
             'comment_parent'       => 0,
             'user_id'              => $user_id,
+            'comment_author_IP'    => sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ?? '' ) ),
+            'comment_agent'        => substr( sanitize_text_field( wp_unslash( $_SERVER['HTTP_USER_AGENT'] ?? '' ) ), 0, 254 ),
             'comment_approved'     => current_user_can( 'manage_options' ) ? 1 : 0,
         );
+
+        $approved = wp_allow_comment( $comment_data, true );
+        if ( is_wp_error( $approved ) ) {
+            wp_send_json_error( array( 'message' => 'شما قبلاً همین دیدگاه را ثبت کرده‌اید یا ارسال متوالی مجاز نیست.' ), 409 );
+        }
+        $comment_data['comment_approved'] = ( 'spam' === $approved ) ? 'spam' : ( current_user_can( 'manage_options' ) ? 1 : 0 );
 
         $comment_id = wp_insert_comment( $comment_data );
         if ( ! $comment_id ) {
@@ -539,8 +558,8 @@ class TNO_PDP_Manager {
         update_comment_meta( $comment_id, '_tno_pros', array_values( $pros ) );
         update_comment_meta( $comment_id, '_tno_cons', array_values( $cons ) );
 
-        // Optional Image Upload
-        if ( ! empty( $_FILES['review_images']['name'][0] ) ) {
+        // Optional Image Upload (authenticated users only).
+        if ( is_user_logged_in() && ! empty( $_FILES['review_images']['name'][0] ) ) {
             require_once ABSPATH . 'wp-admin/includes/image.php';
             require_once ABSPATH . 'wp-admin/includes/file.php';
             require_once ABSPATH . 'wp-admin/includes/media.php';
@@ -585,12 +604,27 @@ class TNO_PDP_Manager {
     public static function ajax_tno_submit_question(): void {
         check_ajax_referer( 'tno_pdp_nonce', 'nonce' );
 
+        if ( ! tno_rate_limit_hit( 'pdp_question', 5, 10 * MINUTE_IN_SECONDS ) ) {
+            wp_send_json_error( array( 'message' => 'تعداد ارسال‌ها بیش از حد مجاز است. لطفاً کمی بعد تلاش کنید.' ), 429 );
+        }
+
         $product_id = isset( $_POST['product_id'] ) ? absint( $_POST['product_id'] ) : 0;
         $parent_id  = isset( $_POST['parent_id'] ) ? absint( $_POST['parent_id'] ) : 0;
         $content    = isset( $_POST['question_text'] ) ? sanitize_textarea_field( wp_unslash( $_POST['question_text'] ) ) : '';
 
-        if ( ! $product_id || empty( $content ) ) {
+        if ( ! $product_id || empty( $content ) || ! function_exists( 'wc_get_product' ) || ! wc_get_product( $product_id ) || 'publish' !== get_post_status( $product_id ) ) {
             wp_send_json_error( array( 'message' => 'متن پرسش یا پاسخ نمی‌تواند خالی باشد.' ) );
+        }
+
+        if ( mb_strlen( $content ) > 5000 ) {
+            wp_send_json_error( array( 'message' => 'متن ارسالی بیش از حد طولانی است.' ), 400 );
+        }
+
+        if ( $parent_id > 0 ) {
+            $parent_comment = get_comment( $parent_id );
+            if ( ! $parent_comment || (int) $parent_comment->comment_post_ID !== $product_id ) {
+                wp_send_json_error( array( 'message' => 'پرسش مورد نظر معتبر نیست.' ), 404 );
+            }
         }
 
         $user         = wp_get_current_user();
@@ -625,6 +659,10 @@ class TNO_PDP_Manager {
     public static function ajax_tno_vote_comment(): void {
         check_ajax_referer( 'tno_pdp_nonce', 'nonce' );
 
+        if ( ! tno_rate_limit_hit( 'pdp_vote', 60, HOUR_IN_SECONDS ) ) {
+            wp_send_json_error( array( 'message' => 'تعداد رأی‌های شما بیش از حد مجاز است.' ), 429 );
+        }
+
         $comment_id = isset( $_POST['comment_id'] ) ? absint( $_POST['comment_id'] ) : 0;
         $vote_type  = isset( $_POST['vote_type'] ) && $_POST['vote_type'] === 'dislike' ? 'dislike' : 'like';
 
@@ -632,8 +670,16 @@ class TNO_PDP_Manager {
             wp_send_json_error();
         }
 
-        $cookie_key = 'tno_voted_' . $comment_id;
-        if ( isset( $_COOKIE[ $cookie_key ] ) ) {
+        $comment = get_comment( $comment_id );
+        if ( ! $comment || '1' !== (string) $comment->comment_approved ) {
+            wp_send_json_error( array( 'message' => 'موردی برای رأی دادن یافت نشد.' ), 404 );
+        }
+
+        $ip           = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : 'unknown';
+        $cookie_key   = 'tno_voted_' . $comment_id;
+        $ip_lock_key  = 'tno_voted_ip_' . md5( $comment_id . '|' . $ip );
+
+        if ( isset( $_COOKIE[ $cookie_key ] ) || get_transient( $ip_lock_key ) ) {
             wp_send_json_error( array( 'message' => 'شما قبلاً به این مورد رای داده‌اید.' ) );
         }
 
@@ -642,7 +688,15 @@ class TNO_PDP_Manager {
         $updated  = $current + 1;
         update_comment_meta( $comment_id, $meta_key, $updated );
 
-        setcookie( $cookie_key, '1', time() + 30 * DAY_IN_SECONDS, COOKIEPATH, COOKIE_DOMAIN );
+        set_transient( $ip_lock_key, 1, 30 * DAY_IN_SECONDS );
+        setcookie( $cookie_key, '1', array(
+            'expires'  => time() + 30 * DAY_IN_SECONDS,
+            'path'     => COOKIEPATH ?: '/',
+            'domain'   => COOKIE_DOMAIN,
+            'secure'   => is_ssl(),
+            'httponly' => true,
+            'samesite' => 'Lax',
+        ) );
 
         wp_send_json_success( array(
             'likes'    => (int) get_comment_meta( $comment_id, '_tno_likes', true ),
@@ -738,7 +792,7 @@ class TNO_PDP_Manager {
                             <path d="M5.22461 12.552L7.29127 14.152C7.55794 14.4187 8.15794 14.552 8.55794 14.552H11.0912C11.8912 14.552 12.7579 13.952 12.9579 13.152L14.5579 8.28534C14.8912 7.35201 14.2912 6.552 13.2912 6.552H10.6246C10.2246 6.552 9.89127 6.21867 9.95794 5.752L10.2912 3.61867C10.4246 3.01867 10.0246 2.352 9.42461 2.152C8.89127 1.952 8.22461 2.21867 7.95794 2.61867L5.22461 6.68534" stroke-width="1.3" stroke-miterlimit="10" stroke="black"/>
                             <path d="M1.82373 12.5539V6.02057C1.82373 5.08724 2.22373 4.75391 3.15707 4.75391H3.82373C4.75707 4.75391 5.15707 5.08724 5.15707 6.02057V12.5539C5.15707 13.4873 4.75707 13.8206 3.82373 13.8206H3.15707C2.22373 13.8206 1.82373 13.4873 1.82373 12.5539Z" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" stroke="black"/>
                         </svg>
-                        <span class="tno-vote-count"><?php echo esc_html( $dislikes ); ?></span>
+                        <span class="tno-vote-count"><?php echo esc_html( $likes ); ?></span>
                     </button>
                     <button type="button" class="tno-vote-btn js-vote-comment" data-id="<?php echo esc_attr( $comment->comment_ID ); ?>" data-type="dislike"> 
                         <svg width="17" height="17" viewBox="0 0 17 17" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -934,21 +988,36 @@ class TNO_PDP_Manager {
      */
     public static function ajax_tno_price_report(): void {
         check_ajax_referer( 'tno_pdp_nonce', 'nonce' );
+
+        if ( ! tno_rate_limit_hit( 'pdp_price_report', 5, HOUR_IN_SECONDS ) ) {
+            wp_send_json_error( array( 'message' => 'تعداد گزارش‌های شما بیش از حد مجاز است. لطفاً کمی بعد تلاش کنید.' ), 429 );
+        }
+
         $product_id = absint( $_POST['product_id'] ?? 0 );
         $price      = sanitize_text_field( wp_unslash( $_POST['found_price'] ?? '' ) );
         $store      = sanitize_text_field( wp_unslash( $_POST['store_name'] ?? '' ) );
 
-        if ( ! $product_id || empty( $price ) ) {
+        $price_digits = substr( preg_replace( '/\D+/', '', strtr( $price, array(
+            '۰' => '0', '۱' => '1', '۲' => '2', '۳' => '3', '۴' => '4',
+            '۵' => '5', '۶' => '6', '۷' => '7', '۸' => '8', '۹' => '9',
+            '٠' => '0', '١' => '1', '٢' => '2', '٣' => '3', '٤' => '4',
+            '٥' => '5', '٦' => '6', '٧' => '7', '٨' => '8', '٩' => '9',
+        ) ) ), 0, 15 );
+
+        if ( ! $product_id || $price_digits === '' || ! function_exists( 'wc_get_product' ) || ! wc_get_product( $product_id ) || 'publish' !== get_post_status( $product_id ) ) {
             wp_send_json_error( array( 'message' => 'لطفاً قیمت مشاهده شده را وارد کنید.' ) );
         }
 
         $reports   = get_post_meta( $product_id, '_tno_price_reports', true );
         $reports   = is_array( $reports ) ? $reports : array();
         $reports[] = array(
-            'price' => $price,
-            'store' => $store,
+            'price' => $price_digits,
+            'store' => mb_substr( $store, 0, 100 ),
             'date'  => current_time( 'mysql' ),
         );
+
+        // Keep only the 50 most recent reports to avoid unbounded post meta growth.
+        $reports = array_slice( $reports, -50 );
         update_post_meta( $product_id, '_tno_price_reports', $reports );
 
         wp_send_json_success( array( 'message' => 'گزارش قیمت با موفقیت ثبت شد. سپاس از همراهی شما.' ) );

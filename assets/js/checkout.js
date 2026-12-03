@@ -3,6 +3,11 @@
 
 	const cfg = window.tnoCheckoutConfig || { ajaxUrl: '', nonce: '', i18n: {} };
 
+	const escapeHtml = (value) =>
+		String(value == null ? '' : value).replace(/[&<>"']/g, (ch) => ({
+			'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+		}[ch]));
+
 	/* ----------------------------------------------------------------------
 	   Thank-You Page Interactions (Coupon Copy & Invoice Print Fallback)
 	   ---------------------------------------------------------------------- */
@@ -89,7 +94,7 @@
 		if (!noticesBox) {
 			return;
 		}
-		noticesBox.innerHTML = `<div class="woocommerce-error" role="alert">${message}</div>`;
+		noticesBox.innerHTML = `<div class="woocommerce-error" role="alert">${escapeHtml(message)}</div>`;
 		noticesBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
 	}
 
@@ -265,7 +270,7 @@
 			if (chipsWrap && Array.isArray(json.data?.coupons)) {
 				chipsWrap.innerHTML = json.data.coupons
 					.map(
-						(c) => `<span class="tno-chk-coupon-chip"><span>${c}</span><button type="button" data-remove-coupon="${c}" aria-label="حذف کد تخفیف">×</button></span>`
+						(c) => `<span class="tno-chk-coupon-chip"><span>${escapeHtml(c)}</span><button type="button" data-remove-coupon="${escapeHtml(c)}" aria-label="حذف کد تخفیف">×</button></span>`
 					)
 					.join('');
 			}

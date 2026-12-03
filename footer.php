@@ -109,7 +109,11 @@ $socials = array(
                 <h4 class="footer-title">
                     <?php echo mytheme_style_footer_title( get_theme_mod( 'footer_col2_title', 'محصولات پرفروش' ) ); ?>
                 </h4>
-                
+                <?php
+                mytheme_footer_menu( 2, 'footer_bestsellers',
+                    '<ul class="footer-links"><li><a href="' . esc_url( function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'shop' ) : home_url( '/shop' ) ) . '">فروشگاه</a></li><li><a href="#">جدیدترین محصولات</a></li><li><a href="#">پرفروش‌ترین‌ها</a></li><li><a href="#">تخفیف‌های ویژه</a></li><li><a href="#">برندها</a></li></ul>'
+                );
+                ?>
             </section>
 
             <!-- ستون مرکزی: لوگو، توضیحات، شبکه‌های اجتماعی -->

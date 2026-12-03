@@ -1,4 +1,40 @@
 <?php
+/**
+ * Lightweight per-IP rate limiter for public (unauthenticated) AJAX endpoints.
+ *
+ * Uses transients so it works even when object caching is not available.
+ *
+ * @param string $action Unique action identifier.
+ * @param int    $max    Maximum allowed hits inside the window.
+ * @param int    $window Time window in seconds.
+ * @return bool True when the request may proceed, false when the limit is reached.
+ */
+function tno_rate_limit_hit( string $action, int $max = 5, int $window = 600 ): bool {
+    $max    = max( 1, $max );
+    $window = max( 1, $window );
+    $ip     = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : 'unknown';
+    $user   = get_current_user_id();
+    $key    = 'tno_rl_' . md5( $action . '|' . $ip . '|' . $user );
+    $data   = get_transient( $key );
+
+    if ( ! is_array( $data ) || ! isset( $data['count'], $data['start'] ) ) {
+        $data = array( 'count' => 0, 'start' => time() );
+    }
+
+    if ( ( time() - (int) $data['start'] ) > $window ) {
+        $data = array( 'count' => 0, 'start' => time() );
+    }
+
+    if ( (int) $data['count'] >= $max ) {
+        return false;
+    }
+
+    $data['count'] = (int) $data['count'] + 1;
+    set_transient( $key, $data, $window );
+
+    return true;
+}
+
 function add_theme_scripts() {
 	$style_path = get_stylesheet_directory() . '/style.css';
 	$style_ver  = file_exists( $style_path ) ? (string) filemtime( $style_path ) : null;
@@ -22,41 +58,57 @@ function add_theme_scripts() {
 		wp_enqueue_script( 'comment-reply' );
 	}
     if ( is_404() ) {
-        wp_enqueue_style( 'tno-404', get_template_directory_uri() . '/assets/css/404.css', array( 'style' ), filemtime( get_template_directory() . '/assets/css/404.css' ) );
-        wp_enqueue_script( 'tno-404', get_template_directory_uri() . '/assets/js/404.js', array(), filemtime( get_template_directory() . '/assets/js/404.js' ), true );
+        $css_404 = get_template_directory() . '/assets/css/404.css';
+        $js_404  = get_template_directory() . '/assets/js/404.js';
+        if ( file_exists( $css_404 ) ) {
+            wp_enqueue_style( 'tno-404', get_template_directory_uri() . '/assets/css/404.css', array( 'style' ), filemtime( $css_404 ) );
+        }
+        if ( file_exists( $js_404 ) ) {
+            wp_enqueue_script( 'tno-404', get_template_directory_uri() . '/assets/js/404.js', array(), filemtime( $js_404 ), true );
+        }
     }
 
-    if ( is_product() ) {
-        wp_enqueue_style(
-            'tno-pdp-style',
-            get_template_directory_uri() . '/assets/css/pdp.css',
-            array(),
-            filemtime( get_template_directory() . '/assets/css/pdp.css' )
-        );
+    if ( function_exists( 'is_product' ) && is_product() ) {
+        $pdp_css = get_template_directory() . '/assets/css/pdp.css';
+        $pdp_js  = get_template_directory() . '/assets/js/pdp.js';
+        $gal_js  = get_template_directory() . '/assets/js/pdp-gallery.js';
 
-        wp_enqueue_script(
-            'tno-pdp-script',
-            get_template_directory_uri() . '/assets/js/pdp.js',
-            array(),
-            filemtime( get_template_directory() . '/assets/js/pdp.js' ),
-            true
-        );
+        if ( file_exists( $pdp_css ) ) {
+            wp_enqueue_style(
+                'tno-pdp-style',
+                get_template_directory_uri() . '/assets/css/pdp.css',
+                array(),
+                filemtime( $pdp_css )
+            );
+        }
 
-        wp_enqueue_script(
-            'tno-pdp-gallery',
-            get_template_directory_uri() . '/assets/js/pdp-gallery.js',
-            array( 'tno-pdp-script' ),
-            filemtime( get_template_directory() . '/assets/js/pdp-gallery.js' ),
-            true
-        );
+        if ( file_exists( $pdp_js ) ) {
+            wp_enqueue_script(
+                'tno-pdp-script',
+                get_template_directory_uri() . '/assets/js/pdp.js',
+                array(),
+                filemtime( $pdp_js ),
+                true
+            );
 
-        wp_localize_script( 'tno-pdp-script', 'tnoPdpData', array(
-            'ajaxUrl'   => admin_url( 'admin-ajax.php' ),
-            'nonce'     => wp_create_nonce( 'tno_pdp_nonce' ),
-            'productId' => get_the_ID(),
-            'isLogged'  => is_user_logged_in(),
-            'cartUrl'   => WC_AJAX::get_endpoint( 'add_to_cart' ),
-        ) );
+            wp_localize_script( 'tno-pdp-script', 'tnoPdpData', array(
+                'ajaxUrl'   => admin_url( 'admin-ajax.php' ),
+                'nonce'     => wp_create_nonce( 'tno_pdp_nonce' ),
+                'productId' => get_queried_object_id(),
+                'isLogged'  => is_user_logged_in(),
+                'cartUrl'   => class_exists( 'WC_AJAX' ) ? WC_AJAX::get_endpoint( 'add_to_cart' ) : '',
+            ) );
+        }
+
+        if ( file_exists( $gal_js ) ) {
+            wp_enqueue_script(
+                'tno-pdp-gallery',
+                get_template_directory_uri() . '/assets/js/pdp-gallery.js',
+                array( 'tno-pdp-script' ),
+                filemtime( $gal_js ),
+                true
+            );
+        }
     }
 }
 add_action( 'wp_enqueue_scripts', 'add_theme_scripts' );
@@ -211,9 +263,22 @@ require_once get_template_directory() . '/inc/blog-blocks.php';
 require_once get_template_directory() . '/inc/stories-functions.php';
 
 /**
- * 1. Declare WooCommerce Support (Prevents fallback to page.php / default WC wrapper)
+ * 1. Declare Theme & WooCommerce Support.
  */
 add_action( 'after_setup_theme', function() {
+    load_theme_textdomain( 'trendino', get_template_directory() . '/languages' );
+
+    add_theme_support( 'title-tag' );
+    add_theme_support( 'post-thumbnails' );
+    add_theme_support( 'automatic-feed-links' );
+    add_theme_support( 'html5', array( 'search-form', 'comment-form', 'comment-list', 'gallery', 'caption', 'style', 'script' ) );
+    add_theme_support( 'custom-logo', array(
+        'height'      => 60,
+        'width'       => 200,
+        'flex-height' => true,
+        'flex-width'  => true,
+    ) );
+
     add_theme_support( 'woocommerce' );
     add_theme_support( 'wc-product-gallery-zoom' );
     add_theme_support( 'wc-product-gallery-lightbox' );
@@ -221,12 +286,8 @@ add_action( 'after_setup_theme', function() {
 }, 10 );
 
 /**
- * 2. Load PDP Backend Module
+ * 2. Load PDP Backend Module (already required above).
  */
-$tno_pdp_inc = get_stylesheet_directory() . '/inc/pdp-functions.php';
-if ( file_exists( $tno_pdp_inc ) ) {
-    require_once $tno_pdp_inc;
-}
 
 /**
  * 3. Force Load Custom woocommerce/single-product.php (Bypasses WC_Template_Loader & Elementor)
@@ -255,40 +316,7 @@ add_filter( 'wc_get_template_part', function( $template, $slug, $name ) {
 }, 99999, 3 );
 
 /**
- * 5. Enqueue PDP Assets & Dequeue Conflicting Default WC Styles on Product Page
+ * 5. Enqueue PDP Assets is handled once in add_theme_scripts() above.
  */
-add_action( 'wp_enqueue_scripts', function() {
-    if ( is_singular( 'product' ) ) {
-        $css_path = get_stylesheet_directory() . '/assets/css/pdp.css';
-        $js_path  = get_stylesheet_directory() . '/assets/js/pdp.js';
-
-        if ( file_exists( $css_path ) ) {
-            wp_enqueue_style(
-                'tno-pdp-style',
-                get_stylesheet_directory_uri() . '/assets/css/pdp.css',
-                array(),
-                filemtime( $css_path )
-            );
-        }
-
-        if ( file_exists( $js_path ) ) {
-            wp_enqueue_script(
-                'tno-pdp-script',
-                get_stylesheet_directory_uri() . '/assets/js/pdp.js',
-                array(),
-                filemtime( $js_path ),
-                true
-            );
-
-            wp_localize_script( 'tno-pdp-script', 'tnoPdpData', array(
-                'ajaxUrl'   => admin_url( 'admin-ajax.php' ),
-                'nonce'     => wp_create_nonce( 'tno_pdp_nonce' ),
-                'productId' => get_queried_object_id(),
-                'isLogged'  => is_user_logged_in(),
-            'cartUrl'   => WC_AJAX::get_endpoint( 'add_to_cart' ),
-            ) );
-        }
-    }
-}, 99 );
 
 require_once get_template_directory() . '/inc/pdp-gallery.php';

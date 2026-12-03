@@ -117,11 +117,23 @@ function tno_stories_parse_seed_comments( string $raw ): array {
 function tno_ajax_story_interact(): void {
 	check_ajax_referer( 'tno_stories_nonce', 'nonce' );
 
+	if ( ! tno_rate_limit_hit( 'story_interact', 60, 10 * MINUTE_IN_SECONDS ) ) {
+		wp_send_json_error( array( 'message' => 'تعداد درخواست‌ها بیش از حد مجاز است. لطفاً کمی بعد تلاش کنید.' ), 429 );
+	}
+
 	$story_key = sanitize_key( wp_unslash( $_POST['story_key'] ?? '' ) );
 	$op        = sanitize_key( wp_unslash( $_POST['op'] ?? '' ) );
 
-	if ( $story_key === '' ) {
+	if ( $story_key === '' || strlen( $story_key ) > 100 ) {
 		wp_send_json_error( array( 'message' => 'شناسه استوری نامعتبر است.' ), 400 );
+	}
+
+	if ( ! in_array( $op, array( 'like', 'share', 'comment' ), true ) ) {
+		wp_send_json_error( array( 'message' => 'عملیات نامعتبر.' ), 400 );
+	}
+
+	if ( 'comment' === $op && ! tno_rate_limit_hit( 'story_comment', 5, 10 * MINUTE_IN_SECONDS ) ) {
+		wp_send_json_error( array( 'message' => 'تعداد نظرات ارسالی بیش از حد مجاز است.' ), 429 );
 	}
 
 	$all = get_option( 'tno_stories_engagement', array() );
@@ -130,6 +142,10 @@ function tno_ajax_story_interact(): void {
 	}
 
 	if ( ! isset( $all[ $story_key ] ) || ! is_array( $all[ $story_key ] ) ) {
+		// Prevent unbounded growth of the option value from arbitrary story keys.
+		if ( count( $all ) >= 500 ) {
+			wp_send_json_error( array( 'message' => 'ظرفیت ثبت استوری‌ها تکمیل شده است.' ), 429 );
+		}
 		$all[ $story_key ] = array(
 			'likes_delta'  => 0,
 			'shares_delta' => 0,
@@ -160,6 +176,9 @@ function tno_ajax_story_interact(): void {
 		$text = sanitize_textarea_field( wp_unslash( $_POST['comment'] ?? '' ) );
 		if ( mb_strlen( trim( $text ) ) < 2 ) {
 			wp_send_json_error( array( 'message' => 'متن نظر خیلی کوتاه است.' ), 400 );
+		}
+		if ( mb_strlen( $text ) > 1000 ) {
+			wp_send_json_error( array( 'message' => 'متن نظر بیش از حد طولانی است.' ), 400 );
 		}
 
 		$author = 'کاربر مهمان';

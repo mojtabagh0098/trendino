@@ -13,6 +13,43 @@ function tno_fa_num( $str ) {
 }
 
 /**
+ * Convert Latin digits to Persian only inside visible HTML text nodes.
+ *
+ * Keeps tag attributes (href, data-*, SVG paths, etc.) untouched so
+ * pagination URLs such as ?paged=2 or /page/2/ remain valid.
+ */
+function tno_fa_num_html( $html ) {
+    $converted = preg_replace_callback(
+        '/>([^<>]*)(?=<|$)/u',
+        static function ( $matches ) {
+            $text  = $matches[1];
+            $parts = preg_split(
+                '/(&(?:#x?[0-9A-Fa-f]+|[A-Za-z][A-Za-z0-9]+);)/',
+                $text,
+                -1,
+                PREG_SPLIT_DELIM_CAPTURE
+            );
+
+            if ( ! is_array( $parts ) ) {
+                return '>' . tno_fa_num( $text );
+            }
+
+            foreach ( $parts as $index => $part ) {
+                // Odd indexes are HTML entities such as &#8230; and must stay intact.
+                if ( 0 === $index % 2 ) {
+                    $parts[ $index ] = tno_fa_num( $part );
+                }
+            }
+
+            return '>' . implode( '', $parts );
+        },
+        (string) $html
+    );
+
+    return is_string( $converted ) ? $converted : (string) $html;
+}
+
+/**
  * دریافت تگ‌های جستجوی پرطرفدار (از دسته‌ها یا برچسب‌های پرتکرار محصولات)
  */
 function tno_get_popular_search_terms() {
@@ -246,6 +283,13 @@ function tno_header_interactive_js() {
         const NONCE    = <?php echo wp_json_encode( $nonce ); ?>;
         const STORAGE_KEY = 'tno_recent_searches';
 
+        // Escape every dynamic value before inserting it into an HTML string.
+        const escHtml = function(value) {
+            return String(value == null ? '' : value).replace(/[&<>"']/g, function(ch) {
+                return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+            });
+        };
+
         // =========================================
         // ۱. مدیریت باکس جستجوی هوشمند (۵ حالت)
         // =========================================
@@ -290,7 +334,7 @@ function tno_header_interactive_js() {
             }
             recentSection.style.display = 'block';
             recentTagsBox.innerHTML = list.map(item => 
-                `<button type="button" class="tno-search-chip" data-term="${item.replace(/"/g, '&quot;')}">${item}</button>`
+                `<button type="button" class="tno-search-chip" data-term="${escHtml(item)}">${escHtml(item)}</button>`
             ).join('');
         };
 
@@ -318,12 +362,12 @@ function tno_header_interactive_js() {
                     // رندر لیست پیشنهادات بالا
                     suggestList.innerHTML = res.data.suggestions.map(item => `
                         <li>
-                            <a href="${item.url}">
+                            <a href="${escHtml(item.url)}">
                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                     <circle cx="11" cy="11" r="8"></circle>
                                     <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                                 </svg>
-                                <span>${item.title}</span>
+                                <span>${escHtml(item.title)}</span>
                             </a>
                         </li>
                     `).join('');
@@ -332,9 +376,9 @@ function tno_header_interactive_js() {
                     if (res.data.products && res.data.products.length) {
                         productsList.style.display = 'flex';
                         productsList.innerHTML = res.data.products.map(prod => `
-                            <a href="${prod.url}" class="tno-search-prod-item">
-                                <img src="${prod.thumb}" alt="${prod.title.replace(/"/g, '&quot;')}" />
-                                <span>${prod.title}</span>
+                            <a href="${escHtml(prod.url)}" class="tno-search-prod-item">
+                                <img src="${escHtml(prod.thumb)}" alt="${escHtml(prod.title)}" />
+                                <span>${escHtml(prod.title)}</span>
                             </a>
                         `).join('');
                     } else {

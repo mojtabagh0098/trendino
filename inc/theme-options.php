@@ -204,7 +204,9 @@ function tf_footer_newsletter_submit() {
             ? sanitize_email(wp_unslash($_POST['subscriber_email']))
             : '';
 
-        if (is_email($email)) {
+        if ( function_exists( 'tno_rate_limit_hit' ) && ! tno_rate_limit_hit( 'footer_newsletter', 2, HOUR_IN_SECONDS ) ) {
+            $status = 'error';
+        } elseif (is_email($email)) {
             $sent = wp_mail(
                 get_option('admin_email'),
                 'عضویت جدید در خبرنامه ' . get_bloginfo('name'),
@@ -521,6 +523,13 @@ function tno_header_customizer_dynamic_css() {
     $hd_num      = get_theme_mod( 'tno_hdeal_num_color', '#ffffff' );
     $hd_font     = get_theme_mod( 'tno_hdeal_font_family', "'Yekan Bakh'" );
     $hd_size     = absint( get_theme_mod( 'tno_hdeal_title_size', 15 ) );
+
+    // Only allow the font stacks exposed by the Customizer controls.
+    $allowed_fonts = array( 'rokh', "'Yekan Bakh'", 'inherit' );
+    $ann_font      = in_array( $ann_font, $allowed_fonts, true ) ? $ann_font : 'rokh';
+    $hd_font       = in_array( $hd_font, $allowed_fonts, true ) ? $hd_font : "'Yekan Bakh'";
+    $allowed_weights = array( '300', '400', '500', '700', '800' );
+    $ann_weight    = in_array( (string) $ann_weight, $allowed_weights, true ) ? (string) $ann_weight : '400';
     ?>
     <style id="tno-header-customizer-css">
         :root {

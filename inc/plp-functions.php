@@ -9,15 +9,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * ۱. فعال‌سازی پشتیبانی رسمی ووکامرس در قالب
+ * WooCommerce support is declared once in functions.php.
  */
-add_action( 'after_setup_theme', 'tno_woocommerce_setup' );
-function tno_woocommerce_setup() {
-    add_theme_support( 'woocommerce' );
-    add_theme_support( 'wc-product-gallery-zoom' );
-    add_theme_support( 'wc-product-gallery-lightbox' );
-    add_theme_support( 'wc-product-gallery-slider' );
-}
 
 // غیرفعال کردن استایل‌های پیش‌فرض ووکامرس برای جلوگیری از تداخل با طراحی فیگما
 add_filter( 'woocommerce_enqueue_styles', '__return_empty_array' );
@@ -384,9 +377,16 @@ function tno_get_active_plp_filters( $source = null ) {
             : array_filter( array_map( 'sanitize_text_field', explode( ',', wp_unslash( $source['tno_colors'] ) ) ) );
     }
 
-    $max_limit = absint( get_theme_mod( 'tno_plp_max_price_limit', 100000000 ) );
+    $max_limit = max( 1, absint( get_theme_mod( 'tno_plp_max_price_limit', 100000000 ) ) );
     $min_price = isset( $source['min_price'] ) && '' !== $source['min_price'] ? absint( $source['min_price'] ) : 0;
     $max_price = isset( $source['max_price'] ) && '' !== $source['max_price'] ? absint( $source['max_price'] ) : $max_limit;
+
+    // Clamp both bounds so min never exceeds max and neither exceeds the configured ceiling.
+    $min_price = min( $min_price, $max_limit );
+    $max_price = min( $max_price, $max_limit );
+    if ( $max_price < $min_price ) {
+        $max_price = $min_price;
+    }
 
     return array(
         'cats'      => $cats,
@@ -551,11 +551,25 @@ function tno_render_plp_breadcrumb() {
                 <svg width="6" height="10" viewBox="0 0 6 10" fill="none"><path d="M5 9L1 5L5 1" stroke="#8A8FA3" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </span>
             <strong class="tno-bc-current"><?php echo esc_html( $current_term->name ); ?></strong>
-        <?php else : ?>
+        <?php else :
+            if ( is_search() ) {
+                $bc_label = 'نتایج جستجو: ' . get_search_query();
+            } elseif ( is_product_tag() ) {
+                $tag      = get_queried_object();
+                $bc_label = ( $tag && ! empty( $tag->name ) ) ? $tag->name : 'محصولات';
+            } elseif ( function_exists( 'is_shop' ) && is_shop() ) {
+                $bc_label = 'فروشگاه';
+            } elseif ( is_post_type_archive( 'product' ) ) {
+                $bc_label = 'محصولات';
+            } else {
+                $bc_label = get_the_archive_title() ?: 'محصولات';
+            }
+            $bc_label = wp_strip_all_tags( $bc_label );
+            ?>
             <span class="tno-bc-sep">
                 <svg width="6" height="10" viewBox="0 0 6 10" fill="none"><path d="M5 9L1 5L5 1" stroke="#8A8FA3" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </span>
-            <strong class="tno-bc-current"><?php echo esc_html( is_search() ? 'نتایج جستجو: ' . get_search_query() : 'گوشی موبایل' ); ?></strong>
+            <strong class="tno-bc-current"><?php echo esc_html( $bc_label ); ?></strong>
         <?php endif; ?>
     </nav>
     <?php
@@ -834,7 +848,7 @@ function tno_render_plp_pagination( $query, $current_page = 1 ) {
     <nav class="tno-plp-pagination" aria-label="صفحه‌بندی محصولات">
         <ul>
             <?php foreach ( $links as $link ) : ?>
-                <li><?php echo tno_fa_num( $link ); ?></li>
+                <li><?php echo function_exists( 'tno_fa_num_html' ) ? tno_fa_num_html( $link ) : $link; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- paginate_links() returns escaped markup. ?></li>
             <?php endforeach; ?>
         </ul>
     </nav>

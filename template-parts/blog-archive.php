@@ -303,7 +303,7 @@ $sidebar_q = new WP_Query( array(
 						if ( $links ) :
 							?>
 							<nav class="tno-blog-pagination" aria-label="صفحه‌بندی مقالات">
-								<?php echo function_exists( 'tno_fa_digits' ) ? tno_fa_digits( $links ) : $links; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+								<?php echo function_exists( 'tno_fa_num_html' ) ? tno_fa_num_html( $links ) : ( function_exists( 'tno_fa_digits' ) ? tno_fa_digits( $links ) : $links ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 							</nav>
 						<?php endif; ?>
 					<?php endif; ?>

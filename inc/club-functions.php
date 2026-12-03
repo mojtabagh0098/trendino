@@ -481,6 +481,30 @@ function tno_ajax_club_claim_tier(): void {
 	}
 
 	$user_id = get_current_user_id();
+
+	// Serialize claims per user so concurrent requests cannot spend the same points twice.
+	// INSERT IGNORE relies on the UNIQUE option_name index, which makes the lock atomic.
+	global $wpdb;
+	$lock_key = 'tno_club_lock_' . $user_id;
+	$lock_sql = "INSERT IGNORE INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, %s, 'no')";
+	$locked   = (int) $wpdb->query( $wpdb->prepare( $lock_sql, $lock_key, time() ) );
+
+	if ( ! $locked ) {
+		$started = (int) $wpdb->get_var(
+			$wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", $lock_key )
+		);
+		if ( $started > 0 && ( time() - $started ) > 30 ) {
+			delete_option( $lock_key );
+			$locked = (int) $wpdb->query( $wpdb->prepare( $lock_sql, $lock_key, time() ) );
+		}
+		if ( ! $locked ) {
+			wp_send_json_error( [ 'message' => 'درخواست قبلی شما در حال پردازش است. لطفاً چند لحظه بعد دوباره تلاش کنید.' ], 429 );
+		}
+	}
+	register_shutdown_function( static function () use ( $lock_key ): void {
+		delete_option( $lock_key );
+	} );
+
 	tno_club_sync_user_state( $user_id );
 
 	$tier_id = sanitize_key( wp_unslash( $_POST['tier_id'] ?? '' ) );
