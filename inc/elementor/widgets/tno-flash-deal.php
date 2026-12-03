@@ -354,6 +354,13 @@ class Elementor_TNO_Flash_Deal_Widget extends \Elementor\Widget_Base {
                     <?php endwhile; wp_reset_postdata(); ?>
                 </div>
                 
+                <?php if ( $is_carousel && 'yes' === $settings['show_dots'] ) : ?>
+                    <div class="swiper-pagination"></div>
+                <?php endif; ?>
+
+            </section>
+            
+                
                 <?php if ( $is_carousel && 'yes' === $settings['show_arrows'] ) : ?>
                     <div class="tno-swiper-btn tno-swiper-prev">
 						<svg width="9" height="17" viewBox="0 0 9 17" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -366,12 +373,6 @@ class Elementor_TNO_Flash_Deal_Widget extends \Elementor\Widget_Base {
 						</svg>
 					</div>
                 <?php endif; ?>
-                
-                <?php if ( $is_carousel && 'yes' === $settings['show_dots'] ) : ?>
-                    <div class="swiper-pagination"></div>
-                <?php endif; ?>
-
-            </section>
         </div>
         <?php
     }
