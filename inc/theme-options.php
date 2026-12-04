@@ -106,11 +106,21 @@ add_action('customize_register', function ($wp_customize) {
             'sanitize_callback' => 'sanitize_text_field',
         ) );
         $wp_customize->add_control( "footer_col{$i}_title_accent", array(
-            'label'       => 'بخش دوم عنوان (رنگ قرمز) — ' . $col['label'],
-            'description' => 'متنی که پس از عنوان نمایش داده می‌شود و به رنگ قرمز خواهد بود (اختیاری).',
+            'label'       => 'بخش دوم عنوان — ' . $col['label'],
+            'description' => 'متنی که پس از عنوان نمایش داده می‌شود (اختیاری).',
             'section'     => 'footer_settings_section',
             'type'        => 'text',
         ) );
+
+        // رنگ بخش دوم عنوان
+        $wp_customize->add_setting( "footer_col{$i}_title_accent_color", array(
+            'default'           => '#E91E31',
+            'sanitize_callback' => 'sanitize_hex_color',
+        ) );
+        $wp_customize->add_control( new WP_Customize_Color_Control( $wp_customize, "footer_col{$i}_title_accent_color", array(
+            'label'   => 'رنگ بخش دوم عنوان — ' . $col['label'],
+            'section' => 'footer_settings_section',
+        ) ) );
 
         // انتخاب فهرست (درست زیر عنوان)
         if ( ! empty( $col['menu'] ) ) {

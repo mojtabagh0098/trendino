@@ -98,7 +98,8 @@ $socials = array(
                     <?php
                     tno_render_footer_title(
                         get_theme_mod( 'footer_col1_title', 'دسته بندی محصولات' ),
-                        get_theme_mod( 'footer_col1_title_accent', '' )
+                        get_theme_mod( 'footer_col1_title_accent', '' ),
+                        get_theme_mod( 'footer_col1_title_accent_color', '#E91E31' )
                     );
                     ?>
                 </h4>
@@ -115,7 +116,8 @@ $socials = array(
                     <?php
                     tno_render_footer_title(
                         get_theme_mod( 'footer_col2_title', 'محصولات پرفروش' ),
-                        get_theme_mod( 'footer_col2_title_accent', '' )
+                        get_theme_mod( 'footer_col2_title_accent', '' ),
+                        get_theme_mod( 'footer_col2_title_accent_color', '#E91E31' )
                     );
                     ?>
                 </h4>
@@ -162,7 +164,8 @@ $socials = array(
                     <?php
                     tno_render_footer_title(
                         get_theme_mod( 'footer_col3_title', 'دسترسی سریع' ),
-                        get_theme_mod( 'footer_col3_title_accent', '' )
+                        get_theme_mod( 'footer_col3_title_accent', '' ),
+                        get_theme_mod( 'footer_col3_title_accent_color', '#E91E31' )
                     );
                     ?>
                 </h4>
@@ -179,7 +182,8 @@ $socials = array(
                     <?php
                     tno_render_footer_title(
                         get_theme_mod( 'footer_col4_title', 'نمادهای اعتبار' ),
-                        get_theme_mod( 'footer_col4_title_accent', '' )
+                        get_theme_mod( 'footer_col4_title_accent', '' ),
+                        get_theme_mod( 'footer_col4_title_accent_color', '#E91E31' )
                     );
                     ?>
                 </h4>

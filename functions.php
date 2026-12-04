@@ -244,17 +244,23 @@ if ( ! function_exists( 'mytheme_style_footer_title' ) ) {
 if ( ! function_exists( 'tno_render_footer_title' ) ) {
     /**
      * Render a footer title in two parts:
-     * a plain title and an optional accent text shown in red.
+     * a plain title and an optional accent text with a custom color.
      *
-     * @param string $title  Main title.
-     * @param string $accent Optional emphasized text.
+     * @param string $title        Main title.
+     * @param string $accent       Optional emphasized text.
+     * @param string $accent_color Optional hex color for the emphasized text.
      */
-    function tno_render_footer_title( $title, $accent = '' ) {
+    function tno_render_footer_title( $title, $accent = '', $accent_color = '' ) {
         echo '<span class="footer-title__main">' . mytheme_style_footer_title( $title ) . '</span>';
 
         $accent = trim( (string) $accent );
         if ( $accent !== '' ) {
-            echo '<span class="footer-title__accent">' . esc_html( $accent ) . '</span>';
+            $style        = '';
+            $accent_color = function_exists( 'sanitize_hex_color' ) ? sanitize_hex_color( $accent_color ) : '';
+            if ( $accent_color ) {
+                $style = ' style="color:' . esc_attr( $accent_color ) . '"';
+            }
+            echo '<span class="footer-title__accent"' . $style . '>' . esc_html( $accent ) . '</span>';
         }
     }
 }

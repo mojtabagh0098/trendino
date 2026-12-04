@@ -137,6 +137,8 @@ function tno_settings_schema() {
 	}
 	foreach ( array( 1 => 'دسته بندی محصولات', 2 => 'محصولات پرفروش', 3 => 'دسترسی سریع', 4 => 'نمادهای اعتبار' ) as $i => $title ) {
 		$sections['footer']['groups']['ستون‌ها و نمادها'][ 'footer_col' . $i . '_title' ] = array( 'label' => 'عنوان ستون ' . $i, 'type' => 'text', 'default' => $title );
+		$sections['footer']['groups']['ستون‌ها و نمادها'][ 'footer_col' . $i . '_title_accent' ] = array( 'label' => 'بخش دوم عنوان ستون ' . $i, 'type' => 'text', 'default' => '', 'description' => 'متن اختیاری که پس از عنوان و به رنگ انتخابی نمایش داده می‌شود.' );
+		$sections['footer']['groups']['ستون‌ها و نمادها'][ 'footer_col' . $i . '_title_accent_color' ] = array( 'label' => 'رنگ بخش دوم عنوان ستون ' . $i, 'type' => 'color', 'default' => '#E91E31' );
 		if ( $i <= 3 ) {
 			$sections['footer']['groups']['ستون‌ها و نمادها'][ 'footer_col' . $i . '_menu' ] = array( 'label' => 'فهرست ستون ' . $i, 'type' => 'select', 'default' => '', 'choices' => $menus );
 		}
