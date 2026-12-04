@@ -3450,6 +3450,10 @@ a.tno-taste-box-wrapper:hover,
     border: 3px solid #FFC2C7;
 }
 
+.tf-footer__column .footer-title__accent {
+    color: rgba(233, 30, 49, 1);
+}
+
 /* صفحه‌های کوچک‌تر */
 @media (max-width: 1050px) {
     .tf-footer__box {

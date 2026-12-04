@@ -81,9 +81,10 @@ add_action('customize_register', function ($wp_customize) {
 
         // --- عنوان ستون‌ها + انتخاب فهرست زیر هر عنوان ---
     $footer_columns = array(
-        1 => array( 'title' => 'دسته بندی محصولات', 'label' => 'ستون اول' ),
-        2 => array( 'title' => 'محصولات پرفروش',    'label' => 'ستون دوم' ),
-        3 => array( 'title' => 'دسترسی سریع',       'label' => 'ستون سوم' ),
+        1 => array( 'title' => 'دسته بندی محصولات', 'label' => 'ستون اول',   'menu' => true ),
+        2 => array( 'title' => 'محصولات پرفروش',    'label' => 'ستون دوم',   'menu' => true ),
+        3 => array( 'title' => 'دسترسی سریع',       'label' => 'ستون سوم',   'menu' => true ),
+        4 => array( 'title' => 'نمادهای اعتبار',    'label' => 'ستون چهارم', 'menu' => false ),
     );
 
     foreach ( $footer_columns as $i => $col ) {
@@ -99,18 +100,32 @@ add_action('customize_register', function ($wp_customize) {
             'type'    => 'text',
         ) );
 
-        // انتخاب فهرست (درست زیر عنوان)
-        $wp_customize->add_setting( "footer_col{$i}_menu", array(
+        // متن تاکیدی (رنگ قرمز)
+        $wp_customize->add_setting( "footer_col{$i}_title_accent", array(
             'default'           => '',
-            'sanitize_callback' => 'absint',
+            'sanitize_callback' => 'sanitize_text_field',
         ) );
-        $wp_customize->add_control( "footer_col{$i}_menu", array(
-            'label'       => 'فهرست نمایشی ' . $col['label'],
-            'description' => 'فهرست مورد نظر را از بخش نمایش > فهرست‌ها بسازید و اینجا انتخاب کنید.',
+        $wp_customize->add_control( "footer_col{$i}_title_accent", array(
+            'label'       => 'بخش دوم عنوان (رنگ قرمز) — ' . $col['label'],
+            'description' => 'متنی که پس از عنوان نمایش داده می‌شود و به رنگ قرمز خواهد بود (اختیاری).',
             'section'     => 'footer_settings_section',
-            'type'        => 'select',
-            'choices'     => mytheme_get_menus_choices(),
+            'type'        => 'text',
         ) );
+
+        // انتخاب فهرست (درست زیر عنوان)
+        if ( ! empty( $col['menu'] ) ) {
+            $wp_customize->add_setting( "footer_col{$i}_menu", array(
+                'default'           => '',
+                'sanitize_callback' => 'absint',
+            ) );
+            $wp_customize->add_control( "footer_col{$i}_menu", array(
+                'label'       => 'فهرست نمایشی ' . $col['label'],
+                'description' => 'فهرست مورد نظر را از بخش نمایش > فهرست‌ها بسازید و اینجا انتخاب کنید.',
+                'section'     => 'footer_settings_section',
+                'type'        => 'select',
+                'choices'     => mytheme_get_menus_choices(),
+            ) );
+        }
     }
 
     // --- کدهای نماد اعتماد و اسنپ پی ---

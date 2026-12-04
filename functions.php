@@ -240,6 +240,24 @@ if ( ! function_exists( 'mytheme_style_footer_title' ) ) {
         return esc_html( $title );
     }
 }
+
+if ( ! function_exists( 'tno_render_footer_title' ) ) {
+    /**
+     * Render a footer title in two parts:
+     * a plain title and an optional accent text shown in red.
+     *
+     * @param string $title  Main title.
+     * @param string $accent Optional emphasized text.
+     */
+    function tno_render_footer_title( $title, $accent = '' ) {
+        echo '<span class="footer-title__main">' . mytheme_style_footer_title( $title ) . '</span>';
+
+        $accent = trim( (string) $accent );
+        if ( $accent !== '' ) {
+            echo '<span class="footer-title__accent">' . esc_html( $accent ) . '</span>';
+        }
+    }
+}
 // Resolve conflicts between WordPress output buffering and server zlib compression
 remove_action( 'shutdown', 'wp_ob_end_flush_all', 1 );
 add_action( 'shutdown', function() {

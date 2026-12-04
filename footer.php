@@ -95,7 +95,12 @@ $socials = array(
             <!-- ستون ۱: دسته‌بندی محصولات -->
             <section class="tf-footer__column">
                 <h4 class="footer-title">
-                    <?php echo mytheme_style_footer_title( get_theme_mod( 'footer_col1_title', 'دسته بندی محصولات' ) ); ?>
+                    <?php
+                    tno_render_footer_title(
+                        get_theme_mod( 'footer_col1_title', 'دسته بندی محصولات' ),
+                        get_theme_mod( 'footer_col1_title_accent', '' )
+                    );
+                    ?>
                 </h4>
                 <?php
                 mytheme_footer_menu( 1, 'footer_cats',
@@ -107,7 +112,12 @@ $socials = array(
             <!-- ستون ۲: محصولات پرفروش -->
             <section class="tf-footer__column">
                 <h4 class="footer-title">
-                    <?php echo mytheme_style_footer_title( get_theme_mod( 'footer_col2_title', 'محصولات پرفروش' ) ); ?>
+                    <?php
+                    tno_render_footer_title(
+                        get_theme_mod( 'footer_col2_title', 'محصولات پرفروش' ),
+                        get_theme_mod( 'footer_col2_title_accent', '' )
+                    );
+                    ?>
                 </h4>
                 <?php
                 mytheme_footer_menu( 2, 'footer_bestsellers',
@@ -149,7 +159,12 @@ $socials = array(
             <!-- ستون ۳: دسترسی سریع -->
             <section class="tf-footer__column">
                 <h4 class="footer-title">
-                    <?php echo mytheme_style_footer_title( get_theme_mod( 'footer_col3_title', 'دسترسی سریع' ) ); ?>
+                    <?php
+                    tno_render_footer_title(
+                        get_theme_mod( 'footer_col3_title', 'دسترسی سریع' ),
+                        get_theme_mod( 'footer_col3_title_accent', '' )
+                    );
+                    ?>
                 </h4>
                 <?php
                 mytheme_footer_menu( 3, 'footer_quickaccess',
@@ -161,7 +176,12 @@ $socials = array(
             <!-- ستون ۴: نمادهای اعتبار -->
             <section class="tf-footer__column tf-footer__trust">
                 <h4 class="footer-title">
-                    <?php echo mytheme_style_footer_title( get_theme_mod( 'footer_col4_title', 'نمادهای اعتبار' ) ); ?>
+                    <?php
+                    tno_render_footer_title(
+                        get_theme_mod( 'footer_col4_title', 'نمادهای اعتبار' ),
+                        get_theme_mod( 'footer_col4_title_accent', '' )
+                    );
+                    ?>
                 </h4>
                 <div class="tf-footer__badges trust-badges">
                     <?php foreach ( array( 'footer_badge_1', 'footer_badge_2' ) as $badge ) : ?>
