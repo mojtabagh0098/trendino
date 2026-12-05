@@ -67,7 +67,7 @@
 
 /* Gallery Column */
 .tno-pdp-col-gallery {
-    flex-basis: 51%;
+    flex-basis: 46%;
 }
 .tno-gallery-top-bar {
     margin-bottom: 12px;
@@ -183,7 +183,7 @@
 
 /* Center Info Column */
 .tno-pdp-col-info {
-    flex-basis: 49%;
+    flex-basis: 54%;
 }
 .tno-cat-links a {
     color: var(--tno-blue);
