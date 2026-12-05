@@ -668,9 +668,9 @@
 }
 
 .tno-product-label--inline { position: static; }
-.tno-label-icon { display: inline-block; flex: 0 0 auto; }
-.tno-label-icon--dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
-.tno-label-icon--discount { width: 12px; height: 12px; fill: currentColor; }
+.tno-label-icon { display: inline-block; flex: 0 0 auto; color: var(--tno-label-icon-color, currentColor); }
+.tno-label-icon--dot { width: 7px; height: 7px; border-radius: 50%; background: var(--tno-label-icon-color, currentColor); }
+.tno-label-icon--discount { width: 12px; height: 12px; fill: var(--tno-label-icon-color, currentColor); }
 
 .tno-badge--pink {
     background: #FDE4E7 !important;

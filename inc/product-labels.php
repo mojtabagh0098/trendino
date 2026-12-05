@@ -41,6 +41,7 @@ function tno_product_labels_admin_page() {
 		$labels = array();
 	}
 	$color = $editing ? get_term_meta( $editing->term_id, '_tno_label_color', true ) : '#e81327';
+	$icon_color = $editing ? get_term_meta( $editing->term_id, '_tno_label_icon_color', true ) : '#e81327';
 	$icon  = $editing ? get_term_meta( $editing->term_id, '_tno_label_icon', true ) : 'dot';
 	?>
 	<div class="wrap">
@@ -55,6 +56,7 @@ function tno_product_labels_admin_page() {
 					<?php if ( $editing ) : ?><input type="hidden" name="term_id" value="<?php echo esc_attr( $editing->term_id ); ?>"><?php endif; ?>
 					<p><label for="tno-label-title">عنوان لیبل</label><input class="widefat" id="tno-label-title" name="label_title" required value="<?php echo $editing ? esc_attr( $editing->name ) : ''; ?>"></p>
 					<p><label for="tno-label-color">رنگ لیبل</label><br><input class="tno-label-color" id="tno-label-color" name="label_color" value="<?php echo esc_attr( $color ?: '#e81327' ); ?>"></p>
+					<p><label for="tno-label-icon-color">رنگ آیکون لیبل</label><br><input class="tno-label-color" id="tno-label-icon-color" name="label_icon_color" value="<?php echo esc_attr( $icon_color ?: ( $color ?: '#e81327' ) ); ?>"></p>
 					<p><label for="tno-label-icon">آیکون</label><select class="widefat" id="tno-label-icon" name="label_icon"><option value="dot" <?php selected( $icon, 'dot' ); ?>>نقطه</option><option value="discount" <?php selected( $icon, 'discount' ); ?>>تخفیف</option></select></p>
 					<?php submit_button( $editing ? 'ذخیره تغییرات' : 'افزودن لیبل' ); ?>
 					<?php if ( $editing ) : ?><a class="button" href="<?php echo esc_url( admin_url( 'edit.php?post_type=product&page=tno-product-labels' ) ); ?>">انصراف</a><?php endif; ?>
@@ -92,8 +94,10 @@ function tno_handle_product_label_save() {
 	if ( ! is_wp_error( $result ) ) {
 		$saved_id = $term_id ?: (int) $result['term_id'];
 		$color    = sanitize_hex_color( wp_unslash( $_POST['label_color'] ?? '' ) );
+		$icon_color = sanitize_hex_color( wp_unslash( $_POST['label_icon_color'] ?? '' ) );
 		$icon     = sanitize_key( wp_unslash( $_POST['label_icon'] ?? 'dot' ) );
 		update_term_meta( $saved_id, '_tno_label_color', $color ?: '#e81327' );
+		update_term_meta( $saved_id, '_tno_label_icon_color', $icon_color ?: ( $color ?: '#e81327' ) );
 		update_term_meta( $saved_id, '_tno_label_icon', in_array( $icon, array( 'dot', 'discount' ), true ) ? $icon : 'dot' );
 		wp_safe_redirect( admin_url( 'edit.php?post_type=product&page=tno-product-labels&updated=1' ) );
 		exit;
@@ -213,9 +217,10 @@ function tno_product_labels_quick_edit_template() {
 
 function tno_render_product_label_badge( $term, $force_inline = false ) {
 	$color = sanitize_hex_color( get_term_meta( $term->term_id, '_tno_label_color', true ) ) ?: '#e81327';
+	$icon_color = sanitize_hex_color( get_term_meta( $term->term_id, '_tno_label_icon_color', true ) ) ?: $color;
 	$icon  = get_term_meta( $term->term_id, '_tno_label_icon', true );
 	$icon  = 'discount' === $icon ? 'discount' : 'dot';
-	$style = '--tno-label-color:' . $color . ';';
+	$style = '--tno-label-color:' . $color . ';--tno-label-icon-color:' . $icon_color . ';';
 	$icon_html = 'dot' === $icon ? '<span class="tno-label-icon tno-label-icon--dot" aria-hidden="true"></span>' : '<svg class="tno-label-icon tno-label-icon--discount" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.6 13.4 13 21a2 2 0 0 1-2.8 0L3 13.8V3h10.8l6.8 6.8a2.5 2.5 0 0 1 0 3.6ZM8 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/></svg>';
 	return '<span class="tno-product-label' . ( $force_inline ? ' tno-product-label--inline' : '' ) . '" style="' . esc_attr( $style ) . '">' . $icon_html . '<span>' . esc_html( $term->name ) . '</span></span>';
 }
