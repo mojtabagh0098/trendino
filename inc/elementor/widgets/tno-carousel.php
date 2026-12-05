@@ -38,6 +38,40 @@ class Elementor_TNO_Carousel_Widget extends \Elementor\Widget_Base {
 		$repeater = new \Elementor\Repeater();
 
 		$repeater->add_control(
+			'slide_media_type',
+			[
+				'label'   => 'نوع نمایش اسلاید',
+				'type'    => \Elementor\Controls_Manager::SELECT,
+				'default' => 'image',
+				'options' => [ 'image' => 'تصویر', 'icon' => 'آیکون' ],
+			]
+		);
+
+		$repeater->add_control( 'slide_icon', [
+			'label'     => 'آیکون اسلاید',
+			'type'      => \Elementor\Controls_Manager::ICONS,
+			'condition' => [ 'slide_media_type' => 'icon' ],
+		] );
+
+		$repeater->add_control( 'slide_icon_color', [
+			'label'     => 'رنگ آیکون',
+			'type'      => \Elementor\Controls_Manager::COLOR,
+			'condition' => [ 'slide_media_type' => 'icon' ],
+		] );
+
+		$repeater->add_control( 'slide_icon_hover_color', [
+			'label'     => 'رنگ آیکون در هاور',
+			'type'      => \Elementor\Controls_Manager::COLOR,
+			'condition' => [ 'slide_media_type' => 'icon' ],
+		] );
+
+		$repeater->add_control( 'slide_icon_hover_bg_color', [
+			'label'     => 'رنگ پس‌زمینه آیکون در هاور',
+			'type'      => \Elementor\Controls_Manager::COLOR,
+			'condition' => [ 'slide_media_type' => 'icon' ],
+		] );
+
+		$repeater->add_control(
 			'slide_bg',
 			[
 				'label' => 'تصویر / پس‌زمینه اسلاید (عادی)',
@@ -502,16 +536,30 @@ class Elementor_TNO_Carousel_Widget extends \Elementor\Widget_Base {
 						}
 
 						$slide_inline = '';
+						$media_type = ( $slide['slide_media_type'] ?? 'image' ) === 'icon' ? 'icon' : 'image';
+						$icon_color = sanitize_hex_color( $slide['slide_icon_color'] ?? '' );
+						$icon_hover_color = sanitize_hex_color( $slide['slide_icon_hover_color'] ?? '' );
+						$icon_hover_bg_color = sanitize_hex_color( $slide['slide_icon_hover_bg_color'] ?? '' );
 						if ( ! empty( $slide['slide_bg_color'] ) ) {
 							$slide_inline .= '--tno-slide-bg: ' . esc_attr( $slide['slide_bg_color'] ) . ';';
 						}
 						if ( ! empty( $slide['slide_bg_hover_color'] ) ) {
 							$slide_inline .= '--tno-slide-bg-hover: ' . esc_attr( $slide['slide_bg_hover_color'] ) . ';';
 						}
+						if ( $icon_color ) {
+							$slide_inline .= '--tno-slide-icon-color:' . esc_attr( $icon_color ) . ';';
+						}
+						if ( $icon_hover_color ) {
+							$slide_inline .= '--tno-slide-icon-hover-color:' . esc_attr( $icon_hover_color ) . ';';
+						}
+						if ( $icon_hover_bg_color ) {
+							$slide_inline .= '--tno-slide-icon-hover-bg:' . esc_attr( $icon_hover_bg_color ) . ';';
+						}
 
 						$content  = (string) ( $slide['slide_content'] ?? '' );
-						$has_img  = ( $bg_url !== '' );
-						$has_himg = ( $hover_img_url !== '' );
+						$has_img  = ( 'image' === $media_type && $bg_url !== '' );
+						$has_himg = ( 'image' === $media_type && $hover_img_url !== '' );
+						$has_icon = ( 'icon' === $media_type && ! empty( $slide['slide_icon']['value'] ) );
 						$has_txt  = ( trim( wp_strip_all_tags( $content ) ) !== '' || strpos( $content, '<img' ) !== false );
 						$link_url = $slide['slide_link']['url'] ?? '';
 						$tag      = $link_url !== '' ? 'a' : 'div';
@@ -522,7 +570,7 @@ class Elementor_TNO_Carousel_Widget extends \Elementor\Widget_Base {
 						?>
 						<<?php echo esc_attr( $tag ); ?>
 							<?php echo $link_url !== '' ? $this->get_render_attribute_string( 'slide_link_' . $idx ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-							class="swiper-slide tno-carousel-slide<?php echo $has_img ? ' has-bg-img' : ''; ?><?php echo $has_himg ? ' has-hover-img' : ''; ?><?php echo $has_txt ? ' has-content' : ''; ?>"
+							class="swiper-slide tno-carousel-slide<?php echo $has_img ? ' has-bg-img' : ''; ?><?php echo $has_himg ? ' has-hover-img' : ''; ?><?php echo $has_icon ? ' has-icon' : ''; ?><?php echo $has_txt ? ' has-content' : ''; ?>"
 							<?php if ( $slide_inline !== '' ) : ?>style="<?php echo $slide_inline; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>"<?php endif; ?>
 						>
 							<?php if ( $has_img ) : ?>
@@ -531,6 +579,12 @@ class Elementor_TNO_Carousel_Widget extends \Elementor\Widget_Base {
 
 							<?php if ( $has_himg ) : ?>
 								<img src="<?php echo esc_url( $hover_img_url ); ?>" class="tno-carousel-bg-img tno-carousel-bg-img--hover" alt="">
+							<?php endif; ?>
+
+							<?php if ( $has_icon ) : ?>
+								<span class="tno-carousel-slide-icon" aria-hidden="true">
+									<?php \Elementor\Icons_Manager::render_icon( $slide['slide_icon'], [ 'aria-hidden' => 'true' ] ); ?>
+								</span>
 							<?php endif; ?>
 
 							<?php if ( $has_txt ) : ?>

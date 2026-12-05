@@ -1827,6 +1827,32 @@ footer {
     background-color: var(--tno-slide-bg-hover, var(--tno-slide-default-bg-hover));
 }
 
+.tno-carousel-slide-icon {
+    position: relative;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    color: var(--tno-slide-icon-color, currentColor);
+    background-color: transparent;
+    transition: color 0.25s ease, background-color 0.25s ease;
+}
+
+.tno-carousel-slide-icon i,
+.tno-carousel-slide-icon svg {
+    width: 24px;
+    height: 24px;
+    font-size: 24px;
+}
+
+.tno-carousel-slide.has-icon:hover .tno-carousel-slide-icon {
+    color: var(--tno-slide-icon-hover-color, var(--tno-slide-icon-color, currentColor));
+    background-color: var(--tno-slide-icon-hover-bg, transparent);
+}
+
 .tno-carousel-bg-img {
     display: block;
     transition: opacity 0.25s ease, filter 0.25s ease, transform 0.25s ease;
