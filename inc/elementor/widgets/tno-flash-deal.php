@@ -311,13 +311,12 @@ class Elementor_TNO_Flash_Deal_Widget extends \Elementor\Widget_Base {
                         }
                         
                         $is_on_sale = $product->is_on_sale();
-                        $custom_label = get_post_meta( get_the_ID(), 'label', true );
                     ?>
                         <!-- پوشش هر اسلاید -->
                         <div class="<?php echo $is_carousel ? 'swiper-slide' : 'prod-grid-item'; ?>">
                             <div class="prod-card">
-                                <?php if ( 'yes' === $settings['show_label'] && ! empty( $custom_label ) ) : ?>
-                                    <span class="prod-badge"><?php echo esc_html( $custom_label ); ?></span>
+                                <?php if ( 'yes' === $settings['show_label'] ) : ?>
+                                    <?php echo tno_get_product_labels_html( get_the_ID() ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
                                 <?php endif; ?>
 
                                 <div class="prod-thumb">

@@ -1254,8 +1254,6 @@ function tno_account_render_product_card( WC_Product $product, string $context =
 	$image_id   = $product->get_image_id();
 	$image_url  = $image_id ? wp_get_attachment_image_url( $image_id, 'woocommerce_thumbnail' ) : wc_placeholder_img_src( 'woocommerce_thumbnail' );
 
-	$custom_label = trim( (string) get_post_meta( $product_id, 'label', true ) );
-	$badge_style  = (string) get_post_meta( $product_id, '_tno_badge_style', true ) === 'blue' ? 'blue' : 'pink';
 
 	$regular_price = (float) $product->get_regular_price();
 	$active_price  = (float) $product->get_price();
@@ -1272,12 +1270,7 @@ function tno_account_render_product_card( WC_Product $product, string $context =
 	?>
 	<article class="tno-acc-prod-card" data-acc-product-id="<?php echo esc_attr( (string) $product_id ); ?>">
 		<div class="tno-acc-prod-top">
-			<?php if ( $custom_label !== '' ) : ?>
-				<span class="tno-acc-prod-badge tno-acc-prod-badge--<?php echo esc_attr( $badge_style ); ?>">
-					<span class="tno-acc-prod-badge-dot" aria-hidden="true"></span>
-					<span><?php echo esc_html( $custom_label ); ?></span>
-				</span>
-			<?php endif; ?>
+			<?php echo tno_get_product_labels_html( $product_id ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 		</div>
 
 		<a href="<?php echo esc_url( $permalink ); ?>" class="tno-acc-prod-thumb">

@@ -46,14 +46,7 @@ function tno_plp_enqueue_assets() {
  */
 add_action( 'add_meta_boxes', 'tno_register_product_plp_metabox' );
 function tno_register_product_plp_metabox() {
-    add_meta_box(
-        'tno_product_plp_meta',
-        'تنظیمات کارت محصول (ترندینو)',
-        'tno_render_product_plp_metabox',
-        'product',
-        'side',
-        'high'
-    );
+    return;
 }
 
 function tno_render_product_plp_metabox( $post ) {
@@ -757,24 +750,13 @@ function tno_render_plp_products_loop( $query ) {
                 continue;
             }
 
-            $custom_label  = get_post_meta( get_the_ID(), 'label', true );
-            $badge_style   = get_post_meta( get_the_ID(), '_tno_badge_style', true ) ?: 'pink';
             $regular_price = (float) $product->get_regular_price();
             $active_price  = (float) $product->get_price();
             $is_on_sale    = $product->is_on_sale() && $regular_price > $active_price && $regular_price > 0;
             $discount_pct  = $is_on_sale ? round( ( ( $regular_price - $active_price ) / $regular_price ) * 100 ) : 0;
             ?>
             <article class="prod-card tno-plp-card">
-                <?php if ( ! empty( $custom_label ) ) : ?>
-                    <span class="prod-badge <?php echo 'blue' === $badge_style ? 'tno-badge--blue' : 'tno-badge--pink'; ?>">
-                        <?php if ( 'pink' === $badge_style ) : ?>
-                            <svg class="tno-badge-star" width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.4h7.6l-6 4.6 2.3 7.2-6.3-4.6-6.3 4.6 2.3-7.2-6-4.6h7.6z"/></svg>
-                        <?php else : ?>
-                            <span class="tno-badge-dot"></span>
-                        <?php endif; ?>
-                        <?php echo esc_html( $custom_label ); ?>
-                    </span>
-                <?php endif; ?>
+                <?php echo tno_get_product_labels_html( get_the_ID() ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 
                 <a href="<?php the_permalink(); ?>" class="prod-thumb">
                     <?php echo woocommerce_get_product_thumbnail( 'woocommerce_thumbnail' ); ?>
