@@ -64,8 +64,8 @@ function tno_render_product_plp_metabox( $post ) {
     $fast_send   = get_post_meta($post->ID, '_tno_fast_send', true );
     ?>
     <p>
-        <label for="tno_badge_text"><strong>متن لیبل بالای کارت:</strong></label><br>
-        <input type="text" id="tno_badge_text" name="tno_badge_text" value="<?php echo esc_attr( $badge_text ); ?>" placeholder="مثال: لیبل سفارشی" style="width:100%;margin-top:4px;">
+        <label for="tno_plp_badge_text"><strong>متن لیبل بالای کارت:</strong></label><br>
+        <input type="text" id="tno_plp_badge_text" name="tno_plp_badge_text" value="<?php echo esc_attr( $badge_text ); ?>" placeholder="مثال: لیبل سفارشی" style="width:100%;margin-top:4px;">
     </p>
     <p>
         <label for="tno_badge_style"><strong>استایل لیبل:</strong></label><br>
@@ -95,8 +95,8 @@ function tno_save_product_plp_metabox( $post_id ) {
         return;
     }
 
-    if ( isset( $_POST['tno_badge_text'] ) ) {
-        update_post_meta( $post_id, 'label', sanitize_text_field( wp_unslash($_POST['tno_badge_text'] ) ) );
+    if ( isset( $_POST['tno_plp_badge_text'] ) ) {
+        update_post_meta( $post_id, 'label', sanitize_text_field( wp_unslash( $_POST['tno_plp_badge_text'] ) ) );
     }
     if ( isset( $_POST['tno_badge_style'] ) ) {
         update_post_meta( $post_id, '_tno_badge_style', sanitize_key( wp_unslash($_POST['tno_badge_style'] ) ) );
