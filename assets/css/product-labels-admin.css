@@ -1,0 +1,49 @@
+.tno-product-label {
+    --tno-label-bg: #fde4e7;
+    --tno-label-color: #e81327;
+    --tno-label-icon-color: #e81327;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 8px;
+    border-radius: 8px;
+    background: var(--tno-label-bg, color-mix(in srgb, var(--tno-label-color) 14%, white));
+    color: var(--tno-label-color);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.7;
+    white-space: nowrap;
+}
+
+.tno-product-label.tno-product-label--inline {
+    display: flex;
+    flex-flow: row;
+    align-items: center;
+    gap: 4px;
+}
+
+.tno-product-label-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+}
+
+.tno-label-icon {
+    display: inline-block;
+    flex: 0 0 auto;
+    color: var(--tno-label-icon-color, currentColor);
+}
+
+.tno-label-icon--dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--tno-label-icon-color, currentColor);
+}
+
+.tno-label-icon--discount {
+    width: 12px;
+    height: 12px;
+    fill: var(--tno-label-icon-color, currentColor);
+}
