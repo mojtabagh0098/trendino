@@ -265,6 +265,10 @@ add_action( 'wp_ajax_nopriv_tno_compare_get_products', 'tno_ajax_compare_get_pro
 function tno_ajax_compare_search_products(): void {
 	check_ajax_referer( 'tno_compare_nonce', 'nonce' );
 
+	if ( ! tno_rate_limit_hit( 'compare_search', 120, HOUR_IN_SECONDS ) ) {
+		wp_send_json_error( array( 'message' => 'تعداد جستجوها بیش از حد مجاز است.' ), 429 );
+	}
+
 	$search   = isset( $_GET['search'] ) ? sanitize_text_field( wp_unslash( $_GET['search'] ) ) : '';
 	$paged    = isset( $_GET['paged'] ) ? max( 1, absint( $_GET['paged'] ) ) : 1;
 	$per_page = 12;

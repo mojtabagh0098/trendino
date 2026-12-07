@@ -206,6 +206,10 @@ add_action( 'wp_ajax_nopriv_tno_live_search', 'tno_ajax_live_search' );
 function tno_ajax_live_search() {
     check_ajax_referer( 'tno_header_nonce', 'nonce' );
 
+    if ( ! tno_rate_limit_hit( 'live_search', 120, HOUR_IN_SECONDS ) ) {
+        wp_send_json_error( array( 'message' => 'تعداد جستجوها بیش از حد مجاز است.' ), 429 );
+    }
+
     $q = isset( $_POST['q'] ) ? sanitize_text_field( wp_unslash( $_POST['q'] ) ) : '';
     if ( mb_strlen( $q ) < 2 ) {
         wp_send_json_error();

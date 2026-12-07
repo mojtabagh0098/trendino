@@ -756,8 +756,8 @@ button {
     gap: 5px;
     padding: 4px 9px;
     border-radius: 8px;
-    background: var(--tno-label-bg, color-mix(in srgb, var(--tno-label-color) 14%, white));
-    color: var(--tno-label-color);
+    background: var(--tno-label-bg, color-mix(in srgb, var(--tno-label-color, #e81327) 14%, white));
+    color: var(--tno-label-color, #e81327);
     font-size: 11.5px;
     font-weight: 700;
     line-height: 1.5;

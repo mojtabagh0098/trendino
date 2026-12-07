@@ -1,14 +1,11 @@
 .tno-product-label {
-    --tno-label-bg: #fde4e7;
-    --tno-label-color: #e81327;
-    --tno-label-icon-color: #e81327;
     display: inline-flex;
     align-items: center;
     gap: 5px;
     padding: 3px 8px;
     border-radius: 8px;
-    background: var(--tno-label-bg, color-mix(in srgb, var(--tno-label-color) 14%, white));
-    color: var(--tno-label-color);
+    background: var(--tno-label-bg, #fde4e7);
+    color: var(--tno-label-color, #e81327);
     font-size: 12px;
     font-weight: 600;
     line-height: 1.7;
@@ -30,7 +27,7 @@
 }
 
 .tno-label-icon {
-    display: inline-block;
+    display: flex;
     flex: 0 0 auto;
     color: var(--tno-label-icon-color, currentColor);
 }

@@ -1,2 +1,16 @@
 .continue
-.vscode
+.vscode/
+# secrets, local config and dumps: never commit
+wp-config.php
+wp-config-local.php
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.sql
+*.sql.gz
+.htpasswd
+auth.json
+node_modules/
+*.log

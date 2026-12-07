@@ -117,9 +117,10 @@ function tno_auth_ajax() {
         $phone = tno_phone( isset( $_POST['phone'] ) ? wp_unslash( $_POST['phone'] ) : '' );
         if ( ! $phone ) wp_send_json_error( array( 'message' => 'شماره وارد شده صحیح نمی‌باشد لطفاً مجدداً امتحان کنید.' ) );
         $user = tno_find_user( $phone );
-        if ( is_wp_error( $user ) ) wp_send_json_error( array( 'message' => $user->get_error_message() ) );
+        if ( is_wp_error( $user ) ) wp_send_json_error( array( 'message' => 'امکان ادامه با این شماره وجود ندارد. با پشتیبانی تماس بگیرید.' ) );
         $forgot = ! empty( $_POST['forgot'] );
-        if ( $forgot && ! $user ) wp_send_json_error( array( 'message' => 'حسابی با این شماره پیدا نشد.' ) );
+        // Unknown number on reset: look like a normal OTP step but send nothing, so account existence is not revealed.
+        if ( $forgot && ! $user ) { tno_new_session( $phone, 'reset' ); wp_send_json_success( array( 'step' => 'otp', 'phone' => $phone ) ); }
         if ( ! $user && ! $forgot && empty( tno_auth_settings()['registration'] ) ) wp_send_json_error( array( 'message' => 'ثبت‌نام کاربران جدید در حال حاضر غیرفعال است.' ) );
         $purpose = $forgot ? 'reset' : ( $user ? 'login' : 'register' );
         $key = tno_new_session( $phone, $purpose );
@@ -138,6 +139,7 @@ function tno_auth_ajax() {
         if ( is_wp_error( $authenticated ) ) wp_send_json_error( array( 'message' => 'رمز خود را درست وارد کنید.' ) );
         tno_sign_in( $authenticated );
     }
+    if ( 'send' === $step && 'reset' === $session['purpose'] && ! $user ) { wp_send_json_success(); }
     if ( 'send' === $step && in_array( $session['purpose'], array( 'login', 'register', 'reset' ), true ) ) {
         tno_issue_code( $key, $session ); wp_send_json_success();
     }

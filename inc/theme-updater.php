@@ -58,6 +58,14 @@ function tno_fetch_latest_github_commit() {
 		);
 	}
 
+	// Install only commits GitHub reports as signed. Unsigned commits are refused.
+	if ( empty( $data['commit']['verification']['verified'] ) ) {
+		return new WP_Error(
+			'tno_github_unsigned',
+			'آخرین کامیت مخزن امضای معتبر ندارد؛ بروزرسانی انجام نشد.'
+		);
+	}
+
 	$commit_msg  = (string) ( $data['commit']['message'] ?? '' );
 	$first_line  = trim( (string) strtok( $commit_msg, "\n" ) );
 	$commit_date = (string) ( $data['commit']['committer']['date'] ?? '' );
@@ -74,6 +82,11 @@ function tno_fetch_latest_github_commit() {
  */
 add_action( 'wp_ajax_tno_one_click_theme_update', function (): void {
 	check_ajax_referer( 'tno_settings_ajax', 'nonce' );
+
+	// Remote updates can be turned off per site with define( 'TNO_DISABLE_GIT_UPDATE', true ) in wp-config.php.
+	if ( defined( 'TNO_DISABLE_GIT_UPDATE' ) && TNO_DISABLE_GIT_UPDATE ) {
+		wp_send_json_error( array( 'message' => 'بروزرسانی از مخزن در این سایت غیرفعال است.' ), 403 );
+	}
 
 	if ( ! current_user_can( 'manage_options' ) || ! current_user_can( 'update_themes' ) ) {
 		wp_send_json_error( array( 'message' => 'شما مجوز بروزرسانی قالب را ندارید.' ), 403 );

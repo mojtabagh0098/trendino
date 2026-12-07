@@ -245,10 +245,22 @@
 							updateFeedback.hidden = false;
 							updateFeedback.className = 'tno-alert error';
 							const msg = json.data?.message || 'بروزرسانی با خطا مواجه شد.';
+							const icon = document.createElement('span');
+							icon.className = 'dashicons dashicons-warning';
+							const box = document.createElement('div');
+							const title = document.createElement('strong');
+							title.textContent = json.data?.fallbackUrl ? 'خطا در بروزرسانی مستقیم' : 'خطا در بروزرسانی';
+							const para = document.createElement('p');
+							para.textContent = msg;
+							box.append(title, para);
+							updateFeedback.replaceChildren(icon, box);
 							if (json.data?.fallbackUrl) {
-								updateFeedback.innerHTML = `<span class="dashicons dashicons-warning"></span><div><strong>خطا در بروزرسانی مستقیم</strong><p>${msg}</p></div><a class="tno-inline-tab-link" href="${json.data.fallbackUrl}">نصب با صفحه استاندارد وردپرس ←</a>`;
-							} else {
-								updateFeedback.innerHTML = `<span class="dashicons dashicons-warning"></span><div><strong>خطا در بروزرسانی</strong><p>${msg}</p></div>`;
+								const link = document.createElement('a');
+								link.className = 'tno-inline-tab-link';
+								link.textContent = 'نصب با صفحه استاندارد وردپرس ←';
+								const u = String(json.data.fallbackUrl);
+								if (/^https?:\/\//i.test(u)) link.href = u;
+								updateFeedback.append(link);
 							}
 						}
 						showToast(json.data?.message || 'خطا در بروزرسانی قالب.', 'error');
