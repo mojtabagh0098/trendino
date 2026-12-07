@@ -95,16 +95,18 @@ while ( have_posts() ) :
     <?php wc_print_notices(); ?>
     <main class="tno-pdp-container" dir="rtl">
 
+        <!-- Full-width top bar: authenticity badge + product labels. Sits above main-content and sidebar. -->
+        <div class="tno-gallery-top-bar">
+            <span class="tno-authenticity-pill"><?php echo esc_html( $badge_text ); ?></span>
+            <?php echo tno_get_product_labels_html( $product_id ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+        </div>
+
         <div class="main-content">
             <!-- TOP HERO 3-COLUMN CARD -->
             <section class="tno-pdp-hero-grid">
 
                 <!-- Right Column: Gallery & Action Toolbar -->
                 <div class="tno-pdp-col-gallery">
-                    <div class="tno-gallery-top-bar">
-                        <span class="tno-authenticity-pill"><?php echo esc_html( $badge_text ); ?></span>
-                    </div>
-
                     <div class="tno-gallery-stage">
                         <!-- Vertical Action Icons -->
                         <aside class="tno-gallery-actions">
