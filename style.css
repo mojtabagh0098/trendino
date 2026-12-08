@@ -748,6 +748,7 @@ button {
     flex-wrap: wrap;
     align-items: center;
     gap: 5px;
+    position: absolute;
 }
 
 .tno-product-label {
@@ -805,7 +806,7 @@ button {
 
 .prod-price-row {
     display: flex;
-    align-items: center;
+    align-items: flex-end;
     justify-content: space-between;
     margin-top: 13px;
 }
@@ -1840,8 +1841,6 @@ footer {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 44px;
-    height: 44px;
     border-radius: 50%;
     color: var(--tno-slide-icon-color, currentColor);
     background-color: transparent;
@@ -1850,12 +1849,11 @@ footer {
 
 .tno-carousel-slide-icon i,
 .tno-carousel-slide-icon svg {
-    width: 24px;
-    height: 24px;
     font-size: 24px;
 }
 
 .tno-carousel-slide.has-icon:hover .tno-carousel-slide-icon {
+    fill: var(--tno-slide-icon-hover-color, var(--tno-slide-icon-color, currentColor));
     color: var(--tno-slide-icon-hover-color, var(--tno-slide-icon-color, currentColor));
     background-color: var(--tno-slide-icon-hover-bg, transparent);
 }
@@ -5942,4 +5940,130 @@ a.tno-taste-box-wrapper:hover,
     .tno-policy-box__inner {
         padding: 12px 14px;
     }
+}
+
+/* ==========================================================================
+   RESPONSIVE BREAKPOINTS
+   Add responsive rules inside the matching block below.
+   Blocks are ordered largest to smallest (desktop first).
+   ========================================================================== */
+
+/* Large desktop: >= 1280px (base styles apply by default) */
+
+/* Tablet landscape: <= 1024px */
+@media (max-width: 1024px) {
+
+}
+
+/* Tablet portrait: <= 768px */
+@media (max-width: 768px) {
+    .c-announcement__content {
+        font-size: 12px;
+        line-height: 32px;
+        font-weight: 500;
+        text-align: center;
+    }
+    .c-announcement__side {
+        min-width: unset;
+    }
+    .c-header {
+        padding: 12px 20px;
+    }
+    .tno-search-wrap {
+        min-width: 100%;
+    }
+    .c-header__logo-search {
+        min-width: 100%;
+    }
+    .c-header__logo {
+        display: none;
+    }
+    .main-header-menu, .c-header__actions {
+        display: none;
+    }
+    .tno-stories-track {
+        gap: 8px;
+    }
+    .tno-story-item__ring {
+        width: 56px;
+        height: 56px;
+    }
+    .tno-story-item__title {
+        font-size: 14px;
+        line-height: 20px;
+        font-weight: 500;
+        color: rgba(33, 33, 33, 1);
+    }
+    .c-cat-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+    }
+    .c-cat-card__icon {
+        width: 107px;
+        height: 107px;
+    }
+    .c-cat-card {
+        padding: 0;
+    }
+    .c-cat-card__title {
+        font-size: 14px;
+    }
+    .products-carousel-widget {
+        flex-wrap: wrap;
+        gap: 9px;
+    }
+    .products-carousel-widget .widget-title {
+        order: 1;
+        font-size: 16px;
+        line-height: 24px;
+        gap: 4px;
+    }
+    .products-carousel-widget .divider {
+        order: 2;
+    }
+    .products-carousel-widget .offer-time-widget {
+        order: 4;
+    }
+    .products-carousel-widget .see-all {
+        order: 3;
+        font-size: 14px;
+        line-height: 28px;
+        font-weight: 400;
+    }
+    .products-carousel-widget .see-all .see-all-icon {
+        width: 28px;
+        height: 28px;
+    }
+    .products-carousel-widget .widget-title-icon {
+        display: flex;
+    }
+    .products-carousel-widget .widget-title-icon svg {
+        width: 20px;
+        height: 20px;
+    }
+    .products-carousel-widget .offer-time-widget .offer-label {
+        order: 2;
+        font-size: 12px;
+        line-height: 36px;
+        margin-right: 9px;
+        margin-left: 0;
+    }
+    .products-carousel-widget .offer-time-widget .off-timer {
+        order: 1;
+        font-size: 16px;
+        line-height: 26px;
+    }
+    .products-carousel-widget .offer-time-widget .off-timer .timer-box {
+        width: 32px;
+        height: 32px;
+    }
+    .products-carousel-widget .offer-time-widget .off-timer .timer-box .value, .products-carousel-widget .offer-time-widget .off-timer .timer-box .label {
+        font-size: 10px;
+        line-height: 1;
+    }
+}
+
+/* Mobile: <= 480px */
+@media (max-width: 480px) {
+
 }
