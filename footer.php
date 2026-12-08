@@ -268,6 +268,60 @@ $socials = array(
     </div>
 </footer>
 
+<!-- نوار تب پایین در موبایل -->
+<?php
+$tno_tab_shop = function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'shop' ) : home_url( '/shop' );
+$tno_tab_cart = function_exists( 'wc_get_cart_url' ) ? wc_get_cart_url() : home_url( '/cart' );
+$tno_tab_acc  = function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'myaccount' ) : home_url( '/my-account' );
+$tno_tab_qty  = ( class_exists( 'WooCommerce' ) && WC()->cart ) ? (int) WC()->cart->get_cart_contents_count() : 0;
+$tno_tab_is_home = is_front_page() || is_home();
+$tno_tab_is_shop = function_exists( 'is_shop' ) && ( is_shop() || is_product_category() || is_product() );
+$tno_tab_is_cart = function_exists( 'is_cart' ) && is_cart();
+$tno_tab_is_acc  = function_exists( 'is_account_page' ) && is_account_page();
+?>
+<nav class="tno-tabbar" aria-label="ناوبری موبایل">
+    <a class="tno-tabbar__item<?php echo $tno_tab_is_home ? ' is-active' : ''; ?>" href="<?php echo esc_url( home_url( '/' ) ); ?>"<?php echo $tno_tab_is_home ? ' aria-current="page"' : ''; ?>>
+        <span class="tno-tabbar__icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M4 10.6L12 4l8 6.6V20a1 1 0 0 1-1 1h-4.2v-5.6H9.2V21H5a1 1 0 0 1-1-1z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+            </svg>
+        </span>
+        <span class="tno-tabbar__label">خانه</span>
+    </a>
+    <a class="tno-tabbar__item<?php echo $tno_tab_is_shop ? ' is-active' : ''; ?>" href="<?php echo esc_url( $tno_tab_shop ); ?>">
+        <span class="tno-tabbar__icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <rect x="4" y="4" width="6.6" height="6.6" rx="2" stroke="currentColor" stroke-width="1.6"/>
+                <rect x="13.4" y="4" width="6.6" height="6.6" rx="2" stroke="currentColor" stroke-width="1.6"/>
+                <rect x="4" y="13.4" width="6.6" height="6.6" rx="2" stroke="currentColor" stroke-width="1.6"/>
+                <rect x="13.4" y="13.4" width="6.6" height="6.6" rx="2" stroke="currentColor" stroke-width="1.6"/>
+            </svg>
+        </span>
+        <span class="tno-tabbar__label">دسته بندی</span>
+    </a>
+    <a class="tno-tabbar__item<?php echo $tno_tab_is_cart ? ' is-active' : ''; ?>" href="<?php echo esc_url( $tno_tab_cart ); ?>">
+        <span class="tno-tabbar__icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M6 8h12l-1 12H7z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+                <path d="M9.2 8a2.8 2.8 0 0 1 5.6 0" stroke="currentColor" stroke-width="1.6"/>
+            </svg>
+            <?php if ( $tno_tab_qty > 0 ) : ?>
+                <span class="tno-tabbar__badge"><?php echo esc_html( function_exists( 'tno_fa_num' ) ? tno_fa_num( $tno_tab_qty ) : $tno_tab_qty ); ?></span>
+            <?php endif; ?>
+        </span>
+        <span class="tno-tabbar__label">سبد خرید</span>
+    </a>
+    <a class="tno-tabbar__item<?php echo $tno_tab_is_acc ? ' is-active' : ''; ?>" href="<?php echo esc_url( $tno_tab_acc ); ?>">
+        <span class="tno-tabbar__icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <circle cx="12" cy="8" r="3.6" stroke="currentColor" stroke-width="1.6"/>
+                <path d="M4.5 20c0-4 3.5-6 7.5-6s7.5 2 7.5 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+        </span>
+        <span class="tno-tabbar__label">پروفایل</span>
+    </a>
+</nav>
+
 <?php wp_footer(); ?>
 </body>
 </html>

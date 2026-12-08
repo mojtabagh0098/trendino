@@ -83,8 +83,31 @@ class Elementor_TNO_Promo_Banner_Widget extends \Elementor\Widget_Base {
 		}
 		
 		$wrapper_tag = ! empty( $settings['banner_link']['url'] ) ? 'a' : 'div';
+
+		// Light backgrounds need dark text: titles/descriptions are white by default.
+		$bg_start = '';
+		if ( ! empty( $settings['bg_gradient_start'] ) ) {
+			$bg_start = is_array( $settings['bg_gradient_start'] )
+				? (string) ( $settings['bg_gradient_start']['value'] ?? '' )
+				: (string) $settings['bg_gradient_start'];
+		}
+		$banner_classes = 'tno-promo-banner';
+		if ( preg_match( '/^#([0-9a-f]{3}|[0-9a-f]{6})$/i', $bg_start ) ) {
+			$hex = ltrim( $bg_start, '#' );
+			if ( 3 === strlen( $hex ) ) {
+				$hex = $hex[0] . $hex[0] . $hex[1] . $hex[1] . $hex[2] . $hex[2];
+			}
+			$r = hexdec( substr( $hex, 0, 2 ) );
+			$g = hexdec( substr( $hex, 2, 2 ) );
+			$b = hexdec( substr( $hex, 4, 2 ) );
+			// Perceived luminance (sRGB): above .68 is a light surface.
+			$luminance = ( 0.299 * $r + 0.587 * $g + 0.114 * $b ) / 255;
+			if ( $luminance > 0.68 ) {
+				$banner_classes .= ' is-light';
+			}
+		}
 		?>
-		<<?php echo $wrapper_tag; ?> class="tno-promo-banner" <?php echo $this->get_render_attribute_string( 'banner_wrapper' ); ?>>
+		<<?php echo $wrapper_tag; ?> class="<?php echo esc_attr( $banner_classes ); ?>" <?php echo $this->get_render_attribute_string( 'banner_wrapper' ); ?>>
 			
 			<?php if ( ! empty( $settings['badge_text'] ) ) : ?>
 				<div class="tno-promo-badge"><?php echo esc_html( $settings['badge_text'] ); ?></div>

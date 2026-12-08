@@ -24,7 +24,30 @@ $popular_tags  = function_exists( 'tno_get_popular_search_terms' ) ? tno_get_pop
 ?>
 <header class="c-header">
     <div class="container c-header__container">
-        
+
+        <!-- نوار بالای هدر در موبایل: شگفت‌انگیز / لوگو / دکمه منو -->
+        <div class="c-header__mobile-bar">
+            <a class="tno-header-deal tno-header-deal--compact" href="<?php echo esc_url( get_theme_mod( 'tno_hdeal_link', '#my-account' ) ); ?>">
+                <span class="tno-header-deal__badge" aria-hidden="true">
+                    <svg width="24" height="24" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M34.5844 20.006L36.4244 16.826C36.6456 16.4434 36.7057 15.9886 36.5916 15.5617C36.4775 15.1348 36.1986 14.7706 35.8161 14.5493L32.6327 12.7093V9.04266C32.6327 8.60064 32.4571 8.17671 32.1446 7.86415C31.832 7.55159 31.4081 7.376 30.9661 7.376H27.3011L25.4627 4.19433C25.2407 3.81252 24.8773 3.5335 24.4511 3.41766C24.2397 3.36036 24.019 3.34558 23.8019 3.37419C23.5847 3.4028 23.3754 3.47423 23.1861 3.58433L20.0027 5.42433L16.8194 3.58266C16.4366 3.36166 15.9817 3.30177 15.5547 3.41616C15.1278 3.53056 14.7638 3.80987 14.5427 4.19266L12.7027 7.376H9.03774C8.59572 7.376 8.17179 7.55159 7.85923 7.86415C7.54667 8.17671 7.37108 8.60064 7.37108 9.04266V12.7077L4.18774 14.5477C3.9978 14.6569 3.83131 14.8026 3.69785 14.9764C3.56439 15.1502 3.46659 15.3487 3.41006 15.5604C3.35353 15.7721 3.33939 15.9929 3.36845 16.2101C3.39752 16.4273 3.46921 16.6366 3.57941 16.826L5.41941 20.006L3.57941 23.186C3.35939 23.569 3.2997 24.0234 3.41334 24.4502C3.52699 24.8769 3.80475 25.2415 4.18608 25.4643L7.36941 27.3043V30.9693C7.37108 31.4114 7.545 31.8353 7.85757 32.1478C8.17013 32.4604 8.59405 32.636 9.03608 32.636H12.7027L14.5427 35.8193C14.6903 36.0716 14.901 36.281 15.154 36.4272C15.4071 36.5733 15.6939 36.651 15.9861 36.6527C16.2761 36.6527 16.5644 36.576 16.8211 36.4277L20.0011 34.5877L23.1844 36.4277C23.5671 36.6484 24.0217 36.7083 24.4485 36.5942C24.8753 36.4802 25.2395 36.2015 25.4611 35.8193L27.2994 32.636H30.9644C31.4064 32.636 31.8304 32.4604 32.1429 32.1478C32.4555 31.8353 32.6311 31.4114 32.6311 30.9693V27.3043L35.8144 25.4643C36.004 25.3548 36.1702 25.2089 36.3034 25.035C36.4366 24.8612 36.5343 24.6628 36.5908 24.4512C36.6473 24.2396 36.6615 24.019 36.6327 23.8019C36.6038 23.5848 36.5325 23.3755 36.4227 23.186L34.5844 20.006ZM15.8344 11.656C16.4977 11.6562 17.1337 11.9199 17.6025 12.3891C18.0714 12.8582 18.3346 13.4944 18.3344 14.1577C18.3342 14.8209 18.0705 15.4569 17.6013 15.9258C17.1322 16.3946 16.496 16.6579 15.8327 16.6577C15.1695 16.6574 14.5335 16.3938 14.0646 15.9246C13.5958 15.4554 13.3325 14.8193 13.3327 14.156C13.333 13.4927 13.5967 12.8567 14.0658 12.3879C14.535 11.919 15.1711 11.6558 15.8344 11.656ZM16.3344 27.656L13.6677 25.6577L23.6677 12.3243L26.3344 14.3227L16.3344 27.656ZM24.1677 28.3227C23.8393 28.3226 23.5142 28.2578 23.2108 28.132C22.9074 28.0062 22.6318 27.8219 22.3996 27.5896C22.1675 27.3573 21.9834 27.0815 21.8578 26.7781C21.7322 26.4746 21.6676 26.1494 21.6677 25.821C21.6679 25.4926 21.7326 25.1674 21.8584 24.864C21.9842 24.5607 22.1685 24.285 22.4008 24.0529C22.6331 23.8207 22.9089 23.6366 23.2123 23.511C23.5158 23.3855 23.841 23.3209 24.1694 23.321C24.8327 23.3212 25.4687 23.5849 25.9375 24.0541C26.4064 24.5232 26.6696 25.1594 26.6694 25.8227C26.6692 26.4859 26.4055 27.1219 25.9363 27.5908C25.4672 28.0596 24.831 28.3229 24.1677 28.3227Z" fill="currentColor"/>
+                    </svg>
+                </span>
+                <span class="tno-header-deal__title"><?php echo esc_html( get_theme_mod( 'tno_hdeal_title', 'شگفت انگیز' ) ); ?></span>
+                <svg class="tno-header-deal__chevron" width="7" height="12" viewBox="0 0 7 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M6 11L1 6L6 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </a>
+
+            <a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="c-header__logo c-header__logo--mobile">
+                <img src="<?php echo esc_url( get_template_directory_uri() ); ?>/assets/img/logo-header.png" alt="<?php bloginfo( 'name' ); ?>" />
+            </a>
+
+            <button type="button" class="c-header__menu-btn" aria-controls="tno-mobile-menu" aria-expanded="false" aria-label="منو">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
+
         <!-- لوگو و باکس جستجوی هوشمند -->
         <div class="c-header__logo-search">
             <a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="c-header__logo">
@@ -253,3 +276,47 @@ $popular_tags  = function_exists( 'tno_get_popular_search_terms' ) ? tno_get_pop
             </div>
         <?php endif; ?>
     </div>
+
+<!-- منوی کشویی موبایل -->
+<div class="tno-mobile-menu" id="tno-mobile-menu" aria-hidden="true">
+    <div class="tno-mobile-menu__head">
+        <span class="tno-mobile-menu__title">منو</span>
+        <button type="button" class="tno-mobile-menu__close" aria-label="بستن منو">&times;</button>
+    </div>
+    <?php
+    wp_nav_menu( array(
+        'theme_location'  => 'header-menu',
+        'container'       => 'nav',
+        'container_class' => 'tno-mobile-menu__nav',
+        'menu_class'      => 'tno-mobile-menu__list',
+        'depth'           => 2,
+    ) );
+    ?>
+    <div class="tno-mobile-menu__foot">
+        <a class="tno-mobile-menu__link" href="<?php echo esc_url( $myaccount_url ); ?>">حساب کاربری</a>
+        <a class="tno-mobile-menu__link" href="<?php echo esc_url( function_exists( 'wc_get_cart_url' ) ? wc_get_cart_url() : home_url( '/cart' ) ); ?>">سبد خرید</a>
+    </div>
+</div>
+<div class="tno-mobile-menu__overlay" aria-hidden="true"></div>
+<script>
+( function () {
+    var body = document.body;
+    var menu = document.getElementById( 'tno-mobile-menu' );
+    var toggle = document.querySelector( '.c-header__menu-btn' );
+    var overlay = document.querySelector( '.tno-mobile-menu__overlay' );
+    var closeBtn = menu ? menu.querySelector( '.tno-mobile-menu__close' ) : null;
+    if ( ! menu || ! toggle ) { return; }
+    function setOpen( open ) {
+        body.classList.toggle( 'tno-menu-open', open );
+        menu.setAttribute( 'aria-hidden', open ? 'false' : 'true' );
+        toggle.setAttribute( 'aria-expanded', open ? 'true' : 'false' );
+    }
+    toggle.addEventListener( 'click', function () { setOpen( ! body.classList.contains( 'tno-menu-open' ) ); } );
+    if ( overlay ) { overlay.addEventListener( 'click', function () { setOpen( false ); } ); }
+    if ( closeBtn ) { closeBtn.addEventListener( 'click', function () { setOpen( false ); } ); }
+    document.addEventListener( 'keydown', function ( e ) { if ( 'Escape' === e.key ) { setOpen( false ); } } );
+    Array.prototype.forEach.call( menu.querySelectorAll( 'a' ), function ( link ) {
+        link.addEventListener( 'click', function () { setOpen( false ); } );
+    } );
+}() );
+</script>
