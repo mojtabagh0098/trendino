@@ -632,6 +632,7 @@ button {
     flex-direction: column;
     align-items: center;
     gap: 10px;
+    user-select: none;
 }
 
 .c-cat-card__icon {
@@ -1459,6 +1460,7 @@ footer {
     gap: 4px;
     font-size: 30px;
     font-weight: 700;
+    user-select: none;
 }
 
 .off-timer .timer-box {
@@ -1850,6 +1852,7 @@ footer {
 .tno-carousel-slide-icon i,
 .tno-carousel-slide-icon svg {
     font-size: 24px;
+    fill: rgba(77, 77, 77, 1);
 }
 
 .tno-carousel-slide.has-icon:hover .tno-carousel-slide-icon {
@@ -3926,6 +3929,7 @@ a.tno-taste-box-wrapper:hover,
     flex: 1;
     text-align: center;
     line-height: 1.5;
+    user-select: none;
 }
 
 .c-announcement__content b,
@@ -3976,6 +3980,7 @@ a.tno-taste-box-wrapper:hover,
     flex-direction: row;
     align-items: flex-start;
     gap: 4px;
+    user-select: none;
 }
 
 .tno-hd-unit {
@@ -5816,7 +5821,8 @@ a.tno-taste-box-wrapper:hover,
     border-radius: 50%;
     flex-shrink: 0;
     background-color: #E81327;
-    box-shadow: 0 0 0 5px #FFC2C7;
+    /* Halo colour comes from the widget setting (--tno-title-dot-halo); 5px on desktop. */
+    box-shadow: 0 0 0 5px var(--tno-title-dot-halo, #8EC1F9);
 }
 
 @media (max-width: 1024px) {
@@ -6608,7 +6614,7 @@ a.tno-taste-box-wrapper:hover,
 
     .products-carousel-widget .widget-title {
         order: 1;
-        flex: 1 1 auto;
+        flex: 0 1 auto;
         gap: 10px;
         margin: 0;
         font-size: 16px;
@@ -6619,7 +6625,10 @@ a.tno-taste-box-wrapper:hover,
     .tno-title-dot {
         width: 8px !important;
         height: 8px !important;
-        box-shadow: 0 0 0 3px #FFC2C7 !important;
+        /* 3px halo on phones, same dynamic colour as desktop.
+           !important keeps the smaller spread even when Elementor still serves
+           cached generated CSS from before this rule existed. */
+        box-shadow: 0 0 0 3px var(--tno-title-dot-halo, #8EC1F9) !important;
     }
 
     .products-carousel-widget .widget-title-icon {
@@ -6632,7 +6641,7 @@ a.tno-taste-box-wrapper:hover,
     }
 
     .products-carousel-widget .divider {
-        display: none;
+        display: block !important;
     }
 
     .products-carousel-widget .see-all {
@@ -6924,7 +6933,7 @@ a.tno-taste-box-wrapper:hover,
     }
 
     .tno-carousel-outer.has-arrows {
-        padding: 0 16px;
+        padding: 0;
     }
 
     .tno-carousel-btn {
@@ -6932,16 +6941,19 @@ a.tno-taste-box-wrapper:hover,
     }
 
     .tno-carousel-slide {
-        height: 62px;
-        min-height: 62px;
-        padding: 8px 10px;
-        border-radius: 12px;
-        background: #F7F8F9;
+        height: 48px !important;
+        min-height: 48px !important;
+        padding: 8px 10px !important;
+        border-radius: 8px !important;
     }
 
     .tno-carousel-slide-icon {
         font-size: 12px;
         font-weight: 700;
+    }
+
+    .tno-carousel-slide-icon i, .tno-carousel-slide-icon svg {
+        padding: 2px 0;
     }
 
     /* ---------- best sellers ---------- */
@@ -7578,7 +7590,7 @@ a.tno-taste-box-wrapper:hover,
     /* hero: keep the reference proportions */
     .c-hero__card {
         height: 196px;
-        min-height: 196px;
+        min-height: 117px;
     }
 }
 @media (max-width: 768px) {

@@ -212,9 +212,14 @@ class Elementor_TNO_Box_Title_Widget extends \Elementor\Widget_Base {
             [
                 'label' => 'رنگ هاله نقطه',
                 'type' => \Elementor\Controls_Manager::COLOR,
-                'default' => '#93c5fd',
+                'default' => '#8EC1F9',
+                /*
+                 * The halo is painted by CSS through this custom property so the
+                 * spread can change per breakpoint (5px desktop / 3px mobile)
+                 * while the colour stays exactly what the user picked here.
+                 */
                 'selectors' => [
-                    '{{WRAPPER}} .tno-title-dot' => 'box-shadow: 0 0 0 5px {{VALUE}};',
+                    '{{WRAPPER}} .tno-title-dot' => '--tno-title-dot-halo: {{VALUE}};',
                 ],
                 'condition' => [
                     'icon_type' => 'dot',
@@ -289,7 +294,20 @@ class Elementor_TNO_Box_Title_Widget extends \Elementor\Widget_Base {
                         <?php \Elementor\Icons_Manager::render_icon( $settings['title_icon'], [ 'aria-hidden' => 'true' ] ); ?>
                     </span>
                 <?php elseif ( 'dot' === $settings['icon_type'] ) : ?>
-                    <span class="tno-title-dot" style="display: block; width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0;"></span>
+                    <?php
+                    /*
+                     * The halo colour is also written inline as a custom property:
+                     * Elementor caches its generated CSS per page, so an inline
+                     * value guarantees the colour the user picked is the one used,
+                     * while the spread (5px / 3px) still comes from the stylesheet.
+                     */
+                    $dot_style  = 'display:block;width:14px;height:14px;border-radius:50%;flex-shrink:0;';
+                    $dot_halo   = ! empty( $settings['dot_outer_color'] ) ? (string) $settings['dot_outer_color'] : '';
+                    if ( '' !== $dot_halo ) {
+                        $dot_style .= '--tno-title-dot-halo:' . $dot_halo . ';';
+                    }
+                    ?>
+                    <span class="tno-title-dot" style="<?php echo esc_attr( $dot_style ); ?>"></span>
                 <?php endif; /* "بدون نماد" (none) intentionally renders no icon element at all. */ ?>
                 
                 <?php echo esc_html( $settings['title_text'] ); ?>
