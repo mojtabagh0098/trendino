@@ -2840,7 +2840,6 @@ a.tno-taste-box-wrapper:hover,
 .tno-flash-deal-wrapper .prod-scroll {
     display: block !important;
     width: 100%;
-    overflow: hidden;
     padding: 10px 0;
 }
 
@@ -5810,6 +5809,16 @@ a.tno-taste-box-wrapper:hover,
     color: #111827;
 }
 
+.tno-title-dot {
+    display: block;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    background-color: #E81327;
+    box-shadow: 0 0 0 5px #FFC2C7;
+}
+
 @media (max-width: 1024px) {
     .tno-social-cards__grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -5985,8 +5994,8 @@ a.tno-taste-box-wrapper:hover,
         gap: 8px;
     }
     .tno-story-item__ring {
-        width: 56px;
-        height: 56px;
+        width: 56px !important;
+        height: 56px !important;
     }
     .tno-story-item__title {
         font-size: 14px;
@@ -6197,8 +6206,8 @@ a.tno-taste-box-wrapper:hover,
     }
 
     .tno-header-deal--compact .tno-header-deal__title {
-        font-size: 12.5px;
-        font-weight: 700;
+        font-size: 12px;
+        font-weight: 500;
         line-height: 1;
     }
 
@@ -6381,10 +6390,11 @@ a.tno-taste-box-wrapper:hover,
     .tno-stories-viewport {
         padding: 8px 16px 2px;
         scroll-snap-type: x proximity;
+        width: 100vw !important;
     }
 
     .tno-stories-track {
-        gap: 8px;
+        gap: 8px !important;
     }
 
     .tno-story-item {
@@ -6407,7 +6417,7 @@ a.tno-taste-box-wrapper:hover,
 
     /* ---------- hero slider ---------- */
     .c-hero {
-        padding: 6px 18px 0;
+        padding: 0;
         margin-top: 8px;
     }
 
@@ -6423,29 +6433,31 @@ a.tno-taste-box-wrapper:hover,
     }
 
     .c-hero__inner {
-        flex-flow: column;
+        flex-flow: row;
         align-items: center;
         gap: 0;
     }
 
     .c-hero__content {
         width: 100%;
-        align-items: center !important;
+        align-items: start !important;
         text-align: center;
         gap: 12px !important;
     }
 
     .c-hero__title {
         max-width: none;
-        font-size: 14.5px;
-        line-height: 1.9;
+        font-size: 16px !important;
+        line-height: 44px;
         font-weight: 700;
         text-align: center;
     }
 
     .c-hero__subtitle {
-        font-size: 11.5px;
-        text-align: center;
+        font-size: 12px !important;
+        line-height: 28px !important;
+        text-align: right;
+        font-weight: 600;
     }
 
     .c-hero__btn {
@@ -6457,7 +6469,18 @@ a.tno-taste-box-wrapper:hover,
     }
 
     .c-hero__media {
-        display: none;
+        display: block;
+        width: 110px;
+    }
+
+    .c-hero__media img {
+        width: 110px;
+        height: 109px;
+        float: left;
+    }
+
+    .c-hero__card.has-image {
+        padding-left: 16px;
     }
 
     .tno-hero-nav {
@@ -6579,18 +6602,24 @@ a.tno-taste-box-wrapper:hover,
         flex-wrap: wrap;
         align-items: center;
         gap: 8px 10px;
-        padding: 0 16px;
+        padding: 0;
         margin: 22px 0 12px;
     }
 
     .products-carousel-widget .widget-title {
         order: 1;
         flex: 1 1 auto;
-        gap: 6px;
+        gap: 10px;
         margin: 0;
-        font-size: 15px;
-        line-height: 26px;
+        font-size: 16px;
+        line-height: 24px;
         font-weight: 800;
+    }
+
+    .tno-title-dot {
+        width: 8px !important;
+        height: 8px !important;
+        box-shadow: 0 0 0 3px #FFC2C7 !important;
     }
 
     .products-carousel-widget .widget-title-icon {
@@ -6609,10 +6638,10 @@ a.tno-taste-box-wrapper:hover,
     .products-carousel-widget .see-all {
         order: 2;
         flex: 0 0 auto;
-        font-size: 11.5px;
-        line-height: 26px;
-        color: #6b7180;
-        gap: 4px;
+        font-size: 14px;
+        line-height: 28px;
+        color: rgba(33, 33, 33, 1);
+        gap: 8px;
     }
 
     .products-carousel-widget .see-all-icon {
@@ -7595,7 +7624,7 @@ a.tno-taste-box-wrapper:hover,
     }
 
     .c-header__logo--mobile img {
-        width: 74px;
+        width: 59px;
     }
 
     .c-header__search.tno-search-form {
@@ -7612,6 +7641,10 @@ a.tno-taste-box-wrapper:hover,
     /* category tiles: image inset like the design */
     .c-cat-card__icon {
         padding: 14px;
+    }
+
+    .tno-flash-deal-wrapper .prod-scroll {
+        overflow: inherit;
     }
 }
 /* ==========================================================================

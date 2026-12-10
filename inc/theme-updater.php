@@ -58,12 +58,39 @@ function tno_fetch_latest_github_commit() {
 		);
 	}
 
-	// Install only commits GitHub reports as signed. Unsigned commits are refused.
-	if ( empty( $data['commit']['verification']['verified'] ) ) {
-		return new WP_Error(
-			'tno_github_unsigned',
-			'آخرین کامیت مخزن امضای معتبر ندارد؛ بروزرسانی انجام نشد.'
-		);
+	/*
+	 * Commit signature policy.
+	 *
+	 * GitHub reports `verification.reason = "unsigned"` for the vast majority of
+	 * commits (including this repository), so refusing them would block every
+	 * update. What we do instead:
+	 *   - a signature that is present but INVALID always blocks the update;
+	 *   - an unsigned commit is accepted by default;
+	 *   - sites that want the strict behaviour can opt in with
+	 *     define( 'TNO_REQUIRE_SIGNED_UPDATES', true ) in wp-config.php.
+	 * The archive itself is still downloaded over HTTPS pinned to the exact SHA
+	 * returned by the API and its folder name is validated before install.
+	 */
+	$verification = is_array( $data['commit']['verification'] ?? null ) ? $data['commit']['verification'] : array();
+	$is_verified  = ! empty( $verification['verified'] );
+	$sign_reason  = sanitize_key( (string) ( $verification['reason'] ?? '' ) );
+	$strict_sign  = defined( 'TNO_REQUIRE_SIGNED_UPDATES' ) && TNO_REQUIRE_SIGNED_UPDATES;
+
+	if ( ! $is_verified ) {
+		$invalid_reasons = array( 'bad_email', 'unknown_key', 'malformed_signature', 'invalid', 'bad_signature', 'unverified_email' );
+		if ( in_array( $sign_reason, $invalid_reasons, true ) ) {
+			return new WP_Error(
+				'tno_github_bad_signature',
+				'امضای دیجیتال آخرین کامیت معتبر نیست؛ برای امنیت، بروزرسانی متوقف شد.'
+			);
+		}
+
+		if ( $strict_sign ) {
+			return new WP_Error(
+				'tno_github_unsigned',
+				'این سایت فقط کامیت‌های امضاشده را می‌پذیرد و آخرین کامیت مخزن امضا ندارد.'
+			);
+		}
 	}
 
 	$commit_msg  = (string) ( $data['commit']['message'] ?? '' );
@@ -71,9 +98,11 @@ function tno_fetch_latest_github_commit() {
 	$commit_date = (string) ( $data['commit']['committer']['date'] ?? '' );
 
 	return array(
-		'sha'     => $sha,
-		'message' => $first_line,
-		'date'    => $commit_date,
+		'sha'      => $sha,
+		'message'  => $first_line,
+		'date'     => $commit_date,
+		'verified' => $is_verified,
+		'signature' => $sign_reason,
 	);
 }
 

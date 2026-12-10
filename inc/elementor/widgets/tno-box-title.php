@@ -47,6 +47,7 @@ class Elementor_TNO_Box_Title_Widget extends \Elementor\Widget_Base {
                 'options' => [
                     'icon' => 'آیکون',
                     'dot'  => 'نقطه رنگی (هاله‌دار)',
+                    'none' => 'بدون نماد',
                 ],
                 'default' => 'icon',
             ]
@@ -289,7 +290,7 @@ class Elementor_TNO_Box_Title_Widget extends \Elementor\Widget_Base {
                     </span>
                 <?php elseif ( 'dot' === $settings['icon_type'] ) : ?>
                     <span class="tno-title-dot" style="display: block; width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0;"></span>
-                <?php endif; ?>
+                <?php endif; /* "بدون نماد" (none) intentionally renders no icon element at all. */ ?>
                 
                 <?php echo esc_html( $settings['title_text'] ); ?>
             </<?php echo $title_tag; ?>>
