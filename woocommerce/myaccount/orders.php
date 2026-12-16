@@ -65,6 +65,8 @@ $dashboard_url = wc_get_account_endpoint_url( 'dashboard' );
 		</div>
 	</section>
 
+	<div class="tno-acc-divider"></div>
+
 	<!-- Orders Accordion Stack -->
 	<div class="tno-orders-list" id="tno-orders-list">
 		<?php if ( ! empty( $orders ) ) : ?>

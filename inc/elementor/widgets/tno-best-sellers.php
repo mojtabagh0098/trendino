@@ -105,7 +105,7 @@ class Elementor_Trendino_Products_Widget extends \Elementor\Widget_Base {
 					$active = $index === 0 ? 'active' : '';
 				?>
 					<div class="tno-tab-pane <?php echo esc_attr($active); ?>" id="tno-tab-<?php echo esc_attr($tab['_id']); ?>">
-						<div class="tno-bs-grid">
+						<div class="tno-bs-grid tno-bs-grid--two-rows">
 							<?php
 							$args = [
 								'post_type'      => 'product',

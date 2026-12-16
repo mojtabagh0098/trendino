@@ -73,6 +73,44 @@ class Elementor_TNO_Taste_Box_Widget extends \Elementor\Widget_Base {
 
 		$this->end_controls_section();
 
+		// ================= Hover Product Cards =================
+		$this->start_controls_section('products_section', [
+			'label' => 'کارت محصول (هاور)',
+			'tab' => \Elementor\Controls_Manager::TAB_CONTENT,
+		]);
+
+		$this->add_control('products_note', [
+			'type' => \Elementor\Controls_Manager::RAW_HTML,
+			'raw' => 'برای هر کارت تصویری یک محصول ووکامرس انتخاب کنید؛ با هاور روی کارت، کارت محصول (عنوان، قیمت، درصد تخفیف) بالای باکس نمایش داده می‌شود. اگر محصولی انتخاب نشود همان «تصویر گرید» قبلی نمایش داده می‌شود.',
+			'content_classes' => 'elementor-panel-alert elementor-panel-alert-info',
+		]);
+
+		$this->add_control('grid_product_1', [
+			'label' => 'محصول کارت ۱ (بالا چپ)',
+			'type' => \Elementor\Controls_Manager::SELECT2,
+			'options' => $this->get_product_choices(),
+			'label_block' => true,
+			'multiple' => false,
+		]);
+
+		$this->add_control('grid_product_2', [
+			'label' => 'محصول کارت ۲ (پایین راست)',
+			'type' => \Elementor\Controls_Manager::SELECT2,
+			'options' => $this->get_product_choices(),
+			'label_block' => true,
+			'multiple' => false,
+		]);
+
+		$this->add_control('grid_product_3', [
+			'label' => 'محصول کارت ۳ (پایین چپ)',
+			'type' => \Elementor\Controls_Manager::SELECT2,
+			'options' => $this->get_product_choices(),
+			'label_block' => true,
+			'multiple' => false,
+		]);
+
+		$this->end_controls_section();
+
 		// ================= Style =================
 		$this->start_controls_section('style_section', [
 			'label' => 'رنگ‌بندی',
@@ -149,29 +187,116 @@ class Elementor_TNO_Taste_Box_Widget extends \Elementor\Widget_Base {
 					</div>
 				</div>
 
-				<!-- Cell 2: Top Left -->
-				<div class="tno-tb-cell tno-tb-img-cell">
-					<?php if ( ! empty( $settings['grid_image_1']['url'] ) ) : ?>
-						<img src="<?php echo esc_url( $settings['grid_image_1']['url'] ); ?>" alt="Grid Image 1">
-					<?php endif; ?>
-				</div>
+				<!-- Cells 2-4: product cards (hover card) or plain grid images -->
+				<?php
+				$grid_cells = array(
+					1 => array( 'image' => 'grid_image_1', 'product' => 'grid_product_1', 'alt' => 'Grid Image 1' ),
+					2 => array( 'image' => 'grid_image_2', 'product' => 'grid_product_2', 'alt' => 'Grid Image 2' ),
+					3 => array( 'image' => 'grid_image_3', 'product' => 'grid_product_3', 'alt' => 'Grid Image 3' ),
+				);
+				foreach ( $grid_cells as $grid_cell ) :
+					$product_id = ! empty( $settings[ $grid_cell['product'] ] ) ? absint( $settings[ $grid_cell['product'] ] ) : 0;
+					$product    = ( $product_id && function_exists( 'wc_get_product' ) ) ? wc_get_product( $product_id ) : false;
 
-				<!-- Cell 3: Bottom Right -->
-				<div class="tno-tb-cell tno-tb-img-cell">
-					<?php if ( ! empty( $settings['grid_image_2']['url'] ) ) : ?>
-						<img src="<?php echo esc_url( $settings['grid_image_2']['url'] ); ?>" alt="Grid Image 2">
-					<?php endif; ?>
-				</div>
-
-				<!-- Cell 4: Bottom Left -->
-				<div class="tno-tb-cell tno-tb-img-cell">
-					<?php if ( ! empty( $settings['grid_image_3']['url'] ) ) : ?>
-						<img src="<?php echo esc_url( $settings['grid_image_3']['url'] ); ?>" alt="Grid Image 3">
-					<?php endif; ?>
-				</div>
+					if ( $product ) {
+						echo $this->render_product_cell( $product, 'a' === $wrapper_tag ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+						continue;
+					}
+					?>
+					<div class="tno-tb-cell tno-tb-img-cell">
+						<?php if ( ! empty( $settings[ $grid_cell['image'] ]['url'] ) ) : ?>
+							<img src="<?php echo esc_url( $settings[ $grid_cell['image'] ]['url'] ); ?>" alt="<?php echo esc_attr( $grid_cell['alt'] ); ?>">
+						<?php endif; ?>
+					</div>
+				<?php endforeach; ?>
 
 			</div>
 		</<?php echo $wrapper_tag; ?>>
 		<?php
+	}
+
+	/**
+	 * Products offered in the "کارت محصول (هاور)" selects (cached for the request).
+	 *
+	 * @return array<int,string>
+	 */
+	private function get_product_choices() {
+		static $choices = null;
+		if ( null !== $choices ) {
+			return $choices;
+		}
+		$choices = array();
+		if ( ! function_exists( 'get_posts' ) || ! post_type_exists( 'product' ) ) {
+			return $choices;
+		}
+		$ids = get_posts( array(
+			'post_type'        => 'product',
+			'post_status'      => 'publish',
+			'posts_per_page'   => 300,
+			'orderby'          => 'date',
+			'order'            => 'DESC',
+			'fields'           => 'ids',
+			'no_found_rows'    => true,
+			'suppress_filters' => true,
+		) );
+		foreach ( $ids as $id ) {
+			$choices[ $id ] = get_the_title( $id );
+		}
+		return $choices;
+	}
+
+	/**
+	 * Format a price with Persian digits.
+	 */
+	private function format_price_amount( $amount ) {
+		$formatted = number_format( (float) $amount );
+		return function_exists( 'tno_fa_num' ) ? tno_fa_num( $formatted ) : $formatted;
+	}
+
+	/**
+	 * A grid cell backed by a WooCommerce product, including the hover product card
+	 * (title, old price, current price and discount badge) that floats above the box.
+	 */
+	private function render_product_cell( $product, $wrapper_is_link ) {
+		$regular = (float) $product->get_regular_price();
+		$sale    = (float) $product->get_sale_price();
+		$price   = (float) $product->get_price();
+		$percent = 0;
+		if ( $regular > 0 && $sale > 0 && $regular > $sale ) {
+			$percent = (int) round( ( ( $regular - $sale ) / $regular ) * 100 );
+		}
+
+		$name        = $product->get_name();
+		$permalink   = $product->get_permalink();
+		$image_html  = $product->get_image( 'woocommerce_thumbnail', array( 'alt' => $name ) );
+		$percent_txt = function_exists( 'tno_fa_num' ) ? tno_fa_num( $percent ) : (string) $percent;
+		$show_old    = $percent > 0 && $regular > 0;
+
+		ob_start();
+		?>
+		<div class="tno-tb-cell tno-tb-img-cell tno-tb-product-cell">
+			<?php if ( $wrapper_is_link ) : ?>
+				<span class="tno-tb-product-thumb"><?php echo $image_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
+			<?php else : ?>
+				<a class="tno-tb-product-thumb" href="<?php echo esc_url( $permalink ); ?>" aria-label="<?php echo esc_attr( $name ); ?>"><?php echo $image_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
+			<?php endif; ?>
+
+			<div class="tno-tb-pop" role="tooltip">
+				<div class="tno-tb-pop__title"><?php echo esc_html( $name ); ?></div>
+				<div class="tno-tb-pop__price">
+					<?php if ( $show_old ) : ?>
+						<del class="tno-tb-pop__old"><?php echo esc_html( $this->format_price_amount( $regular ) ); ?></del>
+					<?php endif; ?>
+					<div class="tno-tb-pop__row">
+						<?php if ( $percent > 0 ) : ?>
+							<span class="tno-tb-pop__badge"><?php echo esc_html( $percent_txt . '٪' ); ?></span>
+						<?php endif; ?>
+						<span class="tno-tb-pop__now"><?php echo esc_html( $this->format_price_amount( $price ) ); ?><span class="tno-tb-pop__currency">تومان</span></span>
+					</div>
+				</div>
+			</div>
+		</div>
+		<?php
+		return (string) ob_get_clean();
 	}
 }

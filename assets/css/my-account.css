@@ -173,6 +173,13 @@
 	justify-content: space-between;
 }
 
+#tno-orders-app {
+	background-color: #fff;
+	padding: 24px;
+	border: 1px solid rgba(236, 236, 236, 1);
+	border-radius: 16px;
+}
+
 .tno-acc-back-link,
 .tno-acc-back-mobile {
 	display: inline-flex;
@@ -289,8 +296,8 @@
 	gap: 10px;
 	padding: 13px 16px;
 	background: #ffffff;
-	border: 1px solid #eceff4;
-	border-radius: 14px;
+	border: 1px solid rgba(236, 236, 236, 1);
+	border-radius: 999px;
 	color: #374151;
 	font-family: inherit;
 	font-size: 12.5px;
@@ -308,10 +315,6 @@
 	color: #111827;
 }
 
-.tno-stat-pill.is-active .tno-stat-right svg {
-	color: var(--tno-acc-red);
-}
-
 .tno-stat-right {
 	display: inline-flex;
 	align-items: center;
@@ -320,8 +323,10 @@
 }
 
 .tno-stat-label {
+	font-size: 14px;
+	line-height: 28px;
 	font-weight: 500;
-	color: #6b7280;
+	color: rgba(33, 33, 33, 1);
 }
 
 .tno-stat-pill.is-active .tno-stat-label {
@@ -805,6 +810,7 @@
 	cursor: pointer;
 	transition: color 0.18s ease;
 }
+
 .tno-addr-add-btn:hover {
 	color: #111827;
 }

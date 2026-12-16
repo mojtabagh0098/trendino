@@ -2697,11 +2697,12 @@ a.tno-promo-banner:hover {
    ================================================== */
 .tno-taste-box-wrapper {
     display: block;
+    position: relative;
     direction: rtl;
     background: #ffffff;
     border: 1px solid #ececec;
     border-radius: 16px;
-    padding: 12px;
+    padding: 16px;
     text-decoration: none;
     transition: box-shadow 0.3s ease, border-color 0.3s ease;
     cursor: pointer;
@@ -2715,31 +2716,31 @@ a.tno-taste-box-wrapper:hover,
 
 .tno-tb-grid {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    grid-template-rows: repeat(2, 140px);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(2, 142px);
     /* Fixed height for uniformity */
-    gap: 12px;
+    gap: 20px;
 }
 
 .tno-tb-cell {
-    border-radius: 12px;
+    border-radius: 10px;
     overflow: hidden;
     position: relative;
 }
 
 .tno-tb-cell.tno-tb-text-cell {
-    width: 127px;
+    width: auto;
 }
 
 /* Image Cells */
 .tno-tb-img-cell {
     background: #ffffff;
-    border: 1px solid #f0f0f0;
+    border: 1px solid #efefef;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 15px;
-    transition: transform 0.3s ease;
+    padding: 14px;
+    transition: transform 0.3s ease, border-color 0.25s ease;
 }
 
 .tno-tb-img-cell img {
@@ -2749,23 +2750,23 @@ a.tno-taste-box-wrapper:hover,
     transition: transform 0.3s ease;
 }
 
-.tno-taste-box-wrapper:hover .tno-tb-img-cell img {
+.tno-tb-img-cell:hover img {
     transform: scale(1.05);
 }
 
 /* Text Box Cell (Main) */
 .tno-tb-text-cell {
-    background: #f7f7f7;
-    padding: 10px;
+    background: #f5f5f5;
+    padding: 14px;
     display: flex;
     flex-direction: column;
 }
 
 .tno-tb-title {
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 800;
-    color: #333;
-    line-height: 1.8;
+    color: #212121;
+    line-height: 1.9;
     margin: 0;
     text-align: right;
     z-index: 2;
@@ -2794,29 +2795,27 @@ a.tno-taste-box-wrapper:hover,
     z-index: 2;
     position: absolute;
     left: 0;
+    bottom: 4px;
 }
 
-.tno-taste-box-wrapper:hover .tno-tb-arrow {
+.tno-tb-text-cell:hover .tno-tb-arrow {
     transform: translateX(-5px);
 }
 
 .tno-tb-main-img {
     position: absolute;
-    bottom: -15px;
-    left: 10px;
-    max-height: 90px;
+    bottom: 0;
+    left: auto;
+    right: 2px;
+    max-height: 88px;
+    max-width: 64%;
     width: auto;
     object-fit: contain;
     z-index: 1;
-    right: 0;
 }
 
 /* Responsive constraints when 4 in a row */
 @media (max-width: 1200px) {
-    .tno-tb-grid {
-        grid-template-rows: repeat(2, 120px);
-    }
-
     .tno-tb-main-img {
         max-height: 70px;
     }
@@ -6984,10 +6983,6 @@ a.tno-taste-box-wrapper:hover,
         font-weight: 800;
     }
 
-    .tno-bs-divider {
-        display: none;
-    }
-
     .tno-bs-left {
         width: 100%;
         flex-direction: column;
@@ -7594,9 +7589,14 @@ a.tno-taste-box-wrapper:hover,
     }
 }
 @media (max-width: 768px) {
-    /* taste box: the duplicated product image inside the text cell overlapped the copy */
+    /* taste box: keep the product image inside the text cell, anchored bottom-right */
     .tno-tb-main-img {
-        display: none;
+        display: block;
+        left: auto;
+        right: 2px;
+        bottom: 2px;
+        max-height: 46px;
+        max-width: 56%;
     }
 
     .tno-tb-cell.tno-tb-text-cell {
@@ -7606,6 +7606,18 @@ a.tno-taste-box-wrapper:hover,
 
     .tno-tb-bottom-row {
         height: auto;
+    }
+
+    .tno-tb-title {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    /* the floating hover card is a desktop interaction */
+    .tno-tb-pop {
+        display: none;
     }
 
     /* support banner: smaller leading icon, no overflow over the card edge */
@@ -7717,5 +7729,220 @@ a.tno-taste-box-wrapper:hover,
         width: 100%;
         height: 100%;
         object-fit: contain;
+    }
+}
+/* ==========================================================================
+   BEST SELLERS — two-row, horizontally scrolling grid
+   Items flow column-by-column (each column holds 2 products) and the grid
+   scrolls horizontally when the columns do not fit the viewport.
+   ========================================================================== */
+.tno-bs-grid.tno-bs-grid--two-rows {
+    display: grid;
+    grid-template-columns: none;
+    grid-template-rows: repeat(2, minmax(0, auto));
+    grid-auto-flow: column;
+    grid-auto-columns: calc((100% - 40px) / 3);
+    gap: 16px 20px;
+    align-items: stretch;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-bottom: 10px;
+    scroll-snap-type: x proximity;
+    scrollbar-width: thin;
+    scrollbar-color: #dcdee4 transparent;
+    -webkit-overflow-scrolling: touch;
+}
+
+.tno-bs-grid.tno-bs-grid--two-rows > .tno-hz-card,
+.tno-bs-grid.tno-bs-grid--two-rows > .tno-no-products {
+    min-width: 0;
+    scroll-snap-align: start;
+}
+
+.tno-bs-grid.tno-bs-grid--two-rows > .tno-hz-card {
+    height: 100%;
+}
+
+.tno-bs-grid.tno-bs-grid--two-rows::-webkit-scrollbar {
+    height: 6px;
+}
+
+.tno-bs-grid.tno-bs-grid--two-rows::-webkit-scrollbar-thumb {
+    background: #dcdee4;
+    border-radius: 999px;
+}
+
+.tno-bs-grid.tno-bs-grid--two-rows::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+/* tablet: two columns visible */
+@media (min-width: 769px) and (max-width: 1024px) {
+    .tno-bs-grid.tno-bs-grid--two-rows {
+        grid-auto-columns: calc((100% - 16px) / 2);
+        gap: 14px 16px;
+    }
+}
+
+/* phones: ~1.3 columns visible so the next column peeks in */
+@media (max-width: 768px) {
+    .tno-bs-grid.tno-bs-grid--two-rows {
+        grid-auto-columns: 76%;
+        gap: 12px;
+        padding-bottom: 6px;
+    }
+}
+
+/* ==========================================================================
+   TASTE BOX — hover product card (Figma design)
+   Each product cell shows a white floating card above the box with the
+   product title on the right and the old price / price / discount on the left,
+   plus a small pointer that points back to the box.
+   ========================================================================== */
+.tno-tb-product-cell {
+    position: static;      /* the popup is positioned against .tno-taste-box-wrapper */
+    overflow: visible;     /* the floating card must not be clipped by the cell */
+    cursor: pointer;
+}
+
+.tno-tb-product-cell .tno-tb-product-thumb {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.tno-tb-product-cell .tno-tb-product-thumb img {
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    transition: transform 0.3s ease;
+}
+
+.tno-tb-product-cell:hover .tno-tb-product-thumb img {
+    transform: scale(1.05);
+}
+
+.tno-tb-pop {
+    --tno-tb-pop-offset: 20px;
+    position: absolute;
+    z-index: 40;
+    left: 26%;
+    bottom: calc(100% + var(--tno-tb-pop-offset));
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    width: 400px;
+    max-width: calc(100vw - 24px);
+    padding: 12px 16px;
+    border-radius: 16px;
+    background: #ffffff;
+    box-shadow: 0 10px 30px rgba(10, 20, 40, 0.10), 0 2px 8px rgba(10, 20, 40, 0.05);
+    direction: rtl;
+    text-align: right;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateX(-50%) translateY(8px);
+    transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease;
+}
+
+/* pointer (rounded triangle) pointing down at the box */
+.tno-tb-pop::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -9px;
+    width: 20px;
+    height: 20px;
+    border-radius: 2px 2px 8px 2px;
+    background: #ffffff;
+    transform: translateX(-50%) rotate(45deg);
+}
+
+.tno-tb-pop__title {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    font-size: 14px;
+    font-weight: 800;
+    line-height: 1.85;
+    color: #1B1F2A;
+    text-align: right;
+}
+
+.tno-tb-pop__price {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end; /* RTL: contents hug the left edge of the card */
+    gap: 4px;
+}
+
+.tno-tb-pop__old {
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.6;
+    color: #4a4a4a;
+    text-decoration: line-through;
+}
+
+.tno-tb-pop__row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.tno-tb-pop__badge {
+    flex: 0 0 auto;
+    padding: 3px 8px;
+    border-radius: 8px;
+    background: #E54B4B;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.4;
+    white-space: nowrap;
+}
+
+.tno-tb-pop__now {
+    font-size: 17px;
+    font-weight: 800;
+    line-height: 1.3;
+    color: #1B1F2A;
+    white-space: nowrap;
+}
+
+.tno-tb-pop__currency {
+    margin-right: 4px;
+    font-size: 11.5px;
+    font-weight: 600;
+}
+
+/* the popup follows the hovered product card: cards 2 & 4 are the left column,
+   card 3 is the right column of the RTL 2x2 grid. */
+.tno-tb-grid > .tno-tb-cell:nth-child(3) .tno-tb-pop {
+    left: 74%;
+}
+
+.tno-tb-product-cell:hover .tno-tb-pop,
+.tno-tb-product-cell:focus-within .tno-tb-pop {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(-50%) translateY(0);
+}
+
+@media (max-width: 768px) {
+    .tno-tb-pop {
+        display: none;
     }
 }
