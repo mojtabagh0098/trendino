@@ -8,13 +8,18 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 function tno_auth_settings() {
 	return wp_parse_args( get_option( 'tno_auth_settings', array() ), array(
-		'registration' => 1,
-		'otp_expiry'   => 300,
-		'otp_cooldown' => 94,
-		'otp_attempts' => 5,
-		'sms_template' => '',
-		'auth_logo'    => '',
-		'auth_art'     => '',
+		'registration'  => 1,
+		'otp_expiry'    => 300,
+		'otp_cooldown'  => 94,
+		'otp_attempts'  => 5,
+		'sms_provider'  => 'kavenegar',
+		'sms_username'  => '',
+		'sms_template'  => '',
+		'sms_code_param' => 'code',
+		'sms_from'      => '',
+		'sms_text'      => 'کد ورود شما: {code}',
+		'auth_logo'     => '',
+		'auth_art'      => '',
 	) );
 }
 
@@ -48,11 +53,24 @@ function tno_settings_schema() {
 		'sms' => array(
 			'title'       => 'سامانه پیامکی',
 			'icon'        => 'dashicons-email-alt',
-			'description' => 'اتصال امن به سرویس پیامک برای ارسال کد تأیید.',
+			'description' => 'اتصال امن به سرویس پیامک برای ارسال کد تأیید. سرویس‌دهنده را انتخاب کنید و اطلاعات اتصال همان پنل را وارد نمایید.',
 			'groups'      => array(
-				'اتصال کاوه‌نگار' => array(
-					'sms_key'      => array( 'label' => 'کلید API کاوه‌نگار', 'type' => 'secret', 'description' => 'برای حفظ کلید فعلی این فیلد را خالی بگذارید. کلید در دیتابیس وردپرس ذخیره می‌شود.' ),
-					'sms_template' => array( 'label' => 'نام الگوی Verify Lookup', 'type' => 'text', 'default' => '', 'description' => 'نام الگوی تأییدشده در کاوه‌نگار؛ الگو باید شامل token باشد.' ),
+				'سرویس‌دهنده پیامک' => array(
+					'sms_provider' => array(
+						'label'       => 'سرویس‌دهنده',
+						'type'        => 'select',
+						'default'     => 'kavenegar',
+						'choices'     => function_exists( 'tno_sms_providers' ) ? tno_sms_providers() : array( 'kavenegar' => 'کاوه‌نگار (Kavenegar)' ),
+						'description' => 'پنل پیامکی خود را انتخاب کنید و اطلاعات اتصال همان پنل را در فیلدهای زیر وارد نمایید.',
+					),
+					'sms_key'      => array( 'label' => 'کلید API یا رمز وب‌سرویس', 'type' => 'secret', 'description' => 'برای حفظ مقدار فعلی این فیلد را خالی بگذارید. در ملی پیامک این فیلد همان رمز عبور پنل است؛ در سایر سرویس‌ها کلید API.' ),
+					'sms_username' => array( 'label' => 'نام کاربری پنل', 'type' => 'text', 'default' => '', 'description' => 'برای ملی پیامک (username پنل). برای سایر سرویس‌دهنده‌ها می‌تواند خالی بماند.' ),
+				),
+				'الگو و مشخصات ارسال' => array(
+					'sms_template'   => array( 'label' => 'نام / کد الگوی ارسال کد', 'type' => 'text', 'default' => '', 'description' => 'کاوه‌نگار: نام الگوی Verify Lookup • ملی پیامک: bodyId الگو • فراز اس‌ام‌اس و IPPanel: کد پترن • SMS.ir: شناسه عددی قالب.' ),
+					'sms_code_param' => array( 'label' => 'نام متغیر کد در الگو', 'type' => 'text', 'default' => 'code', 'description' => 'نام پارامتر کد در الگوی پترن (در فراز اس‌ام‌اس، IPPanel و SMS.ir معمولاً code).' ),
+					'sms_from'       => array( 'label' => 'شماره خط فرستنده', 'type' => 'text', 'default' => '', 'description' => 'برای فراز اس‌ام‌اس و IPPanel الزامی است؛ برای ملی پیامک فقط در حالت ارسال متنی بدون الگو استفاده می‌شود.' ),
+					'sms_text'       => array( 'label' => 'متن پیامک متنی (پشتیبان)', 'type' => 'text', 'default' => 'کد ورود شما: {code}', 'description' => 'فقط برای ملی پیامک وقتی الگو خالی است؛ {code} با کد یکبارمصرف جایگزین می‌شود.' ),
 				),
 			),
 		),
@@ -275,13 +293,14 @@ function tno_process_tab_save( string $tab, array $schema, array $post_data ): a
 
 	do_action( 'tno_settings_saved', $tab, $values );
 
-	$sms_key_ok  = ( defined( 'TNO_KAVENEGAR_API_KEY' ) && TNO_KAVENEGAR_API_KEY ) || get_option( 'tno_sms_api_key' );
-	$sms_tpl_ok  = defined( 'TNO_KAVENEGAR_TEMPLATE' ) ? TNO_KAVENEGAR_TEMPLATE : ( tno_auth_settings()['sms_template'] ?? '' );
+	$sms_ready = function_exists( 'tno_sms_is_configured' ) ? tno_sms_is_configured() : false;
+	$sms_label = function_exists( 'tno_sms_settings' ) ? tno_sms_settings()['label'] : '';
 
 	return array(
-		'tabTitle'      => $schema[ $tab ]['title'] ?? '',
-		'smsConfigured' => (bool) ( $sms_key_ok && $sms_tpl_ok ),
-		'hasSmsKey'     => (bool) get_option( 'tno_sms_api_key' ),
+		'tabTitle'         => $schema[ $tab ]['title'] ?? '',
+		'smsConfigured'    => (bool) $sms_ready,
+		'smsProviderLabel' => $sms_label,
+		'hasSmsKey'        => (bool) get_option( 'tno_sms_api_key' ),
 	);
 }
 
@@ -319,9 +338,10 @@ add_action( 'wp_ajax_tno_save_settings_ajax', function (): void {
 	$meta = tno_process_tab_save( $tab, $schema, wp_unslash( $_POST ) );
 
 	wp_send_json_success( array(
-		'message'       => sprintf( 'تنظیمات بخش «%s» با موفقیت ذخیره شد.', $meta['tabTitle'] ),
-		'smsConfigured' => $meta['smsConfigured'],
-		'hasSmsKey'     => $meta['hasSmsKey'],
+		'message'          => sprintf( 'تنظیمات بخش «%s» با موفقیت ذخیره شد.', $meta['tabTitle'] ),
+		'smsConfigured'    => $meta['smsConfigured'],
+		'smsProviderLabel' => $meta['smsProviderLabel'],
+		'hasSmsKey'        => $meta['hasSmsKey'],
 	) );
 } );
 
@@ -330,13 +350,12 @@ function tno_settings_page(): void {
 		return;
 	}
 
-	$schema     = tno_settings_schema();
-	$active_tab = tno_settings_tab( $schema );
-	$section    = $schema[ $active_tab ];
-	$configured = ( defined( 'TNO_KAVENEGAR_API_KEY' ) && TNO_KAVENEGAR_API_KEY ) || get_option( 'tno_sms_api_key' );
-	$template   = defined( 'TNO_KAVENEGAR_TEMPLATE' ) ? TNO_KAVENEGAR_TEMPLATE : ( tno_auth_settings()['sms_template'] ?? '' );
-	$sms_ready  = (bool) ( $configured && $template );
-	$theme_ver  = (string) wp_get_theme( get_template() )->get( 'Version' );
+	$schema           = tno_settings_schema();
+	$active_tab       = tno_settings_tab( $schema );
+	$section          = $schema[ $active_tab ];
+	$sms_ready        = function_exists( 'tno_sms_is_configured' ) ? tno_sms_is_configured() : false;
+	$sms_provider_lbl = function_exists( 'tno_sms_settings' ) ? tno_sms_settings()['label'] : 'کاوه‌نگار';
+	$theme_ver        = (string) wp_get_theme( get_template() )->get( 'Version' );
 	?>
 	<div class="tno-admin" dir="rtl" id="tno-settings-app">
 		<header class="tno-admin-hero">
@@ -407,7 +426,7 @@ function tno_settings_page(): void {
 					<span class="dashicons <?php echo $sms_ready ? 'dashicons-yes-alt' : 'dashicons-info-outline'; ?>"></span>
 					<div>
 						<strong id="tno-sms-status-title"><?php echo $sms_ready ? 'تنظیمات اتصال پیامک فعال است' : 'اتصال پیامک نیاز به تنظیم دارد'; ?></strong>
-						<p id="tno-sms-status-desc"><?php echo $sms_ready ? 'سرویس کاوه‌نگار متصل است و ارسال کد تایید آماده استفاده می‌باشد.' : 'برای ثبت‌نام و بازیابی رمز، کلید API و الگوی تأییدشده کاوه‌نگار را در تب سامانه پیامکی وارد کنید.'; ?></p>
+						<p id="tno-sms-status-desc"><?php echo $sms_ready ? esc_html( sprintf( 'سرویس %s متصل است و ارسال کد تایید آماده استفاده می‌باشد.', $sms_provider_lbl ) ) : 'برای ثبت‌نام و بازیابی رمز، سرویس‌دهنده را انتخاب کنید و کلید/نام کاربری، الگو و مشخصات ارسال را در تب سامانه پیامکی وارد نمایید.'; ?></p>
 					</div>
 					<button
 						type="button"
@@ -518,13 +537,13 @@ function tno_settings_field( $tab, $key, $field ): void {
 				name="fields[<?php echo esc_attr( $key ); ?>]"
 				value=""
 				autocomplete="new-password"
-				placeholder="<?php echo get_option( 'tno_sms_api_key' ) ? 'کلید ذخیره شده است؛ برای تغییر، کلید جدید وارد کنید' : 'کلید API را وارد کنید'; ?>"
+				placeholder="<?php echo get_option( 'tno_sms_api_key' ) ? 'مقدار ذخیره شده است؛ برای تغییر، مقدار جدید وارد کنید' : 'کلید API یا رمز وب‌سرویس را وارد کنید'; ?>"
 				dir="ltr"
 			>
 			<div class="tno-secret-meta">
-				<label><input type="checkbox" name="clear_sms_key" value="1"> حذف کلید ذخیره‌شده</label>
+				<label><input type="checkbox" name="clear_sms_key" value="1"> حذف مقدار ذخیره‌شده</label>
 				<?php if ( defined( 'TNO_KAVENEGAR_API_KEY' ) ) : ?>
-					<span>کلید تعریف‌شده در wp-config.php اولویت دارد.</span>
+					<span>اگر کاوه‌نگار انتخاب شده باشد، کلید تعریف‌شده در wp-config.php اولویت دارد.</span>
 				<?php endif; ?>
 			</div>
 		<?php elseif ( 'color' === $type ) : ?>
@@ -542,7 +561,7 @@ function tno_settings_field( $tab, $key, $field ): void {
 				<?php if ( isset( $field['max'] ) ) echo 'max="' . esc_attr( $field['max'] ) . '"'; ?>
 			>
 			<?php if ( 'sms_template' === $key && defined( 'TNO_KAVENEGAR_TEMPLATE' ) ) : ?>
-				<p class="tno-override">الگوی تعریف‌شده در wp-config.php اولویت دارد.</p>
+				<p class="tno-override">اگر کاوه‌نگار انتخاب شده باشد، الگوی تعریف‌شده در wp-config.php اولویت دارد.</p>
 			<?php endif; ?>
 		<?php endif; ?>
 	</div>

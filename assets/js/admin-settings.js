@@ -173,9 +173,10 @@
 							if (bIcon) bIcon.className = 'dashicons ' + (ok ? 'dashicons-yes-alt' : 'dashicons-info-outline');
 							if (bTitle) bTitle.textContent = ok ? 'تنظیمات اتصال پیامک فعال است' : 'اتصال پیامک نیاز به تنظیم دارد';
 							if (bDesc) {
+								const providerLabel = json.data?.smsProviderLabel || 'سرویس پیامک';
 								bDesc.textContent = ok
-									? 'سرویس کاوه‌نگار متصل است و ارسال کد تایید آماده استفاده می‌باشد.'
-									: 'برای ثبت‌نام و بازیابی رمز، کلید API و الگوی تأییدشده کاوه‌نگار را در تب سامانه پیامکی وارد کنید.';
+									? `سرویس ${providerLabel} متصل است و ارسال کد تایید آماده استفاده می‌باشد.`
+									: 'برای ثبت‌نام و بازیابی رمز، سرویس‌دهنده را انتخاب کنید و کلید/نام کاربری، الگو و مشخصات ارسال را در تب سامانه پیامکی وارد نمایید.';
 							}
 						}
 					}
@@ -186,8 +187,8 @@
 					if (secretInput && typeof json.data?.hasSmsKey === 'boolean') {
 						secretInput.value = '';
 						secretInput.placeholder = json.data.hasSmsKey
-							? 'کلید ذخیره شده است؛ برای تغییر، کلید جدید وارد کنید'
-							: 'کلید API را وارد کنید';
+							? 'مقدار ذخیره شده است؛ برای تغییر، مقدار جدید وارد کنید'
+							: 'کلید API یا رمز وب‌سرویس را وارد کنید';
 						if (clearCb) clearCb.checked = false;
 					}
 				} catch (_) {

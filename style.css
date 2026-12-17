@@ -1855,6 +1855,11 @@ footer {
     fill: rgba(77, 77, 77, 1);
 }
 
+.tno-carousel-slide-icon i:hover,
+.tno-carousel-slide-icon svg:hover {
+    fill: #fff;
+}
+
 .tno-carousel-slide.has-icon:hover .tno-carousel-slide-icon {
     fill: var(--tno-slide-icon-hover-color, var(--tno-slide-icon-color, currentColor));
     color: var(--tno-slide-icon-hover-color, var(--tno-slide-icon-color, currentColor));
@@ -2810,6 +2815,7 @@ a.tno-taste-box-wrapper:hover,
     max-height: 88px;
     max-width: 64%;
     width: auto;
+    height: auto;
     object-fit: contain;
     z-index: 1;
 }
@@ -7818,8 +7824,7 @@ a.tno-taste-box-wrapper:hover,
 .tno-tb-product-cell .tno-tb-product-thumb img {
     width: auto;
     height: auto;
-    max-width: 100%;
-    max-height: 100%;
+    max-width: 127px;
     object-fit: contain;
     transition: transform 0.3s ease;
 }

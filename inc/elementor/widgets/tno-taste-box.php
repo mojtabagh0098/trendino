@@ -53,24 +53,6 @@ class Elementor_TNO_Taste_Box_Widget extends \Elementor\Widget_Base {
 			'default' => [ 'url' => \Elementor\Utils::get_placeholder_image_src() ],
 		]);
 
-		$this->add_control('grid_image_1', [
-			'label' => 'تصویر گرید ۱ (بالا چپ)',
-			'type' => \Elementor\Controls_Manager::MEDIA,
-			'default' => [ 'url' => \Elementor\Utils::get_placeholder_image_src() ],
-		]);
-
-		$this->add_control('grid_image_2', [
-			'label' => 'تصویر گرید ۲ (پایین راست)',
-			'type' => \Elementor\Controls_Manager::MEDIA,
-			'default' => [ 'url' => \Elementor\Utils::get_placeholder_image_src() ],
-		]);
-
-		$this->add_control('grid_image_3', [
-			'label' => 'تصویر گرید ۳ (پایین چپ)',
-			'type' => \Elementor\Controls_Manager::MEDIA,
-			'default' => [ 'url' => \Elementor\Utils::get_placeholder_image_src() ],
-		]);
-
 		$this->end_controls_section();
 
 		// ================= Hover Product Cards =================
@@ -81,7 +63,7 @@ class Elementor_TNO_Taste_Box_Widget extends \Elementor\Widget_Base {
 
 		$this->add_control('products_note', [
 			'type' => \Elementor\Controls_Manager::RAW_HTML,
-			'raw' => 'برای هر کارت تصویری یک محصول ووکامرس انتخاب کنید؛ با هاور روی کارت، کارت محصول (عنوان، قیمت، درصد تخفیف) بالای باکس نمایش داده می‌شود. اگر محصولی انتخاب نشود همان «تصویر گرید» قبلی نمایش داده می‌شود.',
+			'raw' => 'برای هر کارت تصویری یک محصول ووکامرس انتخاب کنید؛ تصویر، عنوان، قیمت و درصد تخفیف از خود محصول خوانده می‌شود و با هاور روی کارت، کارت محصول بالای باکس نمایش داده می‌شود.',
 			'content_classes' => 'elementor-panel-alert elementor-panel-alert-info',
 		]);
 
@@ -182,7 +164,10 @@ class Elementor_TNO_Taste_Box_Widget extends \Elementor\Widget_Base {
 							</svg>
 						</span>
 						<?php if ( ! empty( $settings['main_image']['url'] ) ) : ?>
-							<img src="<?php echo esc_url( $settings['main_image']['url'] ); ?>" class="tno-tb-main-img" alt="Product">
+							<?php
+							list( $main_img_width, $main_img_height ) = $this->get_image_dimensions( $settings['main_image'] );
+							?>
+							<img src="<?php echo esc_url( $settings['main_image']['url'] ); ?>" class="tno-tb-main-img" width="<?php echo esc_attr( $main_img_width ); ?>" height="<?php echo esc_attr( $main_img_height ); ?>" alt="Product" loading="lazy" decoding="async">
 						<?php endif; ?>
 					</div>
 				</div>
@@ -203,10 +188,14 @@ class Elementor_TNO_Taste_Box_Widget extends \Elementor\Widget_Base {
 						continue;
 					}
 					?>
+					<?php
+					// No product selected: keep the image an older version of this widget may have saved.
+					$fallback_url = ! empty( $settings[ $grid_cell['image'] ]['url'] )
+						? $settings[ $grid_cell['image'] ]['url']
+						: \Elementor\Utils::get_placeholder_image_src();
+					?>
 					<div class="tno-tb-cell tno-tb-img-cell">
-						<?php if ( ! empty( $settings[ $grid_cell['image'] ]['url'] ) ) : ?>
-							<img src="<?php echo esc_url( $settings[ $grid_cell['image'] ]['url'] ); ?>" alt="<?php echo esc_attr( $grid_cell['alt'] ); ?>">
-						<?php endif; ?>
+						<img src="<?php echo esc_url( $fallback_url ); ?>" alt="<?php echo esc_attr( $grid_cell['alt'] ); ?>">
 					</div>
 				<?php endforeach; ?>
 
@@ -298,5 +287,68 @@ class Elementor_TNO_Taste_Box_Widget extends \Elementor\Widget_Base {
 		</div>
 		<?php
 		return (string) ob_get_clean();
+	}
+
+	/**
+	 * Width/height of an image chosen with an Elementor MEDIA control.
+	 *
+	 * The MEDIA control stores the attachment id (and url), not the dimensions,
+	 * so they are read from the attachment; URL-only images are resolved through
+	 * the media library or the local file. A neutral fallback guarantees the
+	 * rendered <img> always carries width and height attributes.
+	 *
+	 * @param array $image MEDIA control value.
+	 * @return array{0:int,1:int}
+	 */
+	private function get_image_dimensions( $image ) {
+		if ( ! is_array( $image ) ) {
+			$image = array();
+		}
+
+		// Some Elementor versions already include the dimensions in the value.
+		$width  = ! empty( $image['width'] ) ? (int) $image['width'] : 0;
+		$height = ! empty( $image['height'] ) ? (int) $image['height'] : 0;
+
+		if ( ( ! $width || ! $height ) && ! empty( $image['id'] ) && function_exists( 'wp_get_attachment_image_src' ) ) {
+			$src = wp_get_attachment_image_src( (int) $image['id'], 'full' );
+			if ( is_array( $src ) && ! empty( $src[1] ) && ! empty( $src[2] ) ) {
+				$width  = (int) $src[1];
+				$height = (int) $src[2];
+			}
+		}
+
+		if ( ( ! $width || ! $height ) && ! empty( $image['url'] ) && function_exists( 'attachment_url_to_postid' ) ) {
+			$attachment_id = (int) attachment_url_to_postid( (string) $image['url'] );
+			if ( $attachment_id && function_exists( 'wp_get_attachment_image_src' ) ) {
+				$src = wp_get_attachment_image_src( $attachment_id, 'full' );
+				if ( is_array( $src ) && ! empty( $src[1] ) && ! empty( $src[2] ) ) {
+					$width  = (int) $src[1];
+					$height = (int) $src[2];
+				}
+			}
+		}
+
+		// File on this server without a media-library record.
+		if ( ( ! $width || ! $height ) && ! empty( $image['url'] ) && function_exists( 'getimagesize' ) && function_exists( 'wp_parse_url' ) ) {
+			$path = (string) wp_parse_url( (string) $image['url'], PHP_URL_PATH );
+			if ( '' !== $path && defined( 'ABSPATH' ) ) {
+				$file = rtrim( ABSPATH, '/\\' ) . $path;
+				if ( is_readable( $file ) ) {
+					$size = @getimagesize( $file ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+					if ( is_array( $size ) && ! empty( $size[0] ) && ! empty( $size[1] ) ) {
+						$width  = (int) $size[0];
+						$height = (int) $size[1];
+					}
+				}
+			}
+		}
+
+		// Last resort: never render the image without width/height.
+		if ( ! $width || ! $height ) {
+			$width  = 164;
+			$height = 164;
+		}
+
+		return array( $width, $height );
 	}
 }

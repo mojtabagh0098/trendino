@@ -74,15 +74,9 @@ function tno_send_code( $phone, $code ) {
     // Override via tno_auth_send_sms filter, returning true or WP_Error.
     $result = apply_filters( 'tno_auth_send_sms', null, $phone, $code );
     if ( null !== $result ) return $result;
-    $settings = tno_auth_settings();
-    $api_key = defined( 'TNO_KAVENEGAR_API_KEY' ) ? TNO_KAVENEGAR_API_KEY : get_option( 'tno_sms_api_key', '' );
-    $template = defined( 'TNO_KAVENEGAR_TEMPLATE' ) ? TNO_KAVENEGAR_TEMPLATE : $settings['sms_template'];
-    if ( ! $api_key || ! $template ) return new WP_Error( 'sms_config', 'سامانه پیامک تنظیم نشده است.' );
-    $url = 'https://api.kavenegar.com/v1/' . rawurlencode( $api_key ) . '/verify/lookup.json';
-    $response = wp_remote_post( $url, array( 'timeout' => 15, 'body' => array( 'receptor' => $phone, 'token' => $code, 'template' => $template ) ) );
-    if ( is_wp_error( $response ) ) return $response;
-    $body = json_decode( wp_remote_retrieve_body( $response ), true );
-    return 200 === wp_remote_retrieve_response_code( $response ) && isset( $body['return']['status'] ) && 200 === (int) $body['return']['status'] ? true : new WP_Error( 'sms_failed', 'ارسال پیامک ناموفق بود. لطفاً دوباره تلاش کنید.' );
+    // Provider is selected in Theme Settings → سامانه پیامکی (Kavenegar by default).
+    if ( function_exists( 'tno_sms_send' ) ) return tno_sms_send( $phone, $code );
+    return new WP_Error( 'sms_config', 'سامانه پیامک تنظیم نشده است.' );
 }
 function tno_issue_code( $key, $session ) {
     $phone = $session['phone'];
