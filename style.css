@@ -1855,8 +1855,8 @@ footer {
     fill: rgba(77, 77, 77, 1);
 }
 
-.tno-carousel-slide-icon i:hover,
-.tno-carousel-slide-icon svg:hover {
+.tno-carousel-slide-icon:hover i,
+.tno-carousel-slide-icon:hover svg {
     fill: #fff;
 }
 
@@ -3542,7 +3542,7 @@ a.tno-taste-box-wrapper:hover,
     }
 
     .tf-footer__newsletter {
-        width: min(92%, 500px);
+        width: min(60%, 500px);
     }
 
     .tf-footer__main {
@@ -6560,7 +6560,7 @@ a.tno-taste-box-wrapper:hover,
 
     /* ---------- section header ---------- */
     .tno-section-header {
-        padding: 0 16px;
+        padding: 0;
         margin: 22px 0 10px;
     }
 
@@ -7252,21 +7252,24 @@ a.tno-taste-box-wrapper:hover,
         padding: 0 12px 14px;
         margin: 0 0 8px;
         font-size: 11px;
+        background-color: #fff;
     }
 
     .tf-footer__box {
         padding: 16px 14px 18px;
         border-radius: 16px;
+        background-color: var(--navy);
     }
 
     .tf-footer__notch {
-        display: none;
+        width: min(80%, 820px);
+        height: 45px;
     }
 
     .tf-footer__newsletter {
-        position: static;
-        width: 100%;
-        height: auto;
+        position: absolute;
+        width: 60;
+        height: 32px;
         margin: 0 0 20px;
     }
 
@@ -7284,23 +7287,27 @@ a.tno-taste-box-wrapper:hover,
     .tf-footer__newsletter-form input[type="email"] {
         flex: 1 1 auto;
         min-width: 0;
-        height: 34px;
-        padding: 0 12px;
+        height: 28px;
+        padding: 0 8px;
         border: 0;
         background: none;
         font-size: 11px;
         color: #23283a;
     }
 
+    .tf-footer__newsletter-form input::placeholder {
+        font-size: 10px;
+    }
+
     .tf-footer__newsletter-form button {
         flex: 0 0 auto;
-        height: 34px;
-        padding: 0 18px;
+        height: 28px;
+        padding: 0 12px;
         border-radius: 999px;
         background: #012561;
         color: #fff;
-        font-size: 11.5px;
-        font-weight: 700;
+        font-size: 12px;
+        font-weight: 500;
     }
 
     .tf-footer__message {
@@ -7313,7 +7320,7 @@ a.tno-taste-box-wrapper:hover,
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 22px 14px;
         min-height: 0;
-        padding: 0 0 18px;
+        padding: 45px 0 18px;
     }
 
     .tf-footer__brand {
@@ -7330,10 +7337,10 @@ a.tno-taste-box-wrapper:hover,
     .tf-footer__brand p {
         white-space: normal;
         margin: 0;
-        font-size: 10.5px;
-        line-height: 2;
+        font-size: 14px;
+        line-height: 28px;
         text-align: center;
-        color: #b9bfd4;
+        color: #fff;
     }
 
     .tf-footer__socials a {
@@ -7382,15 +7389,16 @@ a.tno-taste-box-wrapper:hover,
 
     .back-to-top-wrapper {
         display: flex;
-        justify-content: center;
+        justify-content: start;
         margin-top: 6px;
     }
 
     .tf-footer__back-to-top {
-        min-width: 150px;
-        height: 44px;
+        min-width: 156px;
+        height: 40px;
         justify-content: center;
         border-radius: 999px;
+        padding: 4px 24px;
     }
 
     /* ---------- bottom tab bar ---------- */
@@ -7404,11 +7412,11 @@ a.tno-taste-box-wrapper:hover,
         right: 0;
         bottom: 0;
         left: 0;
-        height: calc(66px + env(safe-area-inset-bottom, 0px));
-        padding: 4px 10px env(safe-area-inset-bottom, 0px);
+        height: 84px;
+        padding: 8px 10px 16px 10px;
         background: #fff;
-        box-shadow: 0 -6px 24px rgba(8, 18, 38, .07);
-        border-radius: 18px 18px 0 0;
+        border-radius: 0;
+        border-top: 1px solid #ececec;
     }
 
     .tno-tabbar__item {
@@ -7417,35 +7425,43 @@ a.tno-taste-box-wrapper:hover,
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        gap: 3px;
+        gap: 4px;
         min-height: 52px;
         border-radius: 12px;
         color: #8b90a0;
     }
 
     .tno-tabbar__item.is-active {
-        background: #F2F3F5;
+        background: #fff;
         color: #1B1F2A;
     }
 
     .tno-tabbar__icon {
         position: relative;
         display: inline-flex;
+        padding: 6px 15px;
+    }
+
+    .tno-tabbar__item.is-active .tno-tabbar__icon {
+        padding: 6px 15px;
+        border-radius: 8px;
+        background-color: #f7f7f7;
     }
 
     .tno-tabbar__icon svg {
-        width: 22px;
-        height: 22px;
+        width: 24px;
+        height: 24px;
     }
 
     .tno-tabbar__label {
-        font-size: 10.5px;
-        line-height: 1;
-        font-weight: 600;
+        font-size: 12px;
+        line-height: 140%;
+        font-weight: 400;
     }
 
     .tno-tabbar__item.is-active .tno-tabbar__label {
-        font-weight: 800;
+        font-weight: 500;
+        font-size: 14px;
     }
 
     .tno-tabbar__badge {
