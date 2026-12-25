@@ -6727,28 +6727,28 @@ a.tno-taste-box-wrapper:hover,
         padding: 0 16px;
     }
 
-    .prod-scroll {
+    .prod-scroll:not(.swiper) {
         padding: 2px 0 8px;
         overflow-x: auto;
         scrollbar-width: none;
         -ms-overflow-style: none;
     }
 
-    .prod-scroll::-webkit-scrollbar {
+    .prod-scroll:not(.swiper)::-webkit-scrollbar {
         display: none;
     }
 
-    .prod-scroll .swiper-wrapper {
+    .prod-scroll:not(.swiper) .swiper-wrapper {
         display: flex;
         gap: 12px;
         width: max-content;
     }
 
-    .prod-scroll .swiper-slide {
+    .prod-scroll:not(.swiper) .swiper-slide {
         flex: 0 0 auto;
     }
 
-    .prod-scroll .swiper-slide {
+    .prod-scroll:not(.swiper) .swiper-slide {
         height: auto;
     }
 
@@ -7698,7 +7698,7 @@ a.tno-taste-box-wrapper:hover,
         padding: 14px;
     }
 
-    .tno-flash-deal-wrapper .prod-scroll {
+    .tno-flash-deal-wrapper .prod-scroll:not(.swiper) {
         overflow: inherit;
     }
 }

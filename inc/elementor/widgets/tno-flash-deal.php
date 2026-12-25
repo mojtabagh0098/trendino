@@ -283,12 +283,12 @@ class Elementor_TNO_Flash_Deal_Widget extends \Elementor\Widget_Base {
         $slider_config = [];
         if ($is_carousel) {
             $slider_config = [
-                'slidesPerView' => $settings['slides_to_show_mobile'] ?? 2,
+                'slidesPerView' => (float) ( $settings['slides_to_show_mobile'] ?: 2 ),
                 'spaceBetween' => 12,
                 'loop' => 'yes' === $settings['loop'],
                 'breakpoints' => [
-                    768 => [ 'slidesPerView' => $settings['slides_to_show_tablet'] ?? 3 ],
-                    1024 => [ 'slidesPerView' => $settings['slides_to_show'] ?? 5 ],
+                    768 => [ 'slidesPerView' => (float) ( $settings['slides_to_show_tablet'] ?: 3 ) ],
+                    1025 => [ 'slidesPerView' => (float) ( $settings['slides_to_show'] ?: 5 ) ],
                 ]
             ];
             if ( 'yes' === $settings['autoplay'] ) {
@@ -299,7 +299,7 @@ class Elementor_TNO_Flash_Deal_Widget extends \Elementor\Widget_Base {
         <div class="tno-flash-deal-wrapper" id="<?php echo esc_attr($wrapper_id); ?>">
             <section class="<?php echo $is_carousel ? 'prod-scroll swiper tno-flash-swiper' : 'prod-scroll'; ?>" 
                 dir="<?php echo esc_attr($dir); ?>"
-                <?php echo $is_carousel ? "data-settings='" . wp_json_encode($slider_config) . "'" : ''; ?>>
+                <?php echo $is_carousel ? "data-settings='" . esc_attr( wp_json_encode($slider_config) ) . "'" : ''; ?>>
                 
                 <!-- کلاس swiper-wrapper برای اسلایدر -->
                 <div class="<?php echo $is_carousel ? 'swiper-wrapper' : 'prod-grid-inner'; ?>">

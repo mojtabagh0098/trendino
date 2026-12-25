@@ -1,0 +1,127 @@
+diff --git a/assets/js/tno-widgets.js b/assets/js/tno-widgets.js
+index 0b5a546..48cac91 100644
+--- a/assets/js/tno-widgets.js
++++ b/assets/js/tno-widgets.js
+@@ -137,7 +137,7 @@ jQuery(window).on('elementor/frontend/init', function () {
+             const wrapperId = swiperElement.closest('.tno-flash-deal-wrapper').id;
+ 
+             const swiperOptions = {
+-                slidesPerView: settings.breakpoints['768'] ? settings.breakpoints['768'].slidesPerView : 2,
++                slidesPerView: settings.slidesPerView,
+                 spaceBetween: settings.spaceBetween,
+                 loop: settings.loop,
+                 breakpoints: settings.breakpoints
+@@ -179,7 +179,7 @@ jQuery(window).on('elementor/frontend/init', function () {
+             const wrapperId = swiperElement.closest('.tno-articles-wrapper').id;
+ 
+             const swiperOptions = {
+-                slidesPerView: settings.breakpoints['768'] ? settings.breakpoints['768'].slidesPerView : 1,
++                slidesPerView: settings.slidesPerView,
+                 spaceBetween: settings.spaceBetween,
+                 loop: settings.loop,
+                 breakpoints: settings.breakpoints
+diff --git a/inc/elementor/widgets/tno-articles.php b/inc/elementor/widgets/tno-articles.php
+index 58ab596..338138e 100644
+--- a/inc/elementor/widgets/tno-articles.php
++++ b/inc/elementor/widgets/tno-articles.php
+@@ -194,12 +194,12 @@ class Elementor_TNO_Articles_Widget extends \Elementor\Widget_Base {
+ 		$slider_config = [];
+ 		if ($is_carousel) {
+ 			$slider_config = [
+-				'slidesPerView' => $settings['slides_to_show_mobile'] ?? 1,
++				'slidesPerView' => (float) ( $settings['slides_to_show_mobile'] ?: 1 ),
+ 				'spaceBetween' => 15,
+ 				'loop' => 'yes' === $settings['loop'],
+ 				'breakpoints' => [
+-					768 => [ 'slidesPerView' => $settings['slides_to_show_tablet'] ?? 2 ],
+-					1024 => [ 'slidesPerView' => $settings['slides_to_show'] ?? 4 ],
++					768 => [ 'slidesPerView' => (float) ( $settings['slides_to_show_tablet'] ?: 2 ) ],
++					1025 => [ 'slidesPerView' => (float) ( $settings['slides_to_show'] ?: 4 ) ],
+ 				]
+ 			];
+ 			if ( 'yes' === $settings['autoplay'] ) {
+@@ -252,7 +252,7 @@ class Elementor_TNO_Articles_Widget extends \Elementor\Widget_Base {
+ 		<div class="tno-articles-wrapper" id="<?php echo esc_attr($wrapper_id); ?>">
+ 			<div class="<?php echo $is_carousel ? 'swiper tno-articles-swiper' : 'tno-articles-grid'; ?>" 
+ 				dir="<?php echo esc_attr($dir); ?>"
+-				<?php echo $is_carousel ? "data-settings='" . wp_json_encode($slider_config) . "'" : ''; ?>>
++				<?php echo $is_carousel ? "data-settings='" . esc_attr( wp_json_encode($slider_config) ) . "'" : ''; ?>>
+ 				
+ 				<div class="<?php echo $is_carousel ? 'swiper-wrapper' : 'tno-articles-grid-inner'; ?>">
+ 					
+diff --git a/inc/elementor/widgets/tno-flash-deal.php b/inc/elementor/widgets/tno-flash-deal.php
+index a3255e2..38bf568 100644
+--- a/inc/elementor/widgets/tno-flash-deal.php
++++ b/inc/elementor/widgets/tno-flash-deal.php
+@@ -283,12 +283,12 @@ class Elementor_TNO_Flash_Deal_Widget extends \Elementor\Widget_Base {
+         $slider_config = [];
+         if ($is_carousel) {
+             $slider_config = [
+-                'slidesPerView' => $settings['slides_to_show_mobile'] ?? 2,
++                'slidesPerView' => (float) ( $settings['slides_to_show_mobile'] ?: 2 ),
+                 'spaceBetween' => 12,
+                 'loop' => 'yes' === $settings['loop'],
+                 'breakpoints' => [
+-                    768 => [ 'slidesPerView' => $settings['slides_to_show_tablet'] ?? 3 ],
+-                    1024 => [ 'slidesPerView' => $settings['slides_to_show'] ?? 5 ],
++                    768 => [ 'slidesPerView' => (float) ( $settings['slides_to_show_tablet'] ?: 3 ) ],
++                    1025 => [ 'slidesPerView' => (float) ( $settings['slides_to_show'] ?: 5 ) ],
+                 ]
+             ];
+             if ( 'yes' === $settings['autoplay'] ) {
+@@ -299,7 +299,7 @@ class Elementor_TNO_Flash_Deal_Widget extends \Elementor\Widget_Base {
+         <div class="tno-flash-deal-wrapper" id="<?php echo esc_attr($wrapper_id); ?>">
+             <section class="<?php echo $is_carousel ? 'prod-scroll swiper tno-flash-swiper' : 'prod-scroll'; ?>" 
+                 dir="<?php echo esc_attr($dir); ?>"
+-                <?php echo $is_carousel ? "data-settings='" . wp_json_encode($slider_config) . "'" : ''; ?>>
++                <?php echo $is_carousel ? "data-settings='" . esc_attr( wp_json_encode($slider_config) ) . "'" : ''; ?>>
+                 
+                 <!-- کلاس swiper-wrapper برای اسلایدر -->
+                 <div class="<?php echo $is_carousel ? 'swiper-wrapper' : 'prod-grid-inner'; ?>">
+diff --git a/style.css b/style.css
+index 7d4a7a4..32b364a 100644
+--- a/style.css
++++ b/style.css
+@@ -6727,28 +6727,28 @@ a.tno-taste-box-wrapper:hover,
+         padding: 0 16px;
+     }
+ 
+-    .prod-scroll {
++    .prod-scroll:not(.swiper) {
+         padding: 2px 0 8px;
+         overflow-x: auto;
+         scrollbar-width: none;
+         -ms-overflow-style: none;
+     }
+ 
+-    .prod-scroll::-webkit-scrollbar {
++    .prod-scroll:not(.swiper)::-webkit-scrollbar {
+         display: none;
+     }
+ 
+-    .prod-scroll .swiper-wrapper {
++    .prod-scroll:not(.swiper) .swiper-wrapper {
+         display: flex;
+         gap: 12px;
+         width: max-content;
+     }
+ 
+-    .prod-scroll .swiper-slide {
++    .prod-scroll:not(.swiper) .swiper-slide {
+         flex: 0 0 auto;
+     }
+ 
+-    .prod-scroll .swiper-slide {
++    .prod-scroll:not(.swiper) .swiper-slide {
+         height: auto;
+     }
+ 
+@@ -7698,7 +7698,7 @@ a.tno-taste-box-wrapper:hover,
+         padding: 14px;
+     }
+ 
+-    .tno-flash-deal-wrapper .prod-scroll {
++    .tno-flash-deal-wrapper .prod-scroll:not(.swiper) {
+         overflow: inherit;
+     }
+ }

@@ -194,12 +194,12 @@ class Elementor_TNO_Articles_Widget extends \Elementor\Widget_Base {
 		$slider_config = [];
 		if ($is_carousel) {
 			$slider_config = [
-				'slidesPerView' => $settings['slides_to_show_mobile'] ?? 1,
+				'slidesPerView' => (float) ( $settings['slides_to_show_mobile'] ?: 1 ),
 				'spaceBetween' => 15,
 				'loop' => 'yes' === $settings['loop'],
 				'breakpoints' => [
-					768 => [ 'slidesPerView' => $settings['slides_to_show_tablet'] ?? 2 ],
-					1024 => [ 'slidesPerView' => $settings['slides_to_show'] ?? 4 ],
+					768 => [ 'slidesPerView' => (float) ( $settings['slides_to_show_tablet'] ?: 2 ) ],
+					1025 => [ 'slidesPerView' => (float) ( $settings['slides_to_show'] ?: 4 ) ],
 				]
 			];
 			if ( 'yes' === $settings['autoplay'] ) {
@@ -252,7 +252,7 @@ class Elementor_TNO_Articles_Widget extends \Elementor\Widget_Base {
 		<div class="tno-articles-wrapper" id="<?php echo esc_attr($wrapper_id); ?>">
 			<div class="<?php echo $is_carousel ? 'swiper tno-articles-swiper' : 'tno-articles-grid'; ?>" 
 				dir="<?php echo esc_attr($dir); ?>"
-				<?php echo $is_carousel ? "data-settings='" . wp_json_encode($slider_config) . "'" : ''; ?>>
+				<?php echo $is_carousel ? "data-settings='" . esc_attr( wp_json_encode($slider_config) ) . "'" : ''; ?>>
 				
 				<div class="<?php echo $is_carousel ? 'swiper-wrapper' : 'tno-articles-grid-inner'; ?>">
 					

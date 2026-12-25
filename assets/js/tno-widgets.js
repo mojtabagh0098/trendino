@@ -137,7 +137,7 @@ jQuery(window).on('elementor/frontend/init', function () {
             const wrapperId = swiperElement.closest('.tno-flash-deal-wrapper').id;
 
             const swiperOptions = {
-                slidesPerView: settings.breakpoints['768'] ? settings.breakpoints['768'].slidesPerView : 2,
+                slidesPerView: settings.slidesPerView,
                 spaceBetween: settings.spaceBetween,
                 loop: settings.loop,
                 breakpoints: settings.breakpoints
@@ -179,7 +179,7 @@ jQuery(window).on('elementor/frontend/init', function () {
             const wrapperId = swiperElement.closest('.tno-articles-wrapper').id;
 
             const swiperOptions = {
-                slidesPerView: settings.breakpoints['768'] ? settings.breakpoints['768'].slidesPerView : 1,
+                slidesPerView: settings.slidesPerView,
                 spaceBetween: settings.spaceBetween,
                 loop: settings.loop,
                 breakpoints: settings.breakpoints
