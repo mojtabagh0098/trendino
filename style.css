@@ -3180,7 +3180,7 @@ a.tno-taste-box-wrapper:hover,
     left: 50%;
     transform: translateX(-50%);
     width: min(60%, 820px);
-    height: 92px;
+    height: 80px;
     /* هماهنگ با ارتفاع بخش خبرنامه */
     z-index: 1;
     pointer-events: none;
@@ -3205,7 +3205,7 @@ a.tno-taste-box-wrapper:hover,
 /* لایه طوسی داخلی با فاصله یکنواخت از لبه‌های سفید */
 .tf-footer__notch-inner {
     width: 90%;
-    height: calc(100% - 10px);
+    height: calc(100% - 12px);
     z-index: 2;
 }
 
@@ -3225,7 +3225,7 @@ a.tno-taste-box-wrapper:hover,
     display: flex;
     align-items: center;
     width: 48%;
-    margin: 20px auto 0px 15px;
+    margin: 12px auto 0px 15px;
     padding: 4px;
     border-radius: 30px;
     background: #fff;
@@ -3542,7 +3542,7 @@ a.tno-taste-box-wrapper:hover,
     }
 
     .tf-footer__newsletter {
-        width: min(60%, 500px);
+        width: min(65%, 500px);
     }
 
     .tf-footer__main {
@@ -7180,25 +7180,21 @@ a.tno-taste-box-wrapper:hover,
     }
 
     /* ---------- articles ---------- */
-    .tno-articles-wrapper {
-        padding: 0 16px;
-    }
 
     .tno-articles-grid-inner,
     .tno-articles-swiper .swiper-wrapper {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 12px;
+        display: flex;
+        flex-flow: row;
     }
 
     .tno-article-card {
-        padding: 0;
-        border-radius: 14px;
+        padding: 12px;
+        border-radius: 8px;
         overflow: hidden;
     }
 
     .tno-article-img {
-        height: 116px;
+        margin: 0;
     }
 
     .tno-article-img img {
@@ -7208,13 +7204,18 @@ a.tno-taste-box-wrapper:hover,
     }
 
     .tno-article-content {
-        padding: 10px;
+        margin-top: 12px;
     }
 
     .tno-article-title {
-        font-size: 10.5px;
-        line-height: 1.9;
-        font-weight: 600;
+        font-size: 14px;
+        line-height: 28px;
+        font-weight: 500;
+        line-clamp: 2;
+        overflow: hidden;
+        -webkit-line-clamp: 2;
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
     }
 
     .tno-article-meta {
@@ -7466,8 +7467,8 @@ a.tno-taste-box-wrapper:hover,
 
     .tno-tabbar__badge {
         position: absolute;
-        top: -5px;
-        right: -8px;
+        top: 0;
+        right: 0;
         min-width: 15px;
         height: 15px;
         padding: 0 3px;
@@ -7477,6 +7478,10 @@ a.tno-taste-box-wrapper:hover,
         font-size: 9px;
         line-height: 15px;
         text-align: center;
+    }
+
+    .tf-footer__notch-inner {
+        height: calc(100% - 3px);
     }
 }
 
@@ -7657,6 +7662,10 @@ a.tno-taste-box-wrapper:hover,
     .tno-support-banner__icon-circle img {
         max-width: 38px;
         max-height: 38px;
+    }
+
+    .tf-footer__newsletter {
+        top: 2px;
     }
 }
 @media (max-width: 768px) {
