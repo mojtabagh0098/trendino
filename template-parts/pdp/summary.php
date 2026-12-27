@@ -18,7 +18,7 @@ $left       = tno_pdp_icon( 'left' );
 $parts  = max( 1, (int) apply_filters( 'tno_pdp_installments', 4, $product ) );
 $title  = trim( (string) get_post_meta( $product_id, '_tno_installment_title', true ) );
 $title  = '' === $title || TNO_PDP_Manager::DEFAULT_INSTALLMENT === $title ? sprintf( 'پرداخت در %s قسط {amount}', tno_fa_num( $parts ) ) : $title;
-$amount = '<b>' . esc_html( tno_pdp_price( ceil( (float) $args['price']['price'] / $parts ) ) ) . '</b> ' . esc_html( tno_pdp_currency() );
+$amount = '<b>' . esc_html( tno_pdp_price( ceil( (float) $args['price']['price'] / $parts ) ) ) . '</b> <small>' . esc_html( tno_pdp_currency() ) . '</small>';
 $sub    = get_post_meta( $product_id, '_tno_installment_sub', true ) ?: 'با اسنپ‌پی، راحت و بدون دغدغه خرید کنید!';
 $link   = get_post_meta( $product_id, '_tno_installment_link', true );
 $link   = ! $link || '#' === $link ? 'https://snapppay.ir/' : $link;

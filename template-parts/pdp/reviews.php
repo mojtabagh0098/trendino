@@ -29,7 +29,7 @@ $rest       = $total - count( $items );
 			<ul class="tno-pdp-bars">
 				<?php for ( $star = 5; $star >= 0; $star-- ) : ?>
 					<?php $percent = $rated ? (int) round( 100 * (int) ( $counts[ $star ] ?? 0 ) / $rated ) : 0; ?>
-				<li><span><?php echo esc_html( tno_fa_num( $star ) ); ?> امتیاز</span><i><u style="width:<?php echo (int) $percent; ?>%"></u></i><small><?php echo esc_html( tno_fa_num( $percent ) ); ?>%</small></li>
+				<li><span><?php echo esc_html( tno_fa_num( $star ) ); ?> امتیاز</span><i><u style="width:<?php echo (int) $percent; ?>%"></u></i><small><?php echo esc_html( tno_fa_num( $percent ) ); ?>٪</small></li>
 				<?php endfor; ?>
 			</ul>
 			<p class="tno-pdp-ratebox__count"><?php echo esc_html( $total ? tno_fa_num( $total ) . ' نفر راجب این محصول نظر ثبت کردند' : 'اولین دیدگاه را شما ثبت کنید' ); ?></p>

@@ -51,7 +51,7 @@ $tools    = array(
 		<button type="button" class="tno-thumb-item js-switch-thumb<?php echo $i ? '' : ' is-active'; ?>" data-index="<?php echo (int) $i; ?>" data-large="<?php echo esc_url( wp_get_attachment_image_url( $image_id, 'large' ) ); ?>" aria-label="<?php echo esc_attr( 'تصویر ' . tno_fa_num( $i + 1 ) ); ?>"><?php echo wp_get_attachment_image( $image_id, 'thumbnail', false, array( 'alt' => '', 'sizes' => '94px' ) ); ?></button>
 		<?php endforeach; ?>
 		<?php if ( $total > 4 ) : ?>
-		<button type="button" class="tno-pdp-thumbs__more js-open-gallery-modal" data-index="3"><b dir="ltr">+<?php echo esc_html( tno_fa_num( $total - 3 ) ); ?></b><span>تصویر</span><i aria-hidden="true">•••</i></button>
+		<button type="button" class="tno-pdp-thumbs__more js-open-gallery-modal" data-index="3" aria-label="<?php echo esc_attr( '+' . tno_fa_num( $total - 3 ) . ' تصویر' ); ?>"><b dir="ltr">+<?php echo esc_html( tno_fa_num( $total - 3 ) ); ?></b><span>تصویر</span><i aria-hidden="true">•••</i></button>
 		<?php endif; ?>
 	</div>
 	<?php endif; ?>

@@ -216,14 +216,14 @@ add_action(
 	99
 );
 
-/** Both text fonts are needed for the first paint; loading them late would move the page. */
+/** The two weights of the title and most of the text above the fold. More preloads would delay the main image. */
 add_action(
 	'wp_head',
 	static function (): void {
 		if ( ! is_product() ) {
 			return;
 		}
-		foreach ( array( 'YekanBakhFaNum-VF', 'YekanBakh-LatinDigits' ) as $font ) {
+		foreach ( array( 'YekanBakhFa-500', 'YekanBakhFa-800' ) as $font ) {
 			echo '<link rel="preload" href="' . esc_url( get_template_directory_uri() . '/assets/fonts/yekanbakh/webfonts/' . $font . '.woff2' ) . '" as="font" type="font/woff2" crossorigin>' . "\n";
 		}
 	},

@@ -218,7 +218,7 @@
             const del = $('del', box);
             if (del) { del.hidden = !sale; del.textContent = num(variation.display_regular_price); }
             off.hidden = !sale;
-            off.textContent = fa(Math.round((1 - variation.display_price / variation.display_regular_price) * 100)) + '%';
+            off.textContent = fa(Math.round((1 - variation.display_price / variation.display_regular_price) * 100)) + '٪';
         };
         window.jQuery(document).on('found_variation', '.variations_form', (event, variation) => paint(variation))
             .on('reset_data', '.variations_form', () => {

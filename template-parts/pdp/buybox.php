@@ -33,7 +33,7 @@ $rows       = array(
 	<div class="tno-pdp-buybox__buy">
 		<div class="tno-pdp-buybox__price">
 			<strong>خرید نقدی محصول</strong>
-			<span class="tno-pdp-off"<?php echo $price['off'] ? '' : ' hidden'; ?>><?php echo esc_html( tno_fa_num( $price['off'] ) ); ?>%</span>
+			<span class="tno-pdp-off"<?php echo $price['off'] ? '' : ' hidden'; ?>><?php echo esc_html( tno_fa_num( $price['off'] ) ); ?>٪</span>
 			<div class="tno-pdp-price">
 				<?php if ( null !== $price['price'] ) : ?>
 				<del<?php echo $price['off'] ? '' : ' hidden'; ?>><?php echo esc_html( tno_pdp_price( $price['regular'] ) ); ?></del>

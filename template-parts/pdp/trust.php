@@ -10,7 +10,7 @@ defined( 'ABSPATH' ) || exit;
 $items = apply_filters(
 	'tno_pdp_trust_items',
 	array(
-		array( 'truck', 'ارسال به سراسر کشور', 'تحویل در هر نقطه از ایران' ),
+		array( 'trust-truck', 'ارسال به سراسر کشور', 'تحویل در هر نقطه از ایران' ),
 		array( 'shield', 'ضمانت اصالت کالا', 'تامین کالا از نمایندگی برند' ),
 		array( 'money', 'خرید اقساطی با اسنپ‌پی', 'همین حالا بخرید' ),
 		array( 'refresh', 'ضمانت بازگشت وجه', 'پولتان را پس می‌گیرید' ),
