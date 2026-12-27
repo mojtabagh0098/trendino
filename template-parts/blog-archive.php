@@ -1,351 +1,210 @@
 <?php
+/**
+ * Blog home, archives and post search.
+ */
 declare(strict_types=1);
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-$paged          = max( 1, (int) ( get_query_var( 'paged' ) ?: get_query_var( 'page' ) ?: 1 ) );
-$search_query   = get_search_query();
-$is_filtered    = is_category() || is_tag() || $search_query !== '';
-$blog_page_id   = (int) get_option( 'page_for_posts' );
-$blog_base_url  = $blog_page_id > 0 ? (string) get_permalink( $blog_page_id ) : ( is_page_template( 'page-blog.php' ) ? (string) get_permalink() : home_url( '/' ) );
+global $wp_query;
 
-// Section 1: Featured Post (sticky or latest post)
-$sticky_ids     = get_option( 'sticky_posts' );
-$featured_args  = array(
-	'post_type'           => 'post',
-	'post_status'         => 'publish',
-	'posts_per_page'      => 1,
-	'ignore_sticky_posts' => 0,
-);
-if ( is_array( $sticky_ids ) && ! empty( $sticky_ids ) ) {
-	$featured_args['post__in'] = $sticky_ids;
-}
-$featured_q   = new WP_Query( $featured_args );
-$featured_id  = $featured_q->have_posts() ? (int) $featured_q->posts[0]->ID : 0;
+$is_template  = is_page_template( 'page-blog.php' );
+$paged        = max( 1, (int) ( get_query_var( 'paged' ) ?: get_query_var( 'page' ) ?: 1 ) );
+$search_query = get_search_query( false );
+$is_front     = ( is_home() || $is_template ) && 1 === $paged && '' === $search_query;
+$blog_url     = tno_blog_url();
 
-// Hero side 3 posts (excluding featured post)
-$hero_side_q = new WP_Query( array(
-	'post_type'           => 'post',
-	'post_status'         => 'publish',
-	'posts_per_page'      => 3,
-	'post__not_in'        => $featured_id > 0 ? array( $featured_id ) : array(),
-	'ignore_sticky_posts' => 1,
+/** Published articles without sticky ones moved to the top. */
+$tno_posts = static fn( array $args ): array => get_posts( $args + array(
+	'post_type'        => 'post',
+	'post_status'      => 'publish',
+	'suppress_filters' => false,
 ) );
 
-// Section 2: Latest 8 posts
-$latest_q = new WP_Query( array(
-	'post_type'           => 'post',
-	'post_status'         => 'publish',
-	'posts_per_page'      => 8,
-	'ignore_sticky_posts' => 1,
-) );
+// A page with the blog template has no article query of its own.
+$feed = $is_template
+	? new WP_Query( array(
+		'post_type'           => 'post',
+		'post_status'         => 'publish',
+		'posts_per_page'      => TNO_BLOG_PER_PAGE,
+		'paged'               => $paged,
+		'ignore_sticky_posts' => true,
+	) )
+	: $wp_query;
 
-// Section 3: Educational / Guides (6 posts — prefers 'guide' / 'educational' / 'آموزشی' category if it exists, otherwise latest 6)
-$guide_term = get_term_by( 'slug', 'educational', 'category' )
-	?: get_term_by( 'slug', 'guide', 'category' )
-	?: get_term_by( 'name', 'آموزشی', 'category' );
+$featured = $side = $latest = $guides = array();
+if ( $is_front ) {
+	$sticky   = array_filter( array_map( 'absint', (array) get_option( 'sticky_posts' ) ) );
+	$featured = $sticky ? $tno_posts( array( 'posts_per_page' => 1, 'post__in' => $sticky ) ) : array();
+	$featured = $featured ?: $tno_posts( array( 'posts_per_page' => 1 ) );
+	$side     = $featured ? $tno_posts( array( 'posts_per_page' => 3, 'post__not_in' => array( $featured[0]->ID ) ) ) : array();
+	$latest   = $tno_posts( array( 'posts_per_page' => 8 ) );
 
-$guides_args = array(
-	'post_type'           => 'post',
-	'post_status'         => 'publish',
-	'posts_per_page'      => 6,
-	'ignore_sticky_posts' => 1,
-);
-if ( $guide_term instanceof WP_Term ) {
-	$guides_args['cat'] = $guide_term->term_id;
+	$guides_cat = (int) get_theme_mod( 'tno_blog_guides_cat', 0 );
+	if ( ! $guides_cat ) {
+		$term       = get_term_by( 'slug', 'educational', 'category' ) ?: get_term_by( 'slug', 'guide', 'category' ) ?: get_term_by( 'name', 'آموزشی', 'category' );
+		$guides_cat = $term instanceof WP_Term ? $term->term_id : 0;
+	}
+	$guides = $tno_posts( array( 'posts_per_page' => 6, 'cat' => $guides_cat ) );
 }
-$guides_q = new WP_Query( $guides_args );
+$popular = $tno_posts( array( 'posts_per_page' => 4, 'orderby' => 'comment_count date' ) );
 
-// Section 4: Paginated Main Feed (5 per page)
-$feed_args = array(
-	'post_type'           => 'post',
-	'post_status'         => 'publish',
-	'posts_per_page'      => 5,
-	'paged'               => $paged,
-	'ignore_sticky_posts' => 1,
-);
-if ( is_category() ) {
-	$feed_args['cat'] = get_queried_object_id();
-} elseif ( is_tag() ) {
-	$feed_args['tag_id'] = get_queried_object_id();
+$title = tno_blog_text( 'tno_blog_title' );
+$desc  = tno_blog_text( 'tno_blog_desc' );
+if ( '' !== $search_query ) {
+	$title = 'نتایج جستجو برای: ' . $search_query;
+} elseif ( is_category() || is_tag() ) {
+	$title = single_term_title( '', false );
+	$desc  = wp_strip_all_tags( term_description() ) ?: $desc;
+} elseif ( is_author() ) {
+	$title = 'مقالات ' . get_the_author_meta( 'display_name', (int) get_queried_object_id() );
+} elseif ( is_date() ) {
+	$title = 'بایگانی مقالات';
 }
-if ( $search_query !== '' ) {
-	$feed_args['s'] = $search_query;
-}
-$feed_q = new WP_Query( $feed_args );
 
-// Sidebar: 4 suggested / popular posts (by comment count, fallback latest)
-$sidebar_q = new WP_Query( array(
-	'post_type'           => 'post',
-	'post_status'         => 'publish',
-	'posts_per_page'      => 4,
-	'orderby'             => 'comment_count date',
-	'order'               => 'DESC',
-	'ignore_sticky_posts' => 1,
-) );
+$mark       = tno_blog_text( 'tno_blog_mark' );
+$title_html = esc_html( $title );
+if ( '' !== $mark && ( is_home() || $is_template ) ) {
+	$title_html = str_replace( esc_html( $mark ), '<mark>' . esc_html( $mark ) . '</mark>', $title_html );
+}
 ?>
 
-<main class="tno-blog-page" dir="rtl">
+<main class="tno-blog" dir="rtl">
+	<?php tno_blog_topbar( tno_blog_text( 'tno_blog_bar_title' ), is_home() || $is_template ? home_url( '/' ) : $blog_url ); ?>
+
 	<div class="tno-blog-container">
 
-		<!-- ===== Intro Header ===== -->
 		<header class="tno-blog-intro">
-			<div class="tno-blog-intro__header">
-				<h1 class="tno-blog-intro__title">
-					<?php
-					if ( is_category() ) {
-						echo esc_html( single_cat_title( 'دسته بندی: ', false ) );
-					} elseif ( $search_query !== '' ) {
-						echo esc_html( 'نتایج جستجو برای: ' . $search_query );
-					} else {
-						echo 'به بلاگ ترندینو خوش آمدید!';
-					}
-					?>
-				</h1>
-				<p class="tno-blog-intro__desc">
-					<?php
-					if ( is_category() && category_description() ) {
-						echo wp_kses_post( wp_strip_all_tags( category_description() ) );
-					} else {
-						echo 'جدیدترین اخبار دنیای فناوری، بررسی تخصصی محصولات دیجیتال و راهنمای خرید هوشمندانه در بلاگ ترندینو منتشر می‌شود تا همیشه یک قدم جلوتر باشید.';
-					}
-					?>
-				</p>
+			<div>
+				<h1><?php echo $title_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above. ?></h1>
+				<?php if ( '' !== $desc ) : ?>
+					<p><?php echo esc_html( $desc ); ?></p>
+				<?php endif; ?>
 			</div>
-			<div class="tno-blog-intro__search">
-				<form class="tno-blog-search" role="search" method="get" action="<?php echo esc_url( $blog_base_url ); ?>">
-					<input type="hidden" name="post_type" value="post">
-					<input
-						type="search"
-						name="s"
-						class="tno-blog-search__input"
-						value="<?php echo esc_attr( $search_query ); ?>"
-						placeholder="جستجو بین مقالات ..."
-					>
-					<button type="submit" class="tno-blog-search__btn" aria-label="جستجو">
-						<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
-					</button>
-				</form>
-			</div>
+			<form class="tno-blog-search" role="search" method="get" action="<?php echo esc_url( home_url( '/' ) ); ?>">
+				<input type="hidden" name="post_type" value="post">
+				<input type="search" name="s" value="<?php echo esc_attr( $search_query ); ?>" placeholder="جستجو در مقالات ..." aria-label="جستجو در مقالات">
+				<button type="submit" aria-label="جستجو"><?php echo tno_blog_icon( 'search', 20 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></button>
+			</form>
 		</header>
 
-		<?php if ( ! $is_filtered && $paged === 1 ) : ?>
+		<?php if ( $featured ) : ?>
+			<section class="tno-blog-hero<?php echo $side ? '' : ' is-single'; ?>" aria-label="مقاله‌های برگزیده">
+				<a href="<?php echo esc_url( (string) get_permalink( $featured[0] ) ); ?>" class="tno-blog-featured">
+					<?php echo tno_blog_image( $featured[0]->ID, '(max-width: 767px) 353px, 723px', true ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+					<span class="tno-blog-pill"><?php echo esc_html( tno_blog_primary_category( $featured[0]->ID )['name'] ); ?></span>
+					<span class="tno-blog-featured__text">
+						<strong><?php echo esc_html( get_the_title( $featured[0] ) ); ?></strong>
+						<span><?php echo esc_html( wp_trim_words( get_the_excerpt( $featured[0] ), 24 ) ); ?></span>
+					</span>
+					<span class="tno-blog-featured__more"><span>مطالعه مقاله</span><?php echo tno_blog_icon( 'caret', 20 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
+				</a>
 
-			<!-- ===== Section 1: Search + 3 Mini Cards | Large Featured Card ===== -->
-			<section class="tno-blog-hero">
-				<?php if ( $featured_q->have_posts() ) : $featured_q->the_post();
-					$fid  = get_the_ID();
-					$fcat = tno_blog_primary_category( $fid );
-					?>
-					<a href="<?php the_permalink(); ?>" class="tno-blog-featured">
-						<img src="<?php echo esc_url( tno_blog_thumb_url( $fid, 'large' ) ); ?>" alt="<?php the_title_attribute(); ?>" class="tno-blog-featured__img">
-						<div class="tno-blog-featured__top">
-							<span class="tno-blog-cat-pill tno-blog-cat-pill--white"><?php echo esc_html( $fcat['name'] ); ?></span>
-						</div>
-						<div class="tno-blog-featured__bottom">
-							<div class="tno-blog-featured__body">
-								<h2 class="tno-blog-featured__title"><?php the_title(); ?></h2>
-								<p class="tno-blog-featured__excerpt"><?php echo esc_html( wp_trim_words( get_the_excerpt(), 24 ) ); ?></p>
-							</div>
-							<div class="tno-blog-featured__foot">
-								<span class="tno-blog-featured__btn">
-									<span>مشاهده مقاله</span>
-									<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+				<?php if ( $side ) : ?>
+					<div class="tno-blog-picks">
+						<?php foreach ( $side as $item ) : ?>
+							<a href="<?php echo esc_url( (string) get_permalink( $item ) ); ?>" class="tno-blog-pick">
+								<?php echo tno_blog_image( $item->ID, '110px' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+								<span class="tno-blog-pick__text">
+									<strong><?php echo esc_html( get_the_title( $item ) ); ?></strong>
+									<?php echo tno_blog_meta( $item->ID ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 								</span>
-							</div>
-						</div>
-					</a>
-				<?php wp_reset_postdata(); endif; ?>
-				<div class="tno-blog-left">
-					<?php if ( $hero_side_q->have_posts() ) : ?>
-						<div class="tno-blog-hero__list">
-							<?php while ( $hero_side_q->have_posts() ) : $hero_side_q->the_post();
-								$pid = get_the_ID();
-								$cat = tno_blog_primary_category( $pid );
-								?>
-								<a href="<?php the_permalink(); ?>" class="tno-blog-mini-card">
-									<div class="tno-blog-mini-card__thumb">
-										<img src="<?php echo esc_url( tno_blog_thumb_url( $pid, 'medium' ) ); ?>" alt="<?php the_title_attribute(); ?>" loading="lazy">
-									</div>
-									<div class="tno-blog-mini-card__body">
-										<h2 class="tno-blog-mini-card__title"><?php the_title(); ?></h2>
-										<div class="tno-blog-mini-card__meta">
-											<span class="tno-blog-cat-pill"><?php echo esc_html( $cat['name'] ); ?></span>
-											<span><?php echo esc_html( tno_blog_jalali_date( $pid ) ); ?></span>
-										</div>
-									</div>
-									<span class="tno-blog-mini-card__arrow" aria-hidden="true">
-										<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
-									</span>
-								</a>
-							<?php endwhile; wp_reset_postdata(); ?>
-						</div>
-					<?php endif; ?>
-				</div>
-
+								<?php echo tno_blog_icon( 'arrow' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+							</a>
+						<?php endforeach; ?>
+					</div>
+				<?php endif; ?>
 			</section>
 
-			<!-- ===== Section 2: Latest Articles (4-Column Grid) ===== -->
-			<?php if ( $latest_q->have_posts() ) : ?>
-				<section class="tno-blog-latest">
-					<div class="tno-blog-sec-head">
-						<span class="tno-blog-glow-dot tno-blog-glow-dot--red" aria-hidden="true"></span>
-						<h2 class="tno-blog-sec-title">جدیدترین مقالات</h2>
-					</div>
-
-					<div class="tno-blog-grid-4">
-						<?php while ( $latest_q->have_posts() ) : $latest_q->the_post();
-							$pid = get_the_ID();
-							?>
-							<a href="<?php the_permalink(); ?>" class="tno-blog-card">
-								<div class="tno-blog-card__thumb">
-									<img src="<?php echo esc_url( tno_blog_thumb_url( $pid, 'medium_large' ) ); ?>" alt="<?php the_title_attribute(); ?>" loading="lazy">
-								</div>
-								<h3 class="tno-blog-card__title"><?php the_title(); ?></h3>
-								<div class="tno-blog-card__foot">
-									<span><?php echo esc_html( tno_blog_jalali_date( $pid ) ); ?></span>
-									<span class="tno-blog-card__arrow" aria-hidden="true">
-										<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
-									</span>
-								</div>
-							</a>
-						<?php endwhile; wp_reset_postdata(); ?>
-					</div>
-				</section>
-			<?php endif; ?>
-
-			<!-- ===== Section 3: Educational & Guides Gray Box (3-Column Grid) ===== -->
-			<?php if ( $guides_q->have_posts() ) : ?>
-				<section class="tno-blog-guides">
-					<div class="tno-blog-guides__head">
-						<div>
-							<span class="tno-blog-guides__badge">آموزشی</span>
-							<h2 class="tno-blog-guides__title">مقالات آموزشی و راهنمای خرید</h2>
-						</div>
-						<p class="tno-blog-guides__sub">
-							جدیدترین مقالات تخصصی، نکات کاربردی و بررسی‌های عمیق، مقالات آموزشی و راهنمای خرید در دنیای تکنولوژی
-						</p>
-					</div>
-
-					<div class="tno-blog-grid-3">
-						<?php while ( $guides_q->have_posts() ) : $guides_q->the_post();
-							$pid = get_the_ID();
-							$cat = tno_blog_primary_category( $pid );
-							?>
-							<a href="<?php the_permalink(); ?>" class="tno-blog-guide-card">
-								<div class="tno-blog-guide-card__thumb">
-									<img src="<?php echo esc_url( tno_blog_thumb_url( $pid, 'medium_large' ) ); ?>" alt="<?php the_title_attribute(); ?>" loading="lazy">
-								</div>
-								<div class="tno-blog-guide-card__meta">
-									<span class="tno-blog-cat-pill"><?php echo esc_html( $cat['name'] ); ?></span>
-									<span><?php echo esc_html( tno_blog_jalali_date( $pid ) ); ?></span>
-								</div>
-								<h3 class="tno-blog-guide-card__title"><?php the_title(); ?></h3>
-							</a>
-						<?php endwhile; wp_reset_postdata(); ?>
-					</div>
-				</section>
-			<?php endif; ?>
-
+			<section class="tno-blog-section">
+				<?php tno_blog_head( 'جدیدترین مقالات' ); ?>
+				<div class="tno-blog-cards tno-blog-cards--plain">
+					<?php array_map( static fn( WP_Post $item ) => tno_blog_card( $item->ID ), $latest ); ?>
+				</div>
+			</section>
 		<?php endif; ?>
 
-		<!-- ===== Section 4: Paginated Main Feed + Sidebar ===== -->
-		<section class="tno-blog-main-wrap">
-			<div class="tno-blog-main">
-				<div class="tno-blog-sec-head">
-					<span class="tno-blog-glow-dot tno-blog-glow-dot--blue" aria-hidden="true"></span>
-					<h2 class="tno-blog-sec-title">آخرین مطالب</h2>
-				</div>
-
-				<?php if ( $feed_q->have_posts() ) : ?>
-					<div class="tno-blog-feed-list">
-						<?php while ( $feed_q->have_posts() ) : $feed_q->the_post();
-							$pid = get_the_ID();
-							$cat = tno_blog_primary_category( $pid );
-							?>
-							<article class="tno-blog-feed-card">
-								<a href="<?php the_permalink(); ?>" class="tno-blog-feed-card__thumb">
-									<img src="<?php echo esc_url( tno_blog_thumb_url( $pid, 'medium_large' ) ); ?>" alt="<?php the_title_attribute(); ?>" loading="lazy">
-								</a>
-								<div class="tno-blog-feed-card__body">
-									<div class="tno-blog-feed-card__meta">
-										<a href="<?php echo esc_url( $cat['url'] ); ?>" class="tno-blog-cat-pill"><?php echo esc_html( $cat['name'] ); ?></a>
-										<span><?php echo esc_html( tno_blog_jalali_date( $pid ) ); ?></span>
-									</div>
-									<h3 class="tno-blog-feed-card__title">
-										<a href="<?php the_permalink(); ?>"><?php the_title(); ?></a>
-									</h3>
-									<p class="tno-blog-feed-card__excerpt">
-										<?php echo esc_html( wp_trim_words( get_the_excerpt(), 22 ) ); ?>
-									</p>
-									<a href="<?php the_permalink(); ?>" class="tno-blog-feed-card__btn">
-										<span>مطالعه</span>
-										<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
-									</a>
-								</div>
-							</article>
-						<?php endwhile; wp_reset_postdata(); ?>
+		<?php if ( $guides ) : ?>
+			<section class="tno-blog-guides">
+				<header>
+					<div>
+						<?php if ( '' !== tno_blog_text( 'tno_blog_guides_badge' ) ) : ?>
+							<span class="tno-blog-guides__badge"><?php echo esc_html( tno_blog_text( 'tno_blog_guides_badge' ) ); ?></span>
+						<?php endif; ?>
+						<h2><?php echo esc_html( tno_blog_text( 'tno_blog_guides_title' ) ); ?></h2>
 					</div>
+					<p><?php echo esc_html( tno_blog_text( 'tno_blog_guides_desc' ) ); ?></p>
+				</header>
+				<div class="tno-blog-guides__list">
+					<?php foreach ( $guides as $item ) : ?>
+						<a href="<?php echo esc_url( (string) get_permalink( $item ) ); ?>" class="tno-blog-guide">
+							<?php echo tno_blog_image( $item->ID, '(max-width: 767px) 240px, 368px' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+							<?php echo tno_blog_meta( $item->ID ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+							<h3><?php echo esc_html( get_the_title( $item ) ); ?></h3>
+						</a>
+					<?php endforeach; ?>
+				</div>
+			</section>
+		<?php endif; ?>
 
-					<?php
-					$total_pages = (int) $feed_q->max_num_pages;
-					if ( $total_pages > 1 ) :
+		<section class="tno-blog-section">
+			<?php tno_blog_head( $is_front || is_home() || $is_template ? 'آخرین مقالات' : 'مقالات' ); ?>
+
+			<div class="tno-blog-columns">
+				<div>
+					<?php if ( $feed->have_posts() ) : ?>
+						<div class="tno-blog-feed">
+							<?php foreach ( $feed->posts as $item ) : ?>
+								<article class="tno-blog-row">
+									<a href="<?php echo esc_url( (string) get_permalink( $item ) ); ?>" class="tno-blog-row__img" tabindex="-1" aria-hidden="true"><?php echo tno_blog_image( $item->ID, '(max-width: 767px) 88px, 288px' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
+									<div class="tno-blog-row__text">
+										<?php echo tno_blog_meta( $item->ID, true ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+										<h3><a href="<?php echo esc_url( (string) get_permalink( $item ) ); ?>"><?php echo esc_html( get_the_title( $item ) ); ?></a></h3>
+										<p><?php echo esc_html( wp_trim_words( get_the_excerpt( $item ), 22 ) ); ?></p>
+										<a href="<?php echo esc_url( (string) get_permalink( $item ) ); ?>" class="tno-blog-row__more" aria-label="<?php echo esc_attr( 'خواندن ' . get_the_title( $item ) ); ?>"><span>خواندن</span><?php echo tno_blog_icon( 'caret', 16 ) . tno_blog_icon( 'arrow', 20 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
+									</div>
+								</article>
+							<?php endforeach; ?>
+						</div>
+
+						<?php
 						$links = paginate_links( array(
-							'base'      => str_replace( '999999999', '%#%', esc_url( get_pagenum_link( 999999999 ) ) ),
-							'format'    => '?paged=%#%',
+							'base'      => str_replace( '999999999', '%#%', get_pagenum_link( 999999999, false ) ),
+							'format'    => '',
 							'current'   => $paged,
-							'total'     => $total_pages,
-							'prev_text' => '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>',
-							'next_text' => '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>',
+							'total'     => (int) $feed->max_num_pages,
+							'mid_size'  => 1,
+							'end_size'  => 1,
+							'prev_text' => '<span class="screen-reader-text">صفحه قبل</span>' . tno_blog_icon( 'caret' ),
+							'next_text' => '<span class="screen-reader-text">صفحه بعد</span>' . tno_blog_icon( 'caret' ),
 						) );
 						if ( $links ) :
 							?>
-							<nav class="tno-blog-pagination" aria-label="صفحه‌بندی مقالات">
-								<?php echo function_exists( 'tno_fa_num_html' ) ? tno_fa_num_html( $links ) : ( function_exists( 'tno_fa_digits' ) ? tno_fa_digits( $links ) : $links ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-							</nav>
+							<nav class="tno-blog-pages" aria-label="صفحه‌بندی مقالات"><?php echo tno_fa_num_html( $links ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></nav>
 						<?php endif; ?>
+					<?php else : ?>
+						<p class="tno-blog-empty">مقاله‌ای پیدا نشد. <a href="<?php echo esc_url( $blog_url ); ?>">مشاهده همه مقالات</a></p>
 					<?php endif; ?>
-				<?php else : ?>
-					<div class="tno-blog-empty">
-						<p>مقاله‌ای با این مشخصات یافت نشد.</p>
-					</div>
+				</div>
+
+				<?php if ( $popular ) : ?>
+					<aside class="tno-blog-popular">
+						<h2>دیگر مقالات پر بازدید</h2>
+						<?php foreach ( $popular as $item ) : ?>
+							<a href="<?php echo esc_url( (string) get_permalink( $item ) ); ?>">
+								<?php echo tno_blog_image( $item->ID, '100px' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+								<span>
+									<strong><?php echo esc_html( get_the_title( $item ) ); ?></strong>
+									<?php echo tno_blog_meta( $item->ID ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+								</span>
+								<?php echo tno_blog_icon( 'arrow' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+							</a>
+						<?php endforeach; ?>
+					</aside>
 				<?php endif; ?>
 			</div>
-
-			<!-- Sidebar: Suggested Articles -->
-			<?php if ( $sidebar_q->have_posts() ) : ?>
-				<aside class="tno-blog-sidebar">
-					<div class="tno-blog-sidebar__head">
-						<span class="tno-blog-sidebar__dot" aria-hidden="true"></span>
-						<h3 class="tno-blog-sidebar__title">شاید خوشتان بیاید</h3>
-					</div>
-
-					<div class="tno-blog-sidebar__list">
-						<?php while ( $sidebar_q->have_posts() ) : $sidebar_q->the_post();
-							$pid = get_the_ID();
-							$cat = tno_blog_primary_category( $pid );
-							?>
-							<a href="<?php the_permalink(); ?>" class="tno-blog-side-card">
-								<div class="tno-blog-side-card__thumb">
-									<img src="<?php echo esc_url( tno_blog_thumb_url( $pid, 'thumbnail' ) ); ?>" alt="<?php the_title_attribute(); ?>" loading="lazy">
-								</div>
-								<div class="tno-blog-side-card__body">
-									<h4 class="tno-blog-side-card__title"><?php the_title(); ?></h4>
-									<div class="tno-blog-side-card__meta">
-										<span class="tno-blog-cat-pill"><?php echo esc_html( $cat['name'] ); ?></span>
-										<span><?php echo esc_html( tno_blog_jalali_date( $pid ) ); ?></span>
-									</div>
-								</div>
-								<span class="tno-blog-mini-card__arrow" aria-hidden="true">
-									<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
-								</span>
-							</a>
-						<?php endwhile; wp_reset_postdata(); ?>
-					</div>
-				</aside>
-			<?php endif; ?>
 		</section>
 
 	</div>

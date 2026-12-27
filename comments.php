@@ -23,10 +23,7 @@ $default_email = $is_logged ? $user->user_email : '';
 ?>
 
 <section class="tno-comments-card" id="comments" dir="rtl">
-	<div class="tno-blog-sec-head tno-comments-card__head">
-		<span class="tno-blog-glow-dot tno-blog-glow-dot--blue" aria-hidden="true"></span>
-		<h2 class="tno-blog-sec-title">نظرات کاربران</h2>
-	</div>
+	<header class="tno-comments-card__head"><h2><i aria-hidden="true"></i>نظرات کاربران</h2></header>
 
 	<div class="tno-comments-grid">
 		<!-- Right: Comment Form -->
@@ -37,36 +34,36 @@ $default_email = $is_logged ? $user->user_email : '';
 					<input type="hidden" name="comment_parent" value="0" id="comment_parent">
 
 					<div class="tno-comments-field">
-						<label for="author">نام و نام خانوادگی <span class="tno-req">*</span></label>
+						<label for="author">نام و نام خانوادگی</label>
 						<input
 							type="text"
 							id="author"
 							name="author"
 							value="<?php echo esc_attr( $default_name ); ?>"
-							placeholder="نام و نام خانوادگی خود را وارد نمایید"
+							placeholder="نام و نام خانوادگی خود را وارد کنید ..."
 							required
 						>
 					</div>
 
 					<div class="tno-comments-field">
-						<label for="email">ایمیل <span class="tno-req">*</span></label>
+						<label for="email">آدرس ایمیل</label>
 						<input
 							type="email"
 							id="email"
 							name="email"
 							value="<?php echo esc_attr( $default_email ); ?>"
-							placeholder="ایمیل خود را وارد نمایید"
+							placeholder="آدرس ایمیل خود را وارد کنید ..."
 							required
 						>
 					</div>
 
 					<div class="tno-comments-field">
-						<label for="comment">دیدگاه <span class="tno-req">*</span></label>
+						<label for="comment">نظر شما</label>
 						<textarea
 							id="comment"
 							name="comment"
 							rows="4"
-							placeholder="دیدگاه خود را بنویسید..."
+							placeholder="بنویسید ..."
 							required
 						></textarea>
 					</div>
@@ -76,7 +73,7 @@ $default_email = $is_logged ? $user->user_email : '';
 					<button type="submit" name="submit" id="submit" class="tno-comments-submit">ارسال نظر</button>
 				</form>
 			<?php else : ?>
-				<p class="tno-comments-closed">ارسال دیدگاه برای این نوشته بسته شده است.</p>
+				<p class="tno-comments-closed">ارسال دیدگاه بسته شده است.</p>
 			<?php endif; ?>
 		</div>
 
@@ -88,7 +85,7 @@ $default_email = $is_logged ? $user->user_email : '';
 						$c_ts = strtotime( $c->comment_date );
 						if ( $c_ts && function_exists( 'tno_gregorian_to_jalali' ) && function_exists( 'tno_fa_digits' ) ) {
 							$j      = tno_gregorian_to_jalali( (int) $c_ts );
-							$c_date = sprintf( '%s %s %s', tno_fa_digits( (string) $j['day'] ), $j['month_name'], tno_fa_digits( (string) $j['year'] ) );
+							$c_date = sprintf( '%s %s %s در %s', tno_fa_digits( (string) $j['day'] ), $j['month_name'], tno_fa_digits( (string) $j['year'] ), tno_fa_digits( get_comment_date( 'H:i', $c ) ) );
 						} else {
 							$c_date = get_comment_date( '', $c );
 						}
@@ -96,7 +93,7 @@ $default_email = $is_logged ? $user->user_email : '';
 						<article class="tno-comment-item" id="comment-<?php echo esc_attr( (string) $c->comment_ID ); ?>">
 							<header class="tno-comment-item__head">
 								<span class="tno-comment-item__avatar" aria-hidden="true">
-									<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
+									<svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
 								</span>
 								<div class="tno-comment-item__meta">
 									<strong class="tno-comment-item__author"><?php echo esc_html( $c->comment_author ); ?></strong>
@@ -111,7 +108,7 @@ $default_email = $is_logged ? $user->user_email : '';
 				</div>
 			<?php else : ?>
 				<div class="tno-comments-empty">
-					<p>هنوز دیدگاهی برای این مقاله ثبت نشده است. اولین نفری باشید که نظر می‌دهد!</p>
+					<p>هنوز دیدگاهی ثبت نشده است. اولین نفری باشید که نظر می‌دهد!</p>
 				</div>
 			<?php endif; ?>
 		</div>

@@ -3,38 +3,47 @@
 
 	const cfg = window.tnoBlogConfig || { ajaxUrl: '', nonce: '', i18n: {} };
 
-	// Copy Article Link Button
-	document.addEventListener('click', async (e) => {
-		const copyBtn = e.target.closest('[data-copy-url]');
-		if (!copyBtn) return;
-
-		const url = copyBtn.dataset.copyUrl || window.location.href;
-		const labelEl = copyBtn.querySelector('[data-copy-label]');
-
-		try {
-			if (navigator.clipboard && navigator.clipboard.writeText) {
-				await navigator.clipboard.writeText(url);
-			} else {
-				const tmp = document.createElement('input');
-				tmp.value = url;
-				document.body.appendChild(tmp);
-				tmp.select();
-				document.execCommand('copy');
-				tmp.remove();
-			}
-
-			if (labelEl) {
-				const prev = labelEl.textContent;
-				labelEl.textContent = cfg.i18n.copied || 'کپی شد ✓';
-				copyBtn.classList.add('is-copied');
-				setTimeout(() => {
-					labelEl.textContent = prev;
-					copyBtn.classList.remove('is-copied');
-				}, 2000);
-			}
-		} catch (_) {
-			// Ignore clipboard failures
+	const copy = async (text) => {
+		if (navigator.clipboard && navigator.clipboard.writeText) {
+			await navigator.clipboard.writeText(text);
+			return;
 		}
+		const tmp = document.createElement('textarea');
+		tmp.value = text;
+		tmp.style.cssText = 'position:fixed;top:0;opacity:0';
+		document.body.appendChild(tmp);
+		tmp.select();
+		const done = document.execCommand('copy');
+		tmp.remove();
+		if (!done) throw new Error('copy');
+	};
+
+	// These apps have no public share address: open the share sheet of the phone, or copy the link.
+	document.addEventListener('click', async (e) => {
+		const button = e.target.closest('[data-share]');
+		if (!button || button.dataset.busy) return;
+
+		if (navigator.share && window.matchMedia('(pointer: coarse)').matches) {
+			navigator.share({ title: document.title, url: button.dataset.share }).catch(() => {});
+			return;
+		}
+
+		let message = cfg.i18n.copied;
+		try {
+			await copy(button.dataset.share);
+		} catch (_) {
+			message = cfg.i18n.copyFailed;
+		}
+		const label = button.querySelector('span');
+		const before = label.textContent;
+		const status = document.querySelector('[data-share-status]');
+		button.dataset.busy = '1';
+		label.textContent = message;
+		if (status) status.textContent = message;
+		setTimeout(() => {
+			label.textContent = before;
+			delete button.dataset.busy;
+		}, 2000);
 	});
 
 	// Blog Newsletter AJAX Form
@@ -51,7 +60,7 @@
 			if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
 				if (feedbackEl) {
 					feedbackEl.hidden = false;
-					feedbackEl.className = 'tno-single-newsletter__feedback is-error';
+					feedbackEl.className = 'tno-post-news__note is-error';
 					feedbackEl.textContent = cfg.i18n.invalidEmail || 'لطفاً یک ایمیل معتبر وارد کنید.';
 				}
 				return;
@@ -59,7 +68,7 @@
 
 			if (submitBtn) {
 				submitBtn.disabled = true;
-				submitBtn.textContent = cfg.i18n.subscribing || 'در حال ثبت...';
+				submitBtn.setAttribute('aria-busy', 'true');
 			}
 
 			try {
@@ -79,7 +88,7 @@
 
 				if (feedbackEl) {
 					feedbackEl.hidden = false;
-					feedbackEl.className = 'tno-single-newsletter__feedback ' + (json.success ? 'is-success' : 'is-error');
+					feedbackEl.className = 'tno-post-news__note ' + (json.success ? 'is-success' : 'is-error');
 					feedbackEl.textContent = json.data?.message || cfg.i18n.errorGeneric;
 				}
 				if (json.success && emailInput) {
@@ -88,13 +97,13 @@
 			} catch (_) {
 				if (feedbackEl) {
 					feedbackEl.hidden = false;
-					feedbackEl.className = 'tno-single-newsletter__feedback is-error';
+					feedbackEl.className = 'tno-post-news__note is-error';
 					feedbackEl.textContent = cfg.i18n.errorGeneric;
 				}
 			} finally {
 				if (submitBtn) {
 					submitBtn.disabled = false;
-					submitBtn.textContent = cfg.i18n.subscribeBtn || 'عضویت در خبرنامه';
+					submitBtn.removeAttribute('aria-busy');
 				}
 			}
 		});
