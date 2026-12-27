@@ -122,6 +122,142 @@
 		});
 
 		/* ----------------------------------------------------------------------
+		   Fields that depend on other fields, term lists, article picker, Jalali dates
+		   ---------------------------------------------------------------------- */
+		const dependents = [...app.querySelectorAll('[data-when]')].map((el) => ({ el, when: JSON.parse(el.dataset.when) }));
+		const fieldValue = (key) => {
+			const input = document.getElementById('tno-field-' + key);
+			if (!input) return '';
+			return input.type === 'checkbox' ? (input.checked ? '1' : '0') : input.value;
+		};
+		const checkDate = (input) => {
+			const latin = input.value.trim().replace(/[۰-۹٠-٩]/g, (d) => String(d.charCodeAt(0) & 15));
+			const parts = latin.match(/^1[34]\d\d[/.-](\d{1,2})[/.-](\d{1,2})$/);
+			const month = parts ? Number(parts[1]) : 0;
+			const day = parts ? Number(parts[2]) : 0;
+			const isValid = !latin || (month >= 1 && month <= 12 && day >= 1 && day <= (month <= 6 ? 31 : 30));
+			// A hidden field must never block saving.
+			const isHidden = input.closest('.tno-field').hidden;
+			input.setCustomValidity(isValid || isHidden ? '' : 'تاریخ را مثل ۱۴۰۵/۰۱/۲۵ بنویسید.');
+		};
+		const refreshDependents = () => {
+			dependents.forEach(({ el, when }) => {
+				el.hidden = !Object.entries(when).every(([key, values]) => values.includes(fieldValue(key)));
+			});
+			app.querySelectorAll('.tno-jdate').forEach(checkDate);
+		};
+		app.addEventListener('change', refreshDependents);
+		app.addEventListener('input', (e) => {
+			if (e.target.matches('.tno-jdate')) checkDate(e.target);
+			if (e.target.matches('.tno-terms-search')) {
+				const term = e.target.value.trim();
+				e.target.parentElement.querySelectorAll('label').forEach((label) => {
+					label.hidden = term !== '' && !label.textContent.includes(term);
+				});
+			}
+		});
+		refreshDependents();
+
+		app.querySelectorAll('.tno-posts').forEach((box) => {
+			const store = box.querySelector('input[type="hidden"]');
+			const list = box.querySelector('.tno-posts-list');
+			const search = box.querySelector('.tno-posts-search');
+			const results = box.querySelector('.tno-posts-results');
+			const max = Number(box.dataset.max);
+			let timer = null;
+			let request = 0;
+
+			const sync = () => {
+				store.value = [...list.children].map((li) => li.dataset.id).join(',');
+				search.disabled = list.children.length >= max;
+				search.placeholder = search.disabled ? 'ظرفیت این بخش کامل است' : 'جستجوی عنوان نوشته ...';
+			};
+			const button = (text, label, onClick) => {
+				const el = document.createElement('button');
+				el.type = 'button';
+				el.textContent = text;
+				el.setAttribute('aria-label', label);
+				el.addEventListener('click', onClick);
+				return el;
+			};
+			const dress = (li) => {
+				const title = document.createElement('span');
+				title.textContent = li.textContent;
+				li.replaceChildren(
+					title,
+					button('↑', 'یک ردیف بالاتر', () => {
+						if (li.previousElementSibling) li.previousElementSibling.before(li);
+						sync();
+					}),
+					button('×', 'حذف', () => {
+						li.remove();
+						sync();
+					})
+				);
+			};
+			const message = (text) => {
+				const li = document.createElement('li');
+				li.textContent = text;
+				results.replaceChildren(li);
+				results.hidden = false;
+			};
+			const find = async () => {
+				const term = search.value.trim();
+				const current = ++request;
+				const url = new URL(cfg.restUrl);
+				url.searchParams.set('per_page', '10');
+				url.searchParams.set('_fields', 'id,title');
+				if (term) url.searchParams.set('search', term);
+				try {
+					const res = await fetch(url, { credentials: 'same-origin', headers: { 'X-WP-Nonce': cfg.restNonce } });
+					if (!res.ok) throw new Error(String(res.status));
+					const posts = await res.json();
+					if (current !== request) return;
+					const chosen = store.value.split(',');
+					const items = posts.filter((post) => !chosen.includes(String(post.id))).map((post) => {
+						const li = document.createElement('li');
+						// Titles arrive as HTML; only their text is wanted.
+						const title = new DOMParser().parseFromString(post.title.rendered, 'text/html').body.textContent;
+						li.append(button(title || `نوشته ${post.id}`, `افزودن ${title}`, () => {
+							const row = document.createElement('li');
+							row.dataset.id = post.id;
+							row.textContent = title || `نوشته ${post.id}`;
+							dress(row);
+							list.append(row);
+							search.value = '';
+							results.hidden = true;
+							sync();
+						}));
+						return li;
+					});
+					if (!items.length) {
+						message('نوشته‌ای پیدا نشد.');
+						return;
+					}
+					results.replaceChildren(...items);
+					results.hidden = false;
+				} catch (_) {
+					if (current === request) message('جستجو انجام نشد. دوباره تلاش کنید.');
+				}
+			};
+
+			[...list.children].forEach(dress);
+			sync();
+			search.addEventListener('focus', find);
+			search.addEventListener('input', () => {
+				clearTimeout(timer);
+				timer = setTimeout(find, 300);
+			});
+			search.addEventListener('keydown', (e) => {
+				if (e.key === 'Enter') e.preventDefault();
+				if (e.key === 'Escape') results.hidden = true;
+			});
+			document.addEventListener('click', (e) => {
+				if (!box.contains(e.target)) results.hidden = true;
+			});
+		});
+
+		/* ----------------------------------------------------------------------
 		   3. AJAX Save Per Tab
 		   ---------------------------------------------------------------------- */
 		app.querySelectorAll('.tno-ajax-form').forEach((form) => {

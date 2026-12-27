@@ -5,9 +5,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-/** Articles in one page of the main list. */
-const TNO_BLOG_PER_PAGE = 5;
-
 /**
  * Whether the current request shows the blog, one of its archives or a post search.
  */
@@ -46,18 +43,6 @@ function tno_blog_url(): string {
 	}
 	return $page_id > 0 ? (string) get_permalink( $page_id ) : home_url( '/' );
 }
-
-/** The main query and the list must agree on the page size, or the last pages answer 404. */
-add_action( 'pre_get_posts', function ( WP_Query $query ): void {
-	if ( is_admin() || ! $query->is_main_query() || $query->is_feed() ) {
-		return;
-	}
-	$is_post_search = $query->is_search() && 'post' === $query->get( 'post_type' );
-	if ( $query->is_home() || $query->is_category() || $query->is_tag() || $query->is_author() || $query->is_date() || $is_post_search ) {
-		$query->set( 'posts_per_page', TNO_BLOG_PER_PAGE );
-		$query->set( 'ignore_sticky_posts', true );
-	}
-} );
 
 add_filter( 'body_class', function ( array $classes ): array {
 	// A front page keeps the shop header, even when it lists articles.
@@ -348,15 +333,11 @@ function tno_blog_topbar( string $title, string $back_url ): void {
 
 /** Blog texts in the theme settings. */
 add_filter( 'tno_settings_schema', function ( array $sections ): array {
-	$categories = array( 0 => 'خودکار (دسته آموزشی یا آخرین مقالات)' );
-	foreach ( get_categories( array( 'hide_empty' => false ) ) as $term ) {
-		$categories[ $term->term_id ] = $term->name;
-	}
 	$blog = array(
 		'blog' => array(
 			'title'       => 'بلاگ',
 			'icon'        => 'dashicons-welcome-write-blog',
-			'description' => 'متن‌های صفحه بلاگ و بخش مقالات آموزشی.',
+			'description' => 'متن‌های صفحه بلاگ. نوشته‌های هر بخش در تب «نوشته‌های بلاگ» انتخاب می‌شوند.',
 			'groups'      => array(
 				'بالای صفحه'    => array(
 					'tno_blog_bar_title' => array( 'label' => 'عنوان نوار بالای موبایل', 'type' => 'text', 'default' => tno_blog_default( 'tno_blog_bar_title' ) ),
@@ -365,7 +346,6 @@ add_filter( 'tno_settings_schema', function ( array $sections ): array {
 					'tno_blog_desc'      => array( 'label' => 'توضیح', 'type' => 'textarea', 'default' => tno_blog_default( 'tno_blog_desc' ) ),
 				),
 				'مقالات آموزشی' => array(
-					'tno_blog_guides_cat'   => array( 'label' => 'دسته‌بندی', 'type' => 'select', 'default' => 0, 'choices' => $categories ),
 					'tno_blog_guides_badge' => array( 'label' => 'برچسب', 'type' => 'text', 'default' => tno_blog_default( 'tno_blog_guides_badge' ) ),
 					'tno_blog_guides_title' => array( 'label' => 'عنوان', 'type' => 'text', 'default' => tno_blog_default( 'tno_blog_guides_title' ) ),
 					'tno_blog_guides_desc'  => array( 'label' => 'توضیح', 'type' => 'textarea', 'default' => tno_blog_default( 'tno_blog_guides_desc' ) ),

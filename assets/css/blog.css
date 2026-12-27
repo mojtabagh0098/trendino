@@ -221,7 +221,9 @@
 	margin-top: 56px;
 }
 
-.tno-blog-hero.is-single { grid-template-columns: minmax(0, 1fr); }
+.tno-blog-hero.is-single,
+.tno-blog-columns.is-single { grid-template-columns: minmax(0, 1fr); }
+.tno-blog-hero.is-single .tno-blog-pick strong { max-width: none; }
 
 .tno-blog-featured {
 	position: relative;

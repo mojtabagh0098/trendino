@@ -446,6 +446,110 @@
 	outline: none;
 }
 
+/* ---- Term lists and article picker ---- */
+.tno-field[hidden],
+.tno-terms label[hidden],
+.tno-posts-results[hidden] {
+	display: none;
+}
+
+.tno-terms {
+	border: 1px solid #dce4ef;
+	border-radius: 10px;
+	background: #fbfcfe;
+	padding: 8px;
+}
+
+.tno-field .tno-terms-search { margin-bottom: 8px; }
+
+.tno-terms-list {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	max-height: 168px;
+	overflow-y: auto;
+}
+
+.tno-terms-list p { margin: 6px; color: #8898ad; font-size: 12px; }
+
+.tno-terms-list label { position: relative; cursor: pointer; }
+.tno-terms-list input { position: absolute; opacity: 0; }
+
+.tno-terms-list span {
+	display: block;
+	padding: 5px 12px;
+	border: 1px solid #dce4ef;
+	border-radius: 999px;
+	background: #fff;
+	color: #2f3e59;
+	font-size: 12px;
+}
+
+.tno-terms-list input:checked + span { border-color: #14386f; background: #14386f; color: #fff; }
+.tno-terms-list input:focus-visible + span { box-shadow: 0 0 0 3px rgba(63, 114, 203, 0.3); }
+
+.tno-posts { position: relative; }
+.tno-posts-list { margin: 0; padding: 0; list-style: none; counter-reset: tno-post; }
+
+.tno-posts-list li {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	margin: 0 0 8px;
+	padding: 6px 12px;
+	border: 1px solid #dce4ef;
+	border-radius: 10px;
+	background: #fff;
+	font-size: 12.5px;
+	counter-increment: tno-post;
+}
+
+.tno-posts-list li::before { content: counter(tno-post, persian); min-width: 18px; color: #8898ad; }
+.tno-posts-list span { flex: 1; min-width: 0; }
+
+.tno-posts-list button {
+	width: 30px;
+	height: 30px;
+	border: 0;
+	border-radius: 8px;
+	background: #eef3fa;
+	color: #2f3e59;
+	font-size: 15px;
+	cursor: pointer;
+}
+
+.tno-posts-list li:first-child button:first-of-type { visibility: hidden; }
+
+.tno-posts-results {
+	position: absolute;
+	inset-inline: 0;
+	z-index: 20;
+	max-height: 260px;
+	margin: 4px 0 0;
+	padding: 6px;
+	border: 1px solid #dce4ef;
+	border-radius: 10px;
+	background: #fff;
+	box-shadow: 0 12px 30px rgba(11, 40, 85, 0.14);
+	list-style: none;
+	overflow-y: auto;
+}
+
+.tno-posts-results li { margin: 0; padding: 0; font-size: 12.5px; }
+
+.tno-posts-results button {
+	width: 100%;
+	padding: 9px 10px;
+	border: 0;
+	border-radius: 8px;
+	background: none;
+	color: #25334a;
+	text-align: start;
+	cursor: pointer;
+}
+
+.tno-posts-results button:is(:hover, :focus-visible) { background: #eef3fa; }
+
 .tno-color-wrap {
 	display: flex;
 	align-items: center;

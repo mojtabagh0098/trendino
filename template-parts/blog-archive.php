@@ -16,40 +16,29 @@ $search_query = get_search_query( false );
 $is_front     = ( is_home() || $is_template ) && 1 === $paged && '' === $search_query;
 $blog_url     = tno_blog_url();
 
-/** Published articles without sticky ones moved to the top. */
-$tno_posts = static fn( array $args ): array => get_posts( $args + array(
-	'post_type'        => 'post',
-	'post_status'      => 'publish',
-	'suppress_filters' => false,
-) );
-
 // A page with the blog template has no article query of its own.
 $feed = $is_template
-	? new WP_Query( array(
-		'post_type'           => 'post',
-		'post_status'         => 'publish',
-		'posts_per_page'      => TNO_BLOG_PER_PAGE,
-		'paged'               => $paged,
-		'ignore_sticky_posts' => true,
+	? new WP_Query( tno_blog_section_args( 'feed' ) + array(
+		'posts_per_page' => tno_blog_section_count( 'feed' ),
+		'paged'          => $paged,
 	) )
 	: $wp_query;
 
 $featured = $side = $latest = $guides = array();
 if ( $is_front ) {
-	$sticky   = array_filter( array_map( 'absint', (array) get_option( 'sticky_posts' ) ) );
-	$featured = $sticky ? $tno_posts( array( 'posts_per_page' => 1, 'post__in' => $sticky ) ) : array();
-	$featured = $featured ?: $tno_posts( array( 'posts_per_page' => 1 ) );
-	$side     = $featured ? $tno_posts( array( 'posts_per_page' => 3, 'post__not_in' => array( $featured[0]->ID ) ) ) : array();
-	$latest   = $tno_posts( array( 'posts_per_page' => 8 ) );
-
-	$guides_cat = (int) get_theme_mod( 'tno_blog_guides_cat', 0 );
-	if ( ! $guides_cat ) {
-		$term       = get_term_by( 'slug', 'educational', 'category' ) ?: get_term_by( 'slug', 'guide', 'category' ) ?: get_term_by( 'name', 'آموزشی', 'category' );
-		$guides_cat = $term instanceof WP_Term ? $term->term_id : 0;
-	}
-	$guides = $tno_posts( array( 'posts_per_page' => 6, 'cat' => $guides_cat ) );
+	$unique   = (bool) get_theme_mod( 'tno_blog_unique', 0 );
+	$used     = array();
+	$pick     = static function ( string $section, bool $skip_used ) use ( &$used ): array {
+		$posts = tno_blog_section_posts( $section, $skip_used ? $used : array() );
+		$used  = array_merge( $used, wp_list_pluck( $posts, 'ID' ) );
+		return $posts;
+	};
+	$featured = $pick( 'featured', false );
+	$side     = $pick( 'side', true ); // Next to the big article a second copy of it makes no sense.
+	$latest   = $pick( 'latest', $unique );
+	$guides   = $pick( 'guides', $unique );
 }
-$popular = $tno_posts( array( 'posts_per_page' => 4, 'orderby' => 'comment_count date' ) );
+$popular = tno_blog_section_posts( 'popular' );
 
 $title = tno_blog_text( 'tno_blog_title' );
 $desc  = tno_blog_text( 'tno_blog_desc' );
@@ -90,17 +79,19 @@ if ( '' !== $mark && ( is_home() || $is_template ) ) {
 			</form>
 		</header>
 
-		<?php if ( $featured ) : ?>
-			<section class="tno-blog-hero<?php echo $side ? '' : ' is-single'; ?>" aria-label="مقاله‌های برگزیده">
-				<a href="<?php echo esc_url( (string) get_permalink( $featured[0] ) ); ?>" class="tno-blog-featured">
-					<?php echo tno_blog_image( $featured[0]->ID, '(max-width: 767px) 353px, 723px', true ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-					<span class="tno-blog-pill"><?php echo esc_html( tno_blog_primary_category( $featured[0]->ID )['name'] ); ?></span>
-					<span class="tno-blog-featured__text">
-						<strong><?php echo esc_html( get_the_title( $featured[0] ) ); ?></strong>
-						<span><?php echo esc_html( wp_trim_words( get_the_excerpt( $featured[0] ), 24 ) ); ?></span>
-					</span>
-					<span class="tno-blog-featured__more"><span>مطالعه مقاله</span><?php echo tno_blog_icon( 'caret', 20 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
-				</a>
+		<?php if ( $featured || $side ) : ?>
+			<section class="tno-blog-hero<?php echo $featured && $side ? '' : ' is-single'; ?>" aria-label="مقاله‌های برگزیده">
+				<?php if ( $featured ) : ?>
+					<a href="<?php echo esc_url( (string) get_permalink( $featured[0] ) ); ?>" class="tno-blog-featured">
+						<?php echo tno_blog_image( $featured[0]->ID, '(max-width: 767px) 353px, 723px', true ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+						<span class="tno-blog-pill"><?php echo esc_html( tno_blog_primary_category( $featured[0]->ID )['name'] ); ?></span>
+						<span class="tno-blog-featured__text">
+							<strong><?php echo esc_html( get_the_title( $featured[0] ) ); ?></strong>
+							<span><?php echo esc_html( wp_trim_words( get_the_excerpt( $featured[0] ), 24 ) ); ?></span>
+						</span>
+						<span class="tno-blog-featured__more"><span>مطالعه مقاله</span><?php echo tno_blog_icon( 'caret', 20 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
+					</a>
+				<?php endif; ?>
 
 				<?php if ( $side ) : ?>
 					<div class="tno-blog-picks">
@@ -117,9 +108,11 @@ if ( '' !== $mark && ( is_home() || $is_template ) ) {
 					</div>
 				<?php endif; ?>
 			</section>
+		<?php endif; ?>
 
+		<?php if ( $latest ) : ?>
 			<section class="tno-blog-section">
-				<?php tno_blog_head( 'جدیدترین مقالات' ); ?>
+				<?php tno_blog_head( (string) tno_blog_section_option( 'latest', 'title' ) ); ?>
 				<div class="tno-blog-cards tno-blog-cards--plain">
 					<?php array_map( static fn( WP_Post $item ) => tno_blog_card( $item->ID ), $latest ); ?>
 				</div>
@@ -150,9 +143,9 @@ if ( '' !== $mark && ( is_home() || $is_template ) ) {
 		<?php endif; ?>
 
 		<section class="tno-blog-section">
-			<?php tno_blog_head( $is_front || is_home() || $is_template ? 'آخرین مقالات' : 'مقالات' ); ?>
+			<?php tno_blog_head( is_home() || $is_template ? (string) tno_blog_section_option( 'feed', 'title' ) : 'مقالات' ); ?>
 
-			<div class="tno-blog-columns">
+			<div class="tno-blog-columns<?php echo $popular ? '' : ' is-single'; ?>">
 				<div>
 					<?php if ( $feed->have_posts() ) : ?>
 						<div class="tno-blog-feed">
@@ -191,7 +184,7 @@ if ( '' !== $mark && ( is_home() || $is_template ) ) {
 
 				<?php if ( $popular ) : ?>
 					<aside class="tno-blog-popular">
-						<h2>دیگر مقالات پر بازدید</h2>
+						<h2><?php echo esc_html( (string) tno_blog_section_option( 'popular', 'title' ) ); ?></h2>
 						<?php foreach ( $popular as $item ) : ?>
 							<a href="<?php echo esc_url( (string) get_permalink( $item ) ); ?>">
 								<?php echo tno_blog_image( $item->ID, '100px' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>

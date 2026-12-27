@@ -204,6 +204,8 @@ add_action( 'admin_enqueue_scripts', function ( $hook ): void {
 		'ajaxUrl'   => admin_url( 'admin-ajax.php' ),
 		'nonce'     => wp_create_nonce( 'tno_settings_ajax' ),
 		'baseUrl'   => admin_url( 'admin.php?page=tno-settings' ),
+		'restUrl'   => rest_url( 'wp/v2/posts' ),
+		'restNonce' => wp_create_nonce( 'wp_rest' ),
 		'activeTab' => tno_settings_tab( $schema ),
 		'sections'  => $meta_map,
 	) );
@@ -228,6 +230,16 @@ function tno_settings_value( $tab, $key, $field ) {
 
 function tno_settings_clean( $value, $field ) {
 	$type = $field['type'];
+	if ( 'terms' === $type ) {
+		$ids = array_unique( array_filter( array_map( 'absint', array_filter( (array) $value, 'is_scalar' ) ) ) );
+		return array_values( array_filter( $ids, static fn( int $id ): bool => (bool) term_exists( $id, $field['taxonomy'] ) ) );
+	}
+	if ( 'posts' === $type ) {
+		return implode( ',', array_slice( tno_blog_parse_ids( (string) $value ), 0, $field['max'] ) );
+	}
+	if ( 'jdate' === $type ) {
+		return tno_jalali_normalize( (string) $value );
+	}
 	if ( 'checkbox' === $type ) {
 		return ! empty( $value ) ? 1 : 0;
 	}
@@ -276,7 +288,7 @@ function tno_process_tab_save( string $tab, array $schema, array $post_data ): a
 				continue;
 			}
 
-			$raw   = isset( $values[ $key ] ) && is_scalar( $values[ $key ] ) ? $values[ $key ] : '';
+			$raw   = isset( $values[ $key ] ) && ( is_scalar( $values[ $key ] ) || 'terms' === $field['type'] ) ? $values[ $key ] : '';
 			$clean = tno_settings_clean( $raw, $field );
 
 			if ( in_array( $tab, array( 'auth', 'sms' ), true ) ) {
@@ -497,7 +509,7 @@ function tno_settings_field( $tab, $key, $field ): void {
 	$value = tno_settings_value( $tab, $key, $field );
 	$id    = 'tno-field-' . $key;
 	?>
-	<div class="tno-field <?php echo 'checkbox' === $type ? 'tno-field-toggle' : ''; ?> <?php echo in_array( $type, array( 'textarea', 'html', 'image', 'secret' ), true ) ? 'tno-field-wide' : ''; ?>">
+	<div class="tno-field <?php echo 'checkbox' === $type ? 'tno-field-toggle' : ''; ?> <?php echo in_array( $type, array( 'textarea', 'html', 'image', 'secret', 'posts' ), true ) ? 'tno-field-wide' : ''; ?>"<?php echo empty( $field['when'] ) ? '' : ' data-when="' . esc_attr( (string) wp_json_encode( $field['when'] ) ) . '"'; ?>>
 		<div class="tno-field-copy">
 			<label for="<?php echo esc_attr( $id ); ?>"><?php echo esc_html( $field['label'] ); ?></label>
 			<?php if ( ! empty( $field['description'] ) ) : ?>
@@ -517,6 +529,35 @@ function tno_settings_field( $tab, $key, $field ): void {
 					<option value="<?php echo esc_attr( $choice ); ?>" <?php selected( (string) $value, (string) $choice ); ?>><?php echo esc_html( $label ); ?></option>
 				<?php endforeach; ?>
 			</select>
+		<?php elseif ( 'terms' === $type ) : ?>
+			<div class="tno-terms" role="group" aria-label="<?php echo esc_attr( $field['label'] ); ?>">
+				<?php if ( count( $field['choices'] ) > 8 ) : ?>
+					<input class="tno-terms-search" id="<?php echo esc_attr( $id ); ?>" type="search" placeholder="جستجو ..." autocomplete="off">
+				<?php endif; ?>
+				<div class="tno-terms-list">
+					<?php foreach ( $field['choices'] as $term_id => $name ) : ?>
+						<label><input type="checkbox" name="fields[<?php echo esc_attr( $key ); ?>][]" value="<?php echo esc_attr( (string) $term_id ); ?>" <?php checked( in_array( (int) $term_id, array_map( 'intval', (array) $value ), true ) ); ?>><span><?php echo esc_html( $name ); ?></span></label>
+					<?php endforeach; ?>
+					<?php if ( ! $field['choices'] ) : ?>
+						<p>هنوز موردی ساخته نشده است.</p>
+					<?php endif; ?>
+				</div>
+			</div>
+		<?php elseif ( 'posts' === $type ) : ?>
+			<div class="tno-posts" data-max="<?php echo esc_attr( (string) $field['max'] ); ?>">
+				<input type="hidden" name="fields[<?php echo esc_attr( $key ); ?>]" value="<?php echo esc_attr( (string) $value ); ?>">
+				<ol class="tno-posts-list">
+					<?php foreach ( tno_blog_parse_ids( (string) $value ) as $post_id ) : ?>
+						<?php if ( 'publish' === get_post_status( $post_id ) ) : ?>
+							<li data-id="<?php echo esc_attr( (string) $post_id ); ?>"><?php echo esc_html( get_the_title( $post_id ) ); ?></li>
+						<?php endif; ?>
+					<?php endforeach; ?>
+				</ol>
+				<input id="<?php echo esc_attr( $id ); ?>" class="tno-posts-search" type="search" placeholder="جستجوی عنوان نوشته ..." autocomplete="off">
+				<ul class="tno-posts-results" hidden></ul>
+			</div>
+		<?php elseif ( 'jdate' === $type ) : ?>
+			<input id="<?php echo esc_attr( $id ); ?>" class="tno-jdate" type="text" inputmode="numeric" dir="ltr" name="fields[<?php echo esc_attr( $key ); ?>]" value="<?php echo esc_attr( tno_fa_digits( (string) $value ) ); ?>" placeholder="۱۴۰۵/۰۱/۰۱" autocomplete="off">
 		<?php elseif ( in_array( $type, array( 'textarea', 'html' ), true ) ) : ?>
 			<textarea id="<?php echo esc_attr( $id ); ?>" name="fields[<?php echo esc_attr( $key ); ?>]" rows="4"><?php echo esc_textarea( $value ); ?></textarea>
 		<?php elseif ( 'image' === $type ) : ?>

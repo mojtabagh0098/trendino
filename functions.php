@@ -256,6 +256,7 @@ require_once get_template_directory() . '/inc/club-settings.php';
 require_once get_template_directory() . '/inc/club-functions.php';
 require_once get_template_directory() . '/inc/myaccount-functions.php';
 require_once get_template_directory() . '/inc/blog-functions.php';
+require_once get_template_directory() . '/inc/blog-sections.php';
 require_once get_template_directory() . '/inc/blog-blocks.php';
 require_once get_template_directory() . '/inc/stories-functions.php';
 
