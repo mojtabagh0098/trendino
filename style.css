@@ -3614,7 +3614,6 @@ a.tno-taste-box-wrapper:hover,
 
 .main-header-menu > ul > li:hover > a,
 .main-header-menu > ul > li.is-open > a {
-    background: #f3f5f8;
     color: #012561;
 }
 
@@ -3628,7 +3627,7 @@ a.tno-taste-box-wrapper:hover,
     width: 6px;
     height: 6px;
     border-radius: 2px;
-    background: #e81327;
+    background: #000;
 }
 
 .main-header-menu a:focus-visible,
@@ -5328,7 +5327,7 @@ a:hover > .tno-mm-arrow {
 
 .tno-about-team-card__media {
     width: 100%;
-    height: 240px;
+    height: 221px;
     border-radius: 12px;
     overflow: hidden;
     background-color: #D4E2FF;
