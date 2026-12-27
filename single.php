@@ -39,7 +39,7 @@ while ( have_posts() ) :
 				<header class="tno-post__head">
 					<div class="tno-post__meta">
 						<a href="<?php echo esc_url( $cat['url'] ); ?>" class="tno-blog-pill"><?php echo esc_html( $cat['name'] ); ?></a>
-						<time datetime="<?php echo esc_attr( (string) get_the_date( 'c' ) ); ?>"><?php echo esc_html( tno_blog_jalali_date( $post_id ) ); ?></time>
+						<time datetime="<?php echo esc_attr( tno_blog_iso_date( $post_id ) ); ?>"><?php echo esc_html( tno_blog_jalali_date( $post_id ) ); ?></time>
 						<?php if ( $count || comments_open() ) : ?>
 							<a href="#comments"><?php echo tno_blog_icon( 'chat', 18 ) . esc_html( tno_fa_digits( (string) $count ) . ' دیدگاه' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 						<?php endif; ?>

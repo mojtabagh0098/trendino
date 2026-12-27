@@ -121,22 +121,14 @@ add_action( 'wp_enqueue_scripts', function (): void {
  * Format post publish date in Jalali with Persian digits.
  */
 function tno_blog_jalali_date( int $post_id ): string {
-	$ts = (int) get_post_time( 'U', false, $post_id );
-	if ( $ts <= 0 ) {
-		$ts = current_time( 'timestamp' );
-	}
+	return tno_jalali_label( get_post_timestamp( $post_id ) ?: time() );
+}
 
-	if ( function_exists( 'tno_gregorian_to_jalali' ) && function_exists( 'tno_fa_digits' ) ) {
-		$j = tno_gregorian_to_jalali( $ts );
-		return sprintf(
-			'%s %s %s',
-			tno_fa_digits( (string) $j['day'] ),
-			$j['month_name'],
-			tno_fa_digits( (string) $j['year'] )
-		);
-	}
-
-	return get_the_date( '', $post_id );
+/**
+ * Publish date for the datetime attribute.
+ */
+function tno_blog_iso_date( int $post_id ): string {
+	return tno_local_date( 'c', get_post_timestamp( $post_id ) ?: time() );
 }
 
 /**
@@ -285,7 +277,7 @@ function tno_blog_meta( int $post_id, bool $link_category = false ): string {
 		? '<a class="tno-blog-pill" href="' . esc_url( $cat['url'] ) . '">' . esc_html( $cat['name'] ) . '</a>'
 		: '<span class="tno-blog-pill">' . esc_html( $cat['name'] ) . '</span>';
 
-	return '<span class="tno-blog-meta">' . $pill . '<time datetime="' . esc_attr( (string) get_the_date( 'c', $post_id ) ) . '">' . esc_html( tno_blog_jalali_date( $post_id ) ) . '</time></span>';
+	return '<span class="tno-blog-meta">' . $pill . '<time datetime="' . esc_attr( tno_blog_iso_date( $post_id ) ) . '">' . esc_html( tno_blog_jalali_date( $post_id ) ) . '</time></span>';
 }
 
 /**
@@ -312,7 +304,7 @@ function tno_blog_card( int $post_id ): void {
 		<span class="tno-blog-card__img"><?php echo tno_blog_image( $post_id, '(max-width: 767px) 240px, 300px' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
 		<h3><?php echo esc_html( get_the_title( $post_id ) ); ?></h3>
 		<span class="tno-blog-card__foot">
-			<time datetime="<?php echo esc_attr( (string) get_the_date( 'c', $post_id ) ); ?>"><?php echo esc_html( tno_blog_jalali_date( $post_id ) ); ?></time>
+			<time datetime="<?php echo esc_attr( tno_blog_iso_date( $post_id ) ); ?>"><?php echo esc_html( tno_blog_jalali_date( $post_id ) ); ?></time>
 			<?php echo tno_blog_icon( 'arrow' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 		</span>
 	</a>

@@ -252,43 +252,6 @@ if ( ! function_exists( 'tno_format_toman' ) ) {
 	}
 }
 
-if ( ! function_exists( 'tno_gregorian_to_jalali' ) ) {
-	function tno_gregorian_to_jalali( int $timestamp ): array {
-		$g_y   = (int) wp_date( 'Y', $timestamp );
-		$g_m   = (int) wp_date( 'n', $timestamp );
-		$g_d   = (int) wp_date( 'j', $timestamp );
-		$w     = (int) wp_date( 'w', $timestamp );
-		$g_d_m = [ 0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334 ];
-		$gy2   = ( $g_m > 2 ) ? ( $g_y + 1 ) : $g_y;
-		$days  = 355666 + ( 365 * $g_y ) + (int) ( ( $gy2 + 3 ) / 4 ) - (int) ( ( $gy2 + 99 ) / 100 ) + (int) ( ( $gy2 + 399 ) / 400 ) + $g_d + $g_d_m[ $g_m - 1 ];
-		$jy    = -1595 + ( 33 * (int) ( $days / 12053 ) );
-		$days %= 12053;
-		$jy   += 4 * (int) ( $days / 1461 );
-		$days %= 1461;
-		if ( $days > 365 ) {
-			$jy   += (int) ( ( $days - 1 ) / 365 );
-			$days = ( $days - 1 ) % 365;
-		}
-		if ( $days < 186 ) {
-			$jm = 1 + (int) ( $days / 31 );
-			$jd = 1 + ( $days % 31 );
-		} else {
-			$jm = 7 + (int) ( ( $days - 186 ) / 30 );
-			$jd = 1 + ( ( $days - 186 ) % 30 );
-		}
-		$months   = [ 1 => 'فروردین', 2 => 'اردیبهشت', 3 => 'خرداد', 4 => 'تیر', 5 => 'مرداد', 6 => 'شهریور', 7 => 'مهر', 8 => 'آبان', 9 => 'آذر', 10 => 'دی', 11 => 'بهمن', 12 => 'اسفند' ];
-		$weekdays = [ 0 => 'یکشنبه', 1 => 'دوشنبه', 2 => 'سه شنبه', 3 => 'چهارشنبه', 4 => 'پنجشنبه', 5 => 'جمعه', 6 => 'شنبه' ];
-
-		return [
-			'year'       => $jy,
-			'month'      => $jm,
-			'day'        => $jd,
-			'month_name' => $months[ $jm ] ?? '',
-			'weekday'    => $weekdays[ $w ] ?? '',
-		];
-	}
-}
-
 /**
  * Format order delivery date (prefers saved `_tno_delivery_date`, falls back to Jalali creation date).
  */
@@ -298,7 +261,7 @@ function tno_account_get_order_date_label( WC_Order $order ): string {
 		return tno_fa_digits( $delivery_date );
 	}
 
-	$ts = $order->get_date_created() ? $order->get_date_created()->getTimestamp() : current_time( 'timestamp' );
+	$ts = $order->get_date_created() ? $order->get_date_created()->getTimestamp() : time();
 	$j  = tno_gregorian_to_jalali( $ts );
 	return sprintf( '%s %s %s', tno_fa_digits( (string) $j['day'] ), $j['month_name'], tno_fa_digits( (string) $j['year'] ) );
 }
@@ -894,7 +857,7 @@ function tno_ajax_submit_order_review(): void {
 	}
 
 	$approved   = (int) get_comment( (int) $comment_id )->comment_approved;
-	$j          = tno_gregorian_to_jalali( current_time( 'timestamp' ) );
+	$j          = tno_gregorian_to_jalali( time() );
 	$date_label = sprintf( '%s %s %s', tno_fa_digits( (string) $j['day'] ), $j['month_name'], tno_fa_digits( (string) $j['year'] ) );
 	$prod       = wc_get_product( $product_id );
 	$img_id     = $prod instanceof WC_Product ? $prod->get_image_id() : 0;
@@ -1561,7 +1524,7 @@ function tno_account_get_reviews_bundle( int $user_id ): array {
 		$prod                         = function_exists( 'wc_get_product' ) ? wc_get_product( $pid ) : null;
 		$img_id                       = $prod instanceof WC_Product ? $prod->get_image_id() : 0;
 		$img_url                      = $img_id ? wp_get_attachment_image_url( $img_id, 'woocommerce_thumbnail' ) : wc_placeholder_img_src( 'woocommerce_thumbnail' );
-		$ts                           = strtotime( $c->comment_date_gmt . ' GMT' ) ?: current_time( 'timestamp' );
+		$ts                           = strtotime( $c->comment_date_gmt . ' GMT' ) ?: time();
 		$j                            = tno_gregorian_to_jalali( $ts );
 		$is_approved                  = (string) $c->comment_approved === '1';
 
@@ -1642,7 +1605,7 @@ function tno_account_get_reviews_bundle( int $user_id ): array {
 		$prod        = function_exists( 'wc_get_product' ) ? wc_get_product( $pid ) : null;
 		$img_id      = $prod instanceof WC_Product ? $prod->get_image_id() : 0;
 		$img_url     = $img_id ? wp_get_attachment_image_url( $img_id, 'woocommerce_thumbnail' ) : wc_placeholder_img_src( 'woocommerce_thumbnail' );
-		$ts          = strtotime( $q->comment_date_gmt . ' GMT' ) ?: current_time( 'timestamp' );
+		$ts          = strtotime( $q->comment_date_gmt . ' GMT' ) ?: time();
 		$j           = tno_gregorian_to_jalali( $ts );
 		$is_approved = (string) $q->comment_approved === '1';
 

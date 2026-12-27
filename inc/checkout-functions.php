@@ -54,59 +54,6 @@ add_filter( 'woocommerce_checkout_fields', function ( array $fields ): array {
 } );
 
 /**
- * Pure PHP Gregorian to Jalali conversion (zero plugin dependency).
- *
- * @return array{year: int, month: int, day: int, month_name: string, weekday: string}
- */
-function tno_gregorian_to_jalali( int $timestamp ): array {
-	$g_y = (int) wp_date( 'Y', $timestamp );
-	$g_m = (int) wp_date( 'n', $timestamp );
-	$g_d = (int) wp_date( 'j', $timestamp );
-	$w   = (int) wp_date( 'w', $timestamp );
-
-	$g_d_m = [ 0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334 ];
-	$gy2   = ( $g_m > 2 ) ? ( $g_y + 1 ) : $g_y;
-	$days  = 355666 + ( 365 * $g_y ) + (int) ( ( $gy2 + 3 ) / 4 ) - (int) ( ( $gy2 + 99 ) / 100 ) + (int) ( ( $gy2 + 399 ) / 400 ) + $g_d + $g_d_m[ $g_m - 1 ];
-
-	$jy   = -1595 + ( 33 * (int) ( $days / 12053 ) );
-	$days %= 12053;
-	$jy   += 4 * (int) ( $days / 1461 );
-	$days %= 1461;
-
-	if ( $days > 365 ) {
-		$jy   += (int) ( ( $days - 1 ) / 365 );
-		$days = ( $days - 1 ) % 365;
-	}
-
-	if ( $days < 186 ) {
-		$jm = 1 + (int) ( $days / 31 );
-		$jd = 1 + ( $days % 31 );
-	} else {
-		$jm = 7 + (int) ( ( $days - 186 ) / 30 );
-		$jd = 1 + ( ( $days - 186 ) % 30 );
-	}
-
-	$months = [
-		1 => 'فروردین', 2 => 'اردیبهشت', 3 => 'خرداد', 4 => 'تیر',
-		5 => 'مرداد', 6 => 'شهریور', 7 => 'مهر', 8 => 'آبان',
-		9 => 'آذر', 10 => 'دی', 11 => 'بهمن', 12 => 'اسفند',
-	];
-
-	$weekdays = [
-		0 => 'یکشنبه', 1 => 'دوشنبه', 2 => 'سه شنبه', 3 => 'چهارشنبه',
-		4 => 'پنجشنبه', 5 => 'جمعه', 6 => 'شنبه',
-	];
-
-	return [
-		'year'       => $jy,
-		'month'      => $jm,
-		'day'        => $jd,
-		'month_name' => $months[ $jm ] ?? '',
-		'weekday'    => $weekdays[ $w ] ?? '',
-	];
-}
-
-/**
  * Convert Latin digits to Persian digits.
  */
 function tno_fa_digits( string $value ): string {
@@ -131,7 +78,7 @@ function tno_format_toman( float $amount ): string {
 function tno_get_delivery_days(): array {
 	$offset = (int) tno_get_checkout_option( 'delivery_start_offset', 1 );
 	$count  = (int) tno_get_checkout_option( 'delivery_days_count', 6 );
-	$now    = current_time( 'timestamp' );
+	$now    = time();
 	$days   = [];
 
 	for ( $i = 0; $i < $count; $i++ ) {
@@ -139,7 +86,7 @@ function tno_get_delivery_days(): array {
 		$jalali = tno_gregorian_to_jalali( (int) $ts );
 		$label  = sprintf( '%s %s %s', $jalali['weekday'], tno_fa_digits( (string) $jalali['day'] ), $jalali['month_name'] );
 		$days[] = [
-			'value' => wp_date( 'Y-m-d', (int) $ts ) . '|' . $label,
+			'value' => tno_local_date( 'Y-m-d', (int) $ts ) . '|' . $label,
 			'label' => $label,
 		];
 	}

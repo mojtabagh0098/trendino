@@ -246,7 +246,7 @@ function tno_render_update_settings(): void {
 					<strong class="tno-update-stat-value" id="tno-upd-installed-time">
 						<?php
 						echo ! empty( $installed_meta['updated'] )
-							? esc_html( wp_date( 'Y/m/d H:i', (int) $installed_meta['updated'] ) )
+							? esc_html( tno_jalali_label( (int) $installed_meta['updated'] ) . '، ' . tno_fa_digits( tno_local_date( 'H:i', (int) $installed_meta['updated'] ) ) )
 							: 'ثبت نشده';
 						?>
 					</strong>

@@ -11,7 +11,7 @@ if ( ! $order instanceof WC_Order ) {
 
 $is_failed       = $order->has_status( 'failed' );
 $order_number    = '#' . tno_fa_digits( (string) $order->get_order_number() );
-$order_ts        = $order->get_date_created() ? $order->get_date_created()->getTimestamp() : current_time( 'timestamp' );
+$order_ts        = $order->get_date_created() ? $order->get_date_created()->getTimestamp() : time();
 $jalali          = tno_gregorian_to_jalali( $order_ts );
 $formatted_date  = sprintf( '%s %s %s', tno_fa_digits( (string) $jalali['day'] ), $jalali['month_name'], tno_fa_digits( (string) $jalali['year'] ) );
 $items_count     = $order->get_item_count();

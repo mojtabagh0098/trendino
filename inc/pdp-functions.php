@@ -702,7 +702,7 @@ class TNO_PDP_Manager {
                 <?php echo tno_pdp_avatar( $comment ); ?>
                 <b><?php echo esc_html( $comment->comment_author ); ?></b><span class="tno-pdp-role"><?php echo esc_html( tno_pdp_author_role( $comment ) ); ?></span>
                 <?php echo $rating ? tno_pdp_stars( $rating, 'tno-pdp-stars--sm' ) : ''; ?>
-                <time datetime="<?php echo esc_attr( mysql2date( 'c', $comment->comment_date ) ); ?>"><?php echo esc_html( tno_pdp_date( strtotime( $comment->comment_date_gmt . ' UTC' ) ) ); ?></time>
+                <time datetime="<?php echo esc_attr( tno_local_date( 'c', tno_comment_timestamp( $comment ) ) ); ?>"><?php echo esc_html( tno_pdp_date( tno_comment_timestamp( $comment ) ) ); ?></time>
                 <details class="tno-pdp-dots"><summary aria-label="گزینه‌ها"><?php echo tno_pdp_icon( 'dots' ); ?></summary><button type="button" class="js-copy-comment" data-hash="#comment-<?php echo $id; ?>">کپی لینک دیدگاه</button></details>
             </header>
             <div class="tno-pdp-review__text is-clamped"><?php echo wpautop( esc_html( $comment->comment_content ) ); ?></div>
@@ -753,7 +753,7 @@ class TNO_PDP_Manager {
                 <header><b><?php echo esc_html( $reply->comment_author ); ?></b><span class="tno-pdp-role"><?php echo esc_html( tno_pdp_author_role( $reply ) ); ?></span></header>
                 <div class="tno-pdp-answer__text"><?php echo wpautop( esc_html( $reply->comment_content ) ); ?></div>
                 <div class="tno-pdp-foot">
-                    <time datetime="<?php echo esc_attr( mysql2date( 'c', $reply->comment_date ) ); ?>"><?php echo esc_html( tno_pdp_date( strtotime( $reply->comment_date_gmt . ' UTC' ) ) ); ?></time>
+                    <time datetime="<?php echo esc_attr( tno_local_date( 'c', tno_comment_timestamp( $reply ) ) ); ?>"><?php echo esc_html( tno_pdp_date( tno_comment_timestamp( $reply ) ) ); ?></time>
                     <?php echo tno_pdp_votes( (int) $reply->comment_ID, (int) get_comment_meta( $reply->comment_ID, '_tno_likes', true ), (int) get_comment_meta( $reply->comment_ID, '_tno_dislikes', true ) ); ?>
                 </div>
             </div>

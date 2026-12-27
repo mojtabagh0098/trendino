@@ -91,7 +91,7 @@ function tno_pdp_summary( int $product_id ): array {
 /** Views of the last seven days. */
 function tno_pdp_week_views( int $product_id ): int {
 	$views = get_post_meta( $product_id, '_tno_daily_views', true );
-	$from  = wp_date( 'Y-m-d', time() - 6 * DAY_IN_SECONDS );
+	$from  = tno_local_date( 'Y-m-d', time() - 6 * DAY_IN_SECONDS );
 	$total = 0;
 	foreach ( is_array( $views ) ? $views : array() as $day => $count ) {
 		$total += $day >= $from ? (int) $count : 0;
@@ -108,7 +108,7 @@ function tno_pdp_ajax_view(): void {
 	}
 	$views = get_post_meta( $id, '_tno_daily_views', true );
 	$views = is_array( $views ) ? $views : array();
-	$today = wp_date( 'Y-m-d' );
+	$today = tno_local_date( 'Y-m-d' );
 
 	$views[ $today ] = (int) ( $views[ $today ] ?? 0 ) + 1;
 	ksort( $views );

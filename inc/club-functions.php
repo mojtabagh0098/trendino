@@ -456,13 +456,7 @@ function tno_club_get_coupon_status_meta( array $item ): array {
  * Format Jalali short date for club coupons/ledger.
  */
 function tno_club_format_jalali_date( int $timestamp ): string {
-	$j = tno_gregorian_to_jalali( $timestamp );
-	return sprintf(
-		'%s %s %s',
-		tno_fa_digits( (string) $j['day'] ),
-		$j['month_name'],
-		tno_fa_digits( (string) $j['year'] )
-	);
+	return tno_jalali_label( $timestamp );
 }
 
 /**

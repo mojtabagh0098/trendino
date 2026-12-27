@@ -205,7 +205,7 @@ function tno_blog_section_args( string $section ): array {
 			$args['date_query'] = array( $range + array( 'inclusive' => true ) );
 		}
 	} elseif ( (int) $date > 0 ) {
-		$args['date_query'] = array( array( 'after' => wp_date( 'Y-m-d', time() - (int) $date * DAY_IN_SECONDS ), 'inclusive' => true ) );
+		$args['date_query'] = array( array( 'after' => tno_local_date( 'Y-m-d', time() - (int) $date * DAY_IN_SECONDS ), 'inclusive' => true ) );
 	}
 
 	$orders = array(

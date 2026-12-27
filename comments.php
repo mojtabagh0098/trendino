@@ -82,13 +82,8 @@ $default_email = $is_logged ? $user->user_email : '';
 			<?php if ( ! empty( $comments ) ) : ?>
 				<div class="tno-comments-scroll">
 					<?php foreach ( $comments as $c ) :
-						$c_ts = strtotime( $c->comment_date );
-						if ( $c_ts && function_exists( 'tno_gregorian_to_jalali' ) && function_exists( 'tno_fa_digits' ) ) {
-							$j      = tno_gregorian_to_jalali( (int) $c_ts );
-							$c_date = sprintf( '%s %s %s در %s', tno_fa_digits( (string) $j['day'] ), $j['month_name'], tno_fa_digits( (string) $j['year'] ), tno_fa_digits( get_comment_date( 'H:i', $c ) ) );
-						} else {
-							$c_date = get_comment_date( '', $c );
-						}
+						$c_ts   = tno_comment_timestamp( $c );
+						$c_date = tno_jalali_label( $c_ts ) . ' در ' . tno_fa_digits( tno_local_date( 'H:i', $c_ts ) );
 						?>
 						<article class="tno-comment-item" id="comment-<?php echo esc_attr( (string) $c->comment_ID ); ?>">
 							<header class="tno-comment-item__head">

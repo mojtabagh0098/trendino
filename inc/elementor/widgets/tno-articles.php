@@ -224,7 +224,7 @@ class Elementor_TNO_Articles_Widget extends \Elementor\Widget_Base {
 					$items[] = [
 						'title' => get_the_title(),
 						'link' => [ 'url' => get_permalink(), 'is_external' => false, 'nofollow' => false ],
-						'date' => get_the_date(),
+						'date' => tno_blog_jalali_date( (int) get_the_ID() ),
 						'image_html' => get_the_post_thumbnail( get_the_ID(), 'medium' ),
 					];
 				}

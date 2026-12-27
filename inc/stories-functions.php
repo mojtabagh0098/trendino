@@ -187,12 +187,7 @@ function tno_ajax_story_interact(): void {
 			$author = trim( $u->first_name . ' ' . $u->last_name ) ?: $u->display_name;
 		}
 
-		if ( function_exists( 'tno_gregorian_to_jalali' ) && function_exists( 'tno_fa_digits' ) ) {
-			$j    = tno_gregorian_to_jalali( current_time( 'timestamp' ) );
-			$date = sprintf( '%s %s %s', tno_fa_digits( (string) $j['day'] ), $j['month_name'], tno_fa_digits( (string) $j['year'] ) );
-		} else {
-			$date = wp_date( 'Y/m/d' );
-		}
+		$date = tno_jalali_label( time() );
 
 		$new_comment = array(
 			'author' => $author,
