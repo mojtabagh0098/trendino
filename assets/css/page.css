@@ -1,0 +1,296 @@
+/* ==========================================================================
+   Trendino — ordinary pages (page.php)
+   ========================================================================== */
+
+/* The design font has no Latin letters; this file completes it (also used by the product page). */
+@font-face {
+	font-family: tno-latin;
+	font-weight: 400 900;
+	font-display: swap;
+	src: url(../fonts/yekanbakh/webfonts/YekanBakhFa-Latin.woff2) format("woff2");
+	unicode-range: U+24-26, U+2C, U+3B, U+3F-5A, U+5E, U+60-7A, U+7E, U+2212;
+}
+
+.tno-page {
+	--pad: 48px;
+	padding: 32px 0 80px;
+	color: #212121;
+	font: 400 16px/32px tno-latin, "Yekan Bakh", yekanbakh, sans-serif;
+}
+
+.tno-page-container {
+	max-width: 960px;
+	margin: 0 auto;
+}
+
+/* ---- Breadcrumb and title ---- */
+.tno-page-crumbs {
+	display: flex;
+	flex-wrap: wrap;
+	color: #707072;
+	font-size: 13px;
+	line-height: 24px;
+}
+
+.tno-page-crumbs > * + *::before {
+	content: "";
+	display: inline-block;
+	width: 6px;
+	height: 6px;
+	margin: 0 12px 1px;
+	border: solid #a9a9ab;
+	border-width: 0 0 1.5px 1.5px;
+	transform: rotate(45deg);
+}
+
+.tno-page-crumbs a { transition: color .18s; }
+.tno-page-crumbs a:hover { color: #012561; }
+.tno-page-crumbs [aria-current] { color: #212121; font-weight: 500; }
+
+.tno-page-head {
+	margin: 24px 0;
+}
+
+.tno-page-head h1 {
+	font-size: 28px;
+	font-weight: 800;
+	line-height: 48px;
+	overflow-wrap: anywhere;
+}
+
+.tno-page-head p {
+	max-width: 720px;
+	margin-top: 4px;
+	color: #707072;
+}
+
+.tno-page-cover {
+	overflow: hidden;
+	margin-bottom: 24px;
+	border-radius: 16px;
+}
+
+.tno-page-cover img {
+	width: 100%;
+	height: auto;
+	max-height: 420px;
+	object-fit: cover;
+}
+
+.tno-page-card {
+	padding: var(--pad);
+	border: 1px solid #ececec;
+	border-radius: 16px;
+	background: #fff;
+}
+
+/* ---- Empty page ---- */
+.tno-page-empty {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	padding-block: 72px;
+	text-align: center;
+}
+
+.tno-page-empty-icon {
+	display: grid;
+	place-items: center;
+	width: 80px;
+	height: 80px;
+	margin-bottom: 16px;
+	border: 1px solid #ececec;
+	border-radius: 50%;
+	background: #f7f7f7;
+}
+
+.tno-page-empty h2 { font-size: 18px; font-weight: 800; line-height: 36px; }
+.tno-page-empty p { max-width: 460px; color: #707072; font-size: 14px; line-height: 28px; }
+
+.tno-page-btn,
+.tno-page-content :is(.wp-block-button__link, .wp-block-search__button, .wp-block-file__button, input[type="submit"], button[type="submit"]) {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 44px;
+	padding: 6px 24px;
+	border: 0;
+	border-radius: 999px;
+	background-color: #012561;
+	color: #fff;
+	font: inherit;
+	font-size: 14px;
+	font-weight: 500;
+	line-height: 28px;
+	cursor: pointer;
+	transition: opacity .18s;
+}
+
+.tno-page-btn { margin-top: 24px; }
+.tno-page-btn:hover,
+.tno-page-content :is(.wp-block-button__link, input[type="submit"], button[type="submit"]):hover { opacity: .88; }
+
+/* ---- Content ---- */
+.tno-page-content { overflow-wrap: break-word; }
+.tno-page-content::after { content: ""; display: block; clear: both; }
+
+.tno-page-content > * + *,
+.tno-page-content :is(.wp-block-group, .wp-block-column, .wp-block-group__inner-container, blockquote, details) > * + * {
+	margin-top: 20px;
+}
+
+.tno-page-content :is(h1, h2, h3, h4, h5, h6) { font-weight: 800; scroll-margin-top: 24px; }
+.tno-page-content :is(h1, h2) { font-size: 22px; line-height: 40px; }
+.tno-page-content h3 { font-size: 18px; line-height: 36px; }
+.tno-page-content :is(h4, h5, h6) { font-size: 16px; }
+.tno-page-content > * + :is(h1, h2) { margin-top: 40px; }
+.tno-page-content > * + :is(h3, h4, h5, h6) { margin-top: 32px; }
+.tno-page-content > :is(h1, h2, h3, h4, h5, h6) + * { margin-top: 12px; }
+
+.tno-page-content :is(strong, b) { font-weight: 700; }
+
+.tno-page-content :is(p, li, td, dd, figcaption, summary) a:not([class*="button"]) {
+	color: #012561;
+	font-weight: 500;
+	text-decoration: underline;
+	text-decoration-color: rgba(1, 37, 97, .3);
+	text-underline-offset: 6px;
+	transition: color .18s;
+}
+
+.tno-page-content :is(p, li, td, dd, figcaption, summary) a:not([class*="button"]):hover { color: #e81327; }
+
+/* Lists: the small red square of the site for bullets, bold navy numbers for steps. */
+.tno-page-content :is(ul, ol):not([class*="wp-block-"], [class*="tno-"]),
+.tno-page-content .wp-block-list {
+	padding-right: 24px;
+	list-style: none;
+}
+
+.tno-page-content ul:not([class*="tno-"]) > li:not([class]) { position: relative; }
+
+.tno-page-content ul:not([class*="tno-"]) > li:not([class])::before {
+	content: "";
+	position: absolute;
+	top: 13px;
+	right: -20px;
+	width: 6px;
+	height: 6px;
+	border-radius: 2px;
+	background: #e81327;
+}
+
+.tno-page-content ol:not([class*="tno-"], .wp-block-latest-comments) { list-style: persian; }
+.tno-page-content ol > li::marker { color: #012561; font-weight: 800; }
+.tno-page-content li + li,
+.tno-page-content li > :is(ul, ol) { margin-top: 8px; }
+
+.tno-page-content blockquote {
+	padding: 20px 24px;
+	border: 0;
+	border-right: 4px solid #012561;
+	border-radius: 12px;
+	background: #f3f5f8;
+}
+
+.tno-page-content cite { display: block; color: #707072; font-size: 14px; font-style: normal; }
+.tno-page-content blockquote > cite { margin-top: 4px; }
+
+.tno-page-content hr {
+	width: auto;
+	height: 0;
+	margin-block: 32px;
+	border: 0;
+	border-top: 1.5px dashed #dcdcdc;
+}
+
+.tno-page-content :is(img, video, iframe) { max-width: 100%; border-radius: 12px; }
+.tno-page-content :is(img, video) { height: auto; }
+.tno-page-content figcaption { margin-top: 8px; color: #707072; font-size: 13px; line-height: 24px; text-align: center; }
+.tno-page-content .wp-block-image.aligncenter img,
+.tno-page-content img.aligncenter { margin-inline: auto; }
+.tno-page-content .alignright { float: right; margin: 6px 0 16px 24px; }
+.tno-page-content .alignleft { float: left; margin: 6px 24px 16px 0; }
+
+/* Wide and full blocks reach the edges of the box. */
+.tno-page-content > :is(.alignwide, .alignfull) { max-width: none; margin-inline: calc(var(--pad) * -1); }
+.tno-page-content > .alignwide { margin-inline: calc(var(--pad) / -2); }
+.tno-page-content > .alignfull img { width: 100%; border-radius: 0; }
+
+/* Tables scroll inside their own box on phones. */
+.tno-page-content .wp-block-table { overflow-x: auto; }
+
+.tno-page-content table {
+	width: 100%;
+	border: 0;
+	border-collapse: collapse;
+	font-size: 14px;
+	line-height: 28px;
+}
+
+.tno-page-content :is(th, td) { padding: 10px 16px; border: 1px solid #ececec; text-align: right; }
+.tno-page-content th { background: #f3f5f8; font-weight: 700; }
+.tno-page-content thead { border: 0; }
+
+.tno-page-content details {
+	padding: 14px 20px;
+	border: 1px solid #ececec;
+	border-radius: 12px;
+}
+
+.tno-page-content details + details { margin-top: 12px; }
+.tno-page-content summary { font-weight: 700; cursor: pointer; }
+
+.tno-page-content :is(pre, code) { font-family: ui-monospace, Consolas, monospace; direction: ltr; }
+.tno-page-content code { padding: 2px 6px; border-radius: 6px; background: #f3f5f8; font-size: 14px; }
+.tno-page-content pre { overflow-x: auto; padding: 16px 20px; border-radius: 12px; background: #f3f5f8; font-size: 14px; line-height: 26px; text-align: left; }
+.tno-page-content pre code { padding: 0; background: none; }
+
+/* Forms of plugins such as Contact Form 7, and the password form */
+.tno-page-content :is(input:not([type="submit"], [type="checkbox"], [type="radio"], [type="file"], [type="hidden"]), select, textarea) {
+	width: 100%;
+	max-width: 100%;
+	min-height: 44px;
+	padding: 8px 16px;
+	border: 1px solid #ececec;
+	border-radius: 12px;
+	outline: 0;
+	background-color: #fff;
+	color: inherit;
+	font-size: 14px;
+	line-height: 26px;
+}
+
+.tno-page-content textarea { min-height: 126px; }
+.tno-page-content :is(input, select, textarea):focus { border-color: #212121; }
+.tno-page-content .post-password-form label { display: block; margin-bottom: 12px; }
+
+.tno-page-links { display: flex; gap: 8px; }
+
+.tno-page-links .post-page-numbers {
+	display: grid;
+	place-items: center;
+	width: 40px;
+	height: 40px;
+	border: 1px solid #ececec;
+	border-radius: 10px;
+}
+
+.tno-page-links .current { border-color: #012561; background: #012561; color: #fff; }
+
+.tno-page .tno-comments-card { margin-top: 24px; }
+
+@media (max-width: 1000px) {
+	.tno-page-container { padding: 0 20px; }
+}
+
+@media (max-width: 768px) {
+	.tno-page { --pad: 20px; padding: 20px 0 48px; font-size: 15px; line-height: 30px; }
+	.tno-page-head { margin: 16px 0; }
+	.tno-page-head h1 { font-size: 22px; line-height: 40px; }
+	.tno-page-head p { font-size: 14px; line-height: 28px; }
+	.tno-page-content :is(h1, h2) { font-size: 18px; line-height: 36px; }
+	.tno-page-content h3 { font-size: 16px; line-height: 32px; }
+	.tno-page-content table { min-width: 480px; }
+	.tno-page-empty { padding-block: 48px; }
+}

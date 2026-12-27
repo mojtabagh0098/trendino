@@ -119,6 +119,7 @@ add_action( 'init', 'register_trendino_menu' );
 
 require_once get_template_directory() . '/inc/megamenu.php';
 require_once get_template_directory() . '/inc/header-ajax.php';
+require_once get_template_directory() . '/inc/page-functions.php';
 
 function tno_elementor_init() {
 	// فراخوانی فایل تنظیمات المنتور
