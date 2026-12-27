@@ -22,16 +22,10 @@ $tiers = array_values( array_filter(
 $rules_raw   = (string) ( $opts['rules_lines'] ?? '' );
 $rules_lines = array_values( array_filter( array_map( 'trim', preg_split( '/\r\n|\r|\n/', $rules_raw ) ?: [] ) ) );
 
-$dashboard_url = wc_get_account_endpoint_url( 'dashboard' );
 $club_enabled  = ! empty( $opts['enabled'] );
 ?>
 
-<div class="tno-acc-head tno-acc-head--mobile-bar">
-	<a href="<?php echo esc_url( $dashboard_url ); ?>" class="tno-acc-back-mobile" aria-label="بازگشت">
-		<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-	</a>
-	<h1><?php echo esc_html( (string) $opts['page_title'] ); ?></h1>
-</div>
+<?php tno_account_page_head( (string) $opts['page_title'] ); ?>
 
 <div class="tno-club-shell" id="tno-club-app">
 	<!-- 1. Points Balance Banner -->
@@ -49,21 +43,13 @@ $club_enabled  = ! empty( $opts['enabled'] );
 				<?php endif; ?>
 			</div>
 		</div>
-		<div class="tno-club-balance-icon" aria-hidden="true">
-			<svg width="34" height="34" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
-				<rect x="6" y="15" width="24" height="16" rx="2.5" stroke="#E63946" stroke-width="2.2"/>
-				<rect x="4.5" y="10.5" width="27" height="5" rx="1.5" stroke="#E63946" stroke-width="2.2"/>
-				<path d="M18 10.5V31" stroke="#E63946" stroke-width="2.2"/>
-				<path d="M18 10.5C18 10.5 14.5 5 11.5 5.5C9.2 5.9 9 8.5 11 9.8C12.8 10.9 18 10.5 18 10.5Z" stroke="#E63946" stroke-width="2.1" stroke-linejoin="round"/>
-				<path d="M18 10.5C18 10.5 21.5 5 24.5 5.5C26.8 5.9 27 8.5 25 9.8C23.2 10.9 18 10.5 18 10.5Z" stroke="#E63946" stroke-width="2.1" stroke-linejoin="round"/>
-			</svg>
-		</div>
+		<span class="tno-acc-rings" aria-hidden="true"><?php echo tno_acc_icon( 'gift', 48 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
 	</section>
 
 	<div id="tno-club-feedback" class="tno-club-feedback" hidden role="status"></div>
 
 	<!-- 2. Discount Tiers Grid -->
-	<section class="tno-club-card">
+	<section class="tno-club-card tno-club-card--tiers">
 		<h2 class="tno-acc-card-title"><?php echo esc_html( (string) $opts['offers_title'] ); ?></h2>
 
 		<?php if ( empty( $tiers ) ) : ?>
@@ -215,20 +201,14 @@ $club_enabled  = ! empty( $opts['enabled'] );
 					$exp_label  = $expires_at > 0 ? tno_club_format_jalali_date( $expires_at ) : '—';
 					$code       = strtoupper( (string) ( $c_item['code'] ?? '' ) );
 					?>
-					<div class="tno-club-coupon-row">
-						<div class="tno-club-coupon-info">
-							<strong class="tno-club-coupon-title"><?php echo esc_html( (string) ( $c_item['title'] ?? '' ) ); ?></strong>
-							<span class="tno-club-coupon-exp">اعتبار تا <?php echo esc_html( $exp_label ); ?></span>
-						</div>
-						<div class="tno-club-coupon-actions">
-							<button type="button" class="tno-club-code-pill" data-copy-coupon="<?php echo esc_attr( $code ); ?>" title="کپی کد تخفیف">
-								<span dir="ltr"><?php echo esc_html( $code ); ?></span>
-								<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-							</button>
-							<span class="tno-club-pts-pill tno-club-pts-pill--<?php echo esc_attr( $st_meta['tone'] ); ?>">
-								<?php echo esc_html( $st_meta['label'] ); ?>
-							</span>
-						</div>
+					<div class="tno-club-coupon-row<?php echo $st_meta['status'] === 'active' ? '' : ' is-inactive'; ?>" title="<?php echo esc_attr( (string) ( $c_item['title'] ?? '' ) ); ?>">
+						<strong class="tno-club-coupon-code"><?php echo esc_html( $code ); ?></strong>
+						<span class="tno-club-coupon-exp">اعتبار تا <?php echo esc_html( $exp_label ); ?></span>
+						<?php if ( $st_meta['status'] === 'active' ) : ?>
+							<button type="button" class="tno-club-copy-btn" data-copy-coupon="<?php echo esc_attr( $code ); ?>">کپی کد</button>
+						<?php else : ?>
+							<span class="tno-club-pts-pill tno-club-pts-pill--<?php echo esc_attr( $st_meta['tone'] ); ?>"><?php echo esc_html( $st_meta['label'] ); ?></span>
+						<?php endif; ?>
 					</div>
 				<?php endforeach; ?>
 			<?php endif; ?>

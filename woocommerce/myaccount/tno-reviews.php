@@ -16,15 +16,9 @@ if ( ! in_array( $active_tab, [ 'pending', 'reviews', 'questions' ], true ) ) {
 	$active_tab = 'pending';
 }
 
-$dashboard_url = wc_get_account_endpoint_url( 'dashboard' );
 ?>
 
-<div class="tno-acc-head tno-acc-head--mobile-bar">
-	<a href="<?php echo esc_url( $dashboard_url ); ?>" class="tno-acc-back-mobile" aria-label="بازگشت">
-		<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-	</a>
-	<h1>دیدگاه ها و پرسش ها</h1>
-</div>
+<?php tno_account_page_head( 'دیدگاه ها و پرسش ها' ); ?>
 
 <section class="tno-acc-card tno-rev-shell" id="tno-reviews-app" data-active-tab="<?php echo esc_attr( $active_tab ); ?>">
 	<!-- Filter Pill Tabs -->
@@ -93,7 +87,7 @@ $dashboard_url = wc_get_account_endpoint_url( 'dashboard' );
 										data-initial-rating="<?php echo esc_attr( (string) $s ); ?>"
 										aria-label="<?php echo esc_attr( (string) $s ); ?> ستاره"
 									>
-										<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+										<?php echo tno_acc_icon( 'star', 22, 'is-line' ) . tno_acc_icon( 'star-fill', 22, 'is-full' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 									</button>
 								<?php endfor; ?>
 							</div>
@@ -134,28 +128,19 @@ $dashboard_url = wc_get_account_endpoint_url( 'dashboard' );
 							<a href="<?php echo esc_url( $rev['product_url'] ); ?>" class="tno-rev-card-thumb">
 								<img src="<?php echo esc_url( $rev['product_image'] ); ?>" alt="<?php echo esc_attr( $rev['product_title'] ); ?>" loading="lazy">
 							</a>
-							<div class="tno-rev-card-head-info">
-								<h3 class="tno-rev-card-title">
-									<a href="<?php echo esc_url( $rev['product_url'] ); ?>"><?php echo esc_html( $rev['product_title'] ); ?></a>
-								</h3>
-								<?php if ( $rev['rating'] > 0 ) : ?>
-									<div class="tno-rev-readonly-stars" aria-label="<?php echo esc_attr( tno_fa_digits( (string) $rev['rating'] ) ); ?> از ۵ ستاره">
-										<?php for ( $s = 1; $s <= 5; $s++ ) : ?>
-											<svg width="14" height="14" viewBox="0 0 24 24" fill="<?php echo $s <= $rev['rating'] ? '#f5b942' : 'none'; ?>" stroke="#f5b942" stroke-width="1.8" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-										<?php endfor; ?>
-									</div>
-								<?php endif; ?>
-							</div>
+							<h3 class="tno-rev-card-title">
+								<a href="<?php echo esc_url( $rev['product_url'] ); ?>"><?php echo esc_html( $rev['product_title'] ); ?></a>
+							</h3>
 						</div>
 
 						<p class="tno-rev-history-text"><?php echo esc_html( $rev['content'] ); ?></p>
 
-						<footer class="tno-rev-history-foot">
+						<div class="tno-rev-history-foot">
 							<span class="tno-rev-history-date"><?php echo esc_html( $rev['date_label'] ); ?></span>
 							<span class="tno-status-badge tno-status-badge--<?php echo esc_attr( $rev['status_tone'] ); ?>">
 								<?php echo esc_html( $rev['status_label'] ); ?>
 							</span>
-						</footer>
+						</div>
 					</article>
 				<?php endforeach; ?>
 			</div>
@@ -190,12 +175,12 @@ $dashboard_url = wc_get_account_endpoint_url( 'dashboard' );
 							</div>
 						<?php endif; ?>
 
-						<footer class="tno-rev-history-foot">
+						<div class="tno-rev-history-foot">
 							<span class="tno-rev-history-date"><?php echo esc_html( $q['date_label'] ); ?></span>
 							<span class="tno-status-badge tno-status-badge--<?php echo esc_attr( $q['status_tone'] ); ?>">
 								<?php echo esc_html( $q['status_label'] ); ?>
 							</span>
-						</footer>
+						</div>
 					</article>
 				<?php endforeach; ?>
 			</div>

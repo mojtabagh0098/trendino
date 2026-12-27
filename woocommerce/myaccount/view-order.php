@@ -10,7 +10,7 @@ if ( ! $order instanceof WC_Order ) {
 }
 
 $orders_url    = wc_get_account_endpoint_url( 'orders' );
-$receiver_name = trim( $order->get_formatted_shipping_full_name() ?: $order->get_formatted_billing_full_name() );
+$receiver_name = trim( $order->get_formatted_shipping_full_name() ) ?: trim( $order->get_formatted_billing_full_name() );
 $phone         = $order->get_billing_phone();
 
 $states        = WC()->countries->get_states( 'IR' ) ?: [];
@@ -44,12 +44,14 @@ $terms_url  = function_exists( 'wc_get_page_id' ) && wc_get_page_id( 'terms' ) >
 $brand_name = get_bloginfo( 'name' ) ?: 'ترندینو';
 ?>
 
-<div class="tno-acc-head tno-acc-head--back">
-	<a href="<?php echo esc_url( $orders_url ); ?>" class="tno-acc-back-link" aria-label="بازگشت به سفارش‌ها">
-		<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-	</a>
-	<h1>جزئیات سفارش</h1>
-</div>
+<?php
+$invoice_btn = static function ( string $visibility ) use ( $invoice_url ): string {
+	return '<a href="' . esc_url( $invoice_url ) . '" class="tno-ord-detail-btn ' . $visibility . '"'
+		. ( $invoice_url === '#print-invoice' ? ' data-action="print-invoice"' : '' ) . '>دریافت فاکتور سفارش</a>';
+};
+
+tno_account_page_head( 'جزئیات سفارش', $invoice_btn( 'tno-mobile-only' ), $orders_url, true );
+?>
 
 <section class="tno-acc-card tno-order-detail-card">
 	<!-- Section 1: Receiver & Address -->
@@ -61,11 +63,11 @@ $brand_name = get_bloginfo( 'name' ) ?: 'ترندینو';
 			</span>
 			<span class="tno-detail-pair">
 				<span class="tno-muted-lbl">شماره تماس :</span>
-				<strong dir="ltr"><?php echo esc_html( tno_fa_digits( $phone ?: '—' ) ); ?></strong>
+				<strong><?php echo esc_html( tno_fa_digits( $phone ?: '—' ) ); ?></strong>
 			</span>
 		</div>
 		<div class="tno-detail-row">
-			<span class="tno-detail-pair">
+			<span class="tno-detail-pair tno-detail-pair--text">
 				<span class="tno-muted-lbl">آدرس ارسال مرسوله :</span>
 				<strong><?php echo esc_html( $full_address ?: '—' ); ?></strong>
 			</span>
@@ -87,7 +89,7 @@ $brand_name = get_bloginfo( 'name' ) ?: 'ترندینو';
 
 		<div class="tno-detail-row">
 			<span class="tno-detail-pair tno-detail-ship-method">
-				<svg class="tno-ship-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+				<svg class="tno-ship-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
 				<strong><?php echo esc_html( $shipping_name ); ?></strong>
 			</span>
 			<span class="tno-detail-pair">
@@ -97,6 +99,10 @@ $brand_name = get_bloginfo( 'name' ) ?: 'ترندینو';
 			<span class="tno-detail-pair">
 				<span class="tno-muted-lbl">تاریخ تحویل سفارش :</span>
 				<strong><?php echo esc_html( $date_label ); ?></strong>
+			</span>
+			<span class="tno-detail-pair tno-mobile-only">
+				<span class="tno-muted-lbl">وضعیت سفارش :</span>
+				<span class="tno-status-badge tno-status-badge--<?php echo esc_attr( $status_meta['tone'] ); ?>"><?php echo esc_html( $status_meta['label'] ); ?></span>
 			</span>
 		</div>
 	</div>
@@ -110,22 +116,16 @@ $brand_name = get_bloginfo( 'name' ) ?: 'ترندینو';
 				</span>
 				<span class="tno-ord-head-meta">
 					<span class="tno-muted-lbl">کد سفارش :</span>
-					<span dir="ltr"><?php echo esc_html( $order_num ); ?></span>
+					<span><?php echo esc_html( $order_num ); ?></span>
 				</span>
-				<span class="tno-dot-sep" aria-hidden="true">•</span>
+				<span class="tno-dot-sep" aria-hidden="true"></span>
 				<span class="tno-ord-head-meta">
 					<span class="tno-muted-lbl">تاریخ تحویل سفارش :</span>
 					<strong><?php echo esc_html( $date_label ); ?></strong>
 				</span>
 			</div>
 
-			<a
-				href="<?php echo esc_url( $invoice_url ); ?>"
-				class="tno-ord-detail-btn"
-				<?php echo $invoice_url === '#print-invoice' ? 'data-action="print-invoice"' : ''; ?>
-			>
-				دریافت فاکتور سفارش
-			</a>
+			<?php echo $invoice_btn( 'tno-desktop-only' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 		</div>
 
 		<div class="tno-detail-items-list">

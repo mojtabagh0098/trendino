@@ -5,17 +5,17 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 ?>
-<div class="tno-acc-page" dir="rtl">
+<div class="tno-acc-page<?php echo tno_account_is_menu_screen() ? ' is-menu-screen' : ''; ?>" dir="rtl">
 	<div class="tno-acc-container">
-		<div class="tno-acc-layout">
+		<main class="tno-acc-layout">
 			<aside class="tno-acc-sidebar">
 				<?php do_action( 'woocommerce_account_navigation' ); ?>
 			</aside>
 
-			<main class="tno-acc-content">
+			<div class="tno-acc-content">
 				<?php do_action( 'woocommerce_account_content' ); ?>
-			</main>
-		</div>
+			</div>
+		</main>
 	</div>
 
 	<!-- Logout Confirmation Modal -->
@@ -23,11 +23,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 		<div class="tno-logout-modal">
 			<div class="tno-logout-modal-head">
 				<div class="tno-logout-icon-ring" aria-hidden="true">
-					<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-						<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
-						<polyline points="16 17 21 12 16 7"/>
-						<line x1="21" y1="12" x2="9" y2="12"/>
-					</svg>
+					<?php echo tno_acc_icon( 'logout', 32 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 				</div>
 			</div>
 			<div class="tno-logout-modal-body">
@@ -50,12 +46,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 	<!-- Submit Product Review Modal (Shared between View Order & Reviews/Q&A) -->
 	<div class="tno-acc-modal-backdrop" id="tno-review-modal" hidden role="dialog" aria-modal="true" aria-labelledby="tno-review-modal-title">
 		<div class="tno-acc-modal">
-			<header class="tno-acc-modal-head">
+			<div class="tno-acc-modal-head">
 				<h2 id="tno-review-modal-title">ثبت دیدگاه</h2>
 				<button type="button" class="tno-acc-modal-close" data-close-modal="tno-review-modal" aria-label="بستن">
-					<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+					<?php echo tno_acc_icon( 'close' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 				</button>
-			</header>
+			</div>
 
 			<form id="tno-review-form" class="tno-review-form">
 				<input type="hidden" name="product_id" id="tno-rev-product-id" value="">
@@ -64,7 +60,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 				<div class="tno-rev-product-preview">
 					<div class="tno-rev-thumb-box">
-						<img src="" alt="" id="tno-rev-product-img">
+						<img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="" id="tno-rev-product-img">
 					</div>
 					<div class="tno-rev-product-meta">
 						<h3 class="tno-rev-product-title" id="tno-rev-product-title"></h3>
@@ -73,7 +69,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 							<div class="tno-rev-stars" id="tno-rev-stars" role="radiogroup" aria-label="امتیاز محصول">
 								<?php for ( $s = 1; $s <= 5; $s++ ) : ?>
 									<button type="button" class="tno-rev-star" data-star="<?php echo esc_attr( (string) $s ); ?>" aria-label="<?php echo esc_attr( (string) $s ); ?> ستاره">
-										<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+										<?php echo tno_acc_icon( 'star', 24, 'is-line' ) . tno_acc_icon( 'star-fill', 24, 'is-full' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 									</button>
 								<?php endfor; ?>
 							</div>
@@ -102,11 +98,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 		<div class="tno-rev-success-modal">
 			<div class="tno-rev-success-head">
 				<div class="tno-rev-success-ring" aria-hidden="true">
-					<span class="tno-rev-success-circle">
-						<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-							<polyline points="20 6 9 17 4 12"></polyline>
-						</svg>
-					</span>
+					<?php echo tno_acc_icon( 'done', 44 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 				</div>
 			</div>
 			<div class="tno-rev-success-body">

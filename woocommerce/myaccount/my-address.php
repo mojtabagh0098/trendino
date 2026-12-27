@@ -11,14 +11,12 @@ $iran_states = WC()->countries->get_states( 'IR' ) ?: [];
 ?>
 
 <?php if ( empty( $addresses ) ) : ?>
-	<div class="tno-acc-head">
-		<h1>آدرس ها</h1>
-	</div>
+	<?php tno_account_page_head( 'آدرس ها' ); ?>
 
 	<!-- Empty State -->
 	<section class="tno-acc-card tno-acc-empty-card tno-addr-empty-card">
 		<div class="tno-addr-empty-icon" aria-hidden="true">
-			<svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg>
+			<?php echo tno_acc_icon( 'pin', 37 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 		</div>
 		<h2 class="tno-acc-empty-title">تا به حال آدرسی ثبت نشده است !</h2>
 		<p class="tno-acc-empty-sub">نخستین گام برای ثبت سفارش، وارد کردن آدرس تحویل مورد نظر شماست</p>
@@ -26,13 +24,12 @@ $iran_states = WC()->countries->get_states( 'IR' ) ?: [];
 	</section>
 <?php else : ?>
 	<!-- Populated Addresses Header -->
-	<div class="tno-acc-head tno-acc-head--split">
-		<h1>لیست آدرس ها</h1>
-		<button type="button" class="tno-addr-add-btn" data-open-address-modal="1">
-			<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-			<span>افزودن آدرس جدید</span>
-		</button>
-	</div>
+	<?php
+	tno_account_page_head(
+		'لیست آدرس ها',
+		'<button type="button" class="tno-addr-add-btn" data-open-address-modal="1">' . tno_acc_icon( 'plus' ) . '<span>افزودن آدرس جدید</span></button>'
+	);
+	?>
 
 	<!-- Populated Addresses Single Card List -->
 	<section class="tno-acc-card tno-addr-list-card">
@@ -47,7 +44,7 @@ $iran_states = WC()->countries->get_states( 'IR' ) ?: [];
 				<div class="tno-addr-item-top">
 					<div class="tno-addr-item-location">
 						<span class="tno-addr-pin-icon<?php echo $is_default ? ' is-default' : ''; ?>" aria-hidden="true">
-							<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg>
+							<?php echo tno_acc_icon( 'pin' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 						</span>
 						<p class="tno-addr-text"><?php echo esc_html( tno_fa_digits( $addr_display ) ); ?></p>
 					</div>
@@ -59,9 +56,7 @@ $iran_states = WC()->countries->get_states( 'IR' ) ?: [];
 						<?php echo $is_default ? 'aria-pressed="true"' : 'aria-pressed="false"'; ?>
 					>
 						<span class="tno-addr-default-circle" aria-hidden="true">
-							<?php if ( $is_default ) : ?>
-								<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-							<?php endif; ?>
+							<?php echo $is_default ? tno_acc_icon( 'done', 24 ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 						</span>
 						<span>آدرس پیش فرض</span>
 					</button>
@@ -91,13 +86,13 @@ $iran_states = WC()->countries->get_states( 'IR' ) ?: [];
 						<?php if ( ! empty( $addr['phone'] ) ) : ?>
 							<span class="tno-addr-chip">
 								<span class="tno-addr-chip-lbl">شماره تماس :</span>
-								<span dir="ltr"><?php echo esc_html( tno_fa_digits( (string) $addr['phone'] ) ); ?></span>
+								<span><?php echo esc_html( tno_fa_digits( (string) $addr['phone'] ) ); ?></span>
 							</span>
 						<?php endif; ?>
 						<?php if ( ! empty( $addr['postcode'] ) ) : ?>
 							<span class="tno-addr-chip">
 								<span class="tno-addr-chip-lbl">کد پستی :</span>
-								<span dir="ltr"><?php echo esc_html( tno_fa_digits( (string) $addr['postcode'] ) ); ?></span>
+								<span><?php echo esc_html( tno_fa_digits( (string) $addr['postcode'] ) ); ?></span>
 							</span>
 						<?php endif; ?>
 					</div>
@@ -107,7 +102,7 @@ $iran_states = WC()->countries->get_states( 'IR' ) ?: [];
 						class="tno-addr-edit-btn"
 						data-edit-address="<?php echo esc_attr( wp_json_encode( $addr ) ); ?>"
 					>
-						<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+						<?php echo tno_acc_icon( 'pencil', 20 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 						<span>ویرایش</span>
 					</button>
 				</div>
@@ -118,13 +113,14 @@ $iran_states = WC()->countries->get_states( 'IR' ) ?: [];
 
 <!-- Add / Edit Address Modal -->
 <div class="tno-acc-modal-backdrop" id="tno-address-modal" hidden role="dialog" aria-modal="true" aria-labelledby="tno-addr-modal-title">
-	<div class="tno-acc-modal tno-acc-modal--wide">
-		<header class="tno-acc-modal-head">
+	<div class="tno-acc-modal tno-acc-modal--wide tno-acc-sheet--tall">
+		<div class="tno-acc-modal-head">
 			<h2 id="tno-addr-modal-title">افزودن آدرس جدید</h2>
 			<button type="button" class="tno-acc-modal-close" data-close-modal="tno-address-modal" aria-label="بستن">
-				<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+				<?php echo tno_acc_icon( 'close' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+				<span>بستن</span>
 			</button>
-		</header>
+		</div>
 
 		<form id="tno-address-form" class="tno-addr-form" novalidate>
 			<input type="hidden" name="address_id" id="tno-addr-id" value="">
@@ -196,7 +192,7 @@ $iran_states = WC()->countries->get_states( 'IR' ) ?: [];
 			<div class="tno-addr-modal-foot">
 				<button type="submit" class="tno-addr-submit-btn" id="tno-addr-submit" disabled>
 					<span>تایید و ادامه</span>
-					<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+					<?php echo tno_acc_icon( 'next' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 				</button>
 
 				<button type="button" class="tno-addr-modal-delete" id="tno-addr-modal-delete" hidden>حذف آدرس</button>

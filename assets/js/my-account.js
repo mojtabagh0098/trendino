@@ -6,6 +6,14 @@
 	/* ----------------------------------------------------------------------
 	   Orders Filter & Accordion
 	   ---------------------------------------------------------------------- */
+	// On phones the filter tabs scroll sideways, so keep the chosen one in view.
+	function revealTab(tab) {
+		const row = tab && tab.parentElement;
+		if (row && row.scrollWidth > row.clientWidth) {
+			row.scrollLeft += tab.getBoundingClientRect().left - row.getBoundingClientRect().left - (row.clientWidth - tab.offsetWidth) / 2;
+		}
+	}
+
 	const ordersApp = document.getElementById('tno-orders-app');
 	if (ordersApp) {
 		const filterBtns = ordersApp.querySelectorAll('[data-order-filter]');
@@ -19,6 +27,7 @@
 				const active = btn.dataset.orderFilter === bucket;
 				btn.classList.toggle('is-active', active);
 				btn.setAttribute('aria-selected', active ? 'true' : 'false');
+				if (active) revealTab(btn);
 			});
 
 			orderCards.forEach((card) => {
@@ -165,27 +174,19 @@
 					myReviewsGrid.hidden = false;
 					if (myReviewsEmpty) myReviewsEmpty.hidden = true;
 
-					let starsHtml = '';
-					for (let s = 1; s <= 5; s++) {
-						const filled = s <= Number(reviewData.rating || 0) ? '#f5b942' : 'none';
-						starsHtml += `<svg width="14" height="14" viewBox="0 0 24 24" fill="${filled}" stroke="#f5b942" stroke-width="1.8" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`;
-					}
 
 					const card = document.createElement('article');
 					card.className = 'tno-rev-history-card';
 					card.innerHTML = `
 						<div class="tno-rev-card-prod">
 							<a class="tno-rev-card-thumb"><img alt="" loading="lazy"></a>
-							<div class="tno-rev-card-head-info">
-								<h3 class="tno-rev-card-title"><a></a></h3>
-								<div class="tno-rev-readonly-stars">${starsHtml}</div>
-							</div>
+							<h3 class="tno-rev-card-title"><a></a></h3>
 						</div>
 						<p class="tno-rev-history-text"></p>
-						<footer class="tno-rev-history-foot">
+						<div class="tno-rev-history-foot">
 							<span class="tno-rev-history-date"></span>
 							<span class="tno-status-badge"></span>
-						</footer>
+						</div>
 					`;
 					const thumbLink = card.querySelector('.tno-rev-card-thumb');
 					thumbLink.href = reviewData.productUrl || '#';
@@ -338,6 +339,7 @@
 				const active = btn.dataset.revTab === targetTab;
 				btn.classList.toggle('is-active', active);
 				btn.setAttribute('aria-selected', active ? 'true' : 'false');
+				if (active) revealTab(btn);
 			});
 			revPanels.forEach((panel) => {
 				panel.hidden = panel.dataset.revPanel !== targetTab;
@@ -747,25 +749,11 @@
 
 					const row = document.createElement('div');
 					row.className = 'tno-club-coupon-row';
-					row.innerHTML = `
-						<div class="tno-club-coupon-info">
-							<strong class="tno-club-coupon-title"></strong>
-							<span class="tno-club-coupon-exp"></span>
-						</div>
-						<div class="tno-club-coupon-actions">
-							<button type="button" class="tno-club-code-pill" data-copy-coupon="">
-								<span dir="ltr"></span>
-								<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-							</button>
-							<span class="tno-club-pts-pill tno-club-pts-pill--green"></span>
-						</div>
-					`;
-					row.querySelector('.tno-club-coupon-title').textContent = data.coupon.title;
+					row.title = data.coupon.title;
+					row.innerHTML = '<strong class="tno-club-coupon-code"></strong><span class="tno-club-coupon-exp"></span><button type="button" class="tno-club-copy-btn">کپی کد</button>';
+					row.querySelector('.tno-club-coupon-code').textContent = data.coupon.code;
 					row.querySelector('.tno-club-coupon-exp').textContent = 'اعتبار تا ' + data.coupon.expires;
-					const pill = row.querySelector('.tno-club-code-pill');
-					pill.dataset.copyCoupon = data.coupon.code;
-					pill.querySelector('span').textContent = data.coupon.code;
-					row.querySelector('.tno-club-pts-pill').textContent = data.coupon.status;
+					row.querySelector('.tno-club-copy-btn').dataset.copyCoupon = data.coupon.code;
 					couponsList.prepend(row);
 				}
 

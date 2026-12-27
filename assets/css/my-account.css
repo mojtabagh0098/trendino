@@ -1,29 +1,45 @@
 /* ==========================================================================
-   Trendino WooCommerce My Account Panel
+   Trendino — My Account
+   Sizes, colours and type come from the "panel" frames of the design.
    ========================================================================== */
 
+/* The design font has no Latin letters; this file completes it (also used by the product page). */
+@font-face {
+	font-family: tno-latin;
+	font-weight: 400 900;
+	font-display: swap;
+	src: url(../fonts/yekanbakh/webfonts/YekanBakhFa-Latin.woff2) format("woff2");
+	unicode-range: U+24-26, U+2C, U+3B, U+3F-5A, U+5E, U+60-7A, U+7E, U+2212;
+}
+
 :root {
-	--tno-acc-font: 'YekanBakhFaNum', 'YekanBakh', Tahoma, sans-serif;
-	--tno-acc-bg: #f7f8fa;
-	--tno-acc-surface: #ffffff;
-	--tno-acc-text: #1c222e;
-	--tno-acc-muted: #7b8494;
-	--tno-acc-border: #eceff4;
-	--tno-acc-navy: #0c2b59;
-	--tno-acc-dark: #16181c;
-	--tno-acc-red: #e63946;
-	--tno-acc-green: #00a878;
-	--tno-acc-amber: #f59e0b;
-	--tno-acc-blue: #3b82f6;
+	--tno-acc-font: tno-latin, "Yekan Bakh", yekanbakh, sans-serif;
+	--tno-acc-bg: #f7f7f7;
+	--tno-acc-ink: #212121;
+	--tno-acc-muted: #707072;
+	--tno-acc-line: #ececec;
+	--tno-acc-navy: #012561;
+	--tno-acc-dark: #131313;
+	--tno-acc-red: #e81327;
+	--tno-acc-sale: #e54b4b;
+	--tno-acc-pink: #fde4e7;
+	--tno-acc-green: #1fbf8a;
+	--tno-acc-amber: #e69c2d;
+	--tno-acc-blue: #409cf2;
+	--tno-acc-star: #f9a825;
+}
+
+body.tno-account {
+	overflow-x: clip;
 }
 
 .tno-acc-page {
-	font-family: var(--tno-acc-font);
-	color: var(--tno-acc-text);
+	min-height: 868px;
+	padding: 80px 0;
 	background: var(--tno-acc-bg);
-	padding: 36px 0 80px;
-	direction: rtl;
-	min-height: 70vh;
+	color: var(--tno-acc-ink);
+	font: 400 14px/28px var(--tno-acc-font);
+	text-align: right;
 }
 
 .tno-acc-page *,
@@ -32,187 +48,202 @@
 	box-sizing: border-box;
 }
 
+.tno-acc-page :is(h1, h2, h3, h4, p, ul, ol) {
+	margin: 0;
+	padding: 0;
+	font-family: inherit;
+}
+
+.tno-acc-page :is(button, input, select, textarea) {
+	font-family: inherit;
+	color: inherit;
+}
+
+.tno-acc-page a {
+	color: inherit;
+	text-decoration: none;
+}
+
+.tno-acc-page button {
+	padding: 0;
+	border: 0;
+	background: none;
+	cursor: pointer;
+}
+
+.tno-acc-page [hidden] {
+	display: none !important;
+}
+
+.tno-acc-page :is(a, button):focus-visible {
+	outline: 2px solid var(--tno-acc-navy);
+	outline-offset: 2px;
+}
+
+.tno-acc-icon {
+	display: block;
+	flex: none;
+}
+
 .tno-acc-container {
-	width: 100%;
 	max-width: 1280px;
 	margin: 0 auto;
-	padding: 0 20px;
 }
 
 .tno-acc-layout {
 	display: grid;
-	grid-template-columns: 276px minmax(0, 1fr);
+	grid-template-columns: 302px minmax(0, 1fr);
 	gap: 24px;
 	align-items: start;
 }
 
-/* --------------------------------------------------------------------------
-   Sidebar Navigation Card
-   -------------------------------------------------------------------------- */
+.tno-acc-content {
+	min-width: 0;
+}
+
+@media (min-width: 769px) {
+	.tno-acc-page .tno-mobile-only,
+	.tno-acc-nav-title,
+	.tno-acc-mobile-total,
+	.tno-ord-mobile-foot { display: none !important; }
+}
+
+/* ---- Sidebar ---- */
 .tno-acc-nav-card {
-	background: var(--tno-acc-surface);
-	border: 1px solid var(--tno-acc-border);
+	padding: 15px;
+	border: 1px solid var(--tno-acc-line);
 	border-radius: 16px;
-	padding: 20px 14px 16px;
+	background: #fff;
 }
 
 .tno-acc-profile {
 	display: flex;
 	align-items: center;
 	gap: 12px;
-	padding: 4px 8px 20px;
-	border-bottom: 1px solid #f2f4f7;
-	margin-bottom: 14px;
+	padding-bottom: 24px;
 }
 
 .tno-acc-avatar {
-	width: 48px;
-	height: 48px;
+	position: relative;
+	display: grid;
+	place-items: center;
+	flex: none;
+	width: 64px;
+	height: 64px;
 	border-radius: 50%;
-	overflow: hidden;
-	flex-shrink: 0;
-	border: 2px solid #f1f5f9;
+	background: #f3f5f8;
 }
 
 .tno-acc-avatar img {
-	width: 100%;
-	height: 100%;
-	object-fit: cover;
+	position: absolute;
+	inset: 5px;
 	display: block;
+	width: 54px;
+	height: 54px;
+	border-radius: 50%;
+	object-fit: cover;
 }
 
 .tno-acc-profile-info {
 	display: flex;
 	flex-direction: column;
-	gap: 3px;
 	min-width: 0;
 }
 
 .tno-acc-profile-name {
-	font-size: 13.5px;
-	font-weight: 800;
-	color: #111827;
-	white-space: nowrap;
 	overflow: hidden;
+	font-size: 16px;
+	font-weight: 800;
+	line-height: 32px;
 	text-overflow: ellipsis;
+	white-space: nowrap;
 }
 
 .tno-acc-profile-phone {
-	font-size: 11.5px;
 	color: var(--tno-acc-muted);
+	font-weight: 500;
 	text-align: right;
 }
 
 .tno-acc-menu {
-	list-style: none;
-	margin: 0;
-	padding: 0;
 	display: flex;
 	flex-direction: column;
-	gap: 4px;
+	gap: 20px;
+	list-style: none;
+}
+
+/* Dashed separators: 7px dash, 7px gap, 1.5px thick. */
+.tno-acc-menu::before,
+.tno-acc-menu-item--logout::before {
+	content: "";
+	display: block;
+	height: 1.5px;
+	background: repeating-linear-gradient(to left, var(--tno-acc-line) 0 7px, transparent 7px 14px);
+}
+
+.tno-acc-menu::before {
+	margin-bottom: 2.5px;
 }
 
 .tno-acc-menu-item--logout {
-	margin-top: 16px;
-	padding-top: 14px;
-	border-top: 1px dashed #e6e9f0;
+	margin-top: 36px;
+}
+
+.tno-acc-menu-item--logout::before {
+	margin-bottom: 6.5px;
 }
 
 .tno-acc-menu-link {
 	display: flex;
 	align-items: center;
-	gap: 12px;
-	padding: 12px 14px;
-	border-radius: 10px;
-	color: #2b303a;
-	font-size: 13px;
-	font-weight: 600;
-	text-decoration: none;
-	transition: background-color 0.18s ease, color 0.18s ease;
-}
-
-.tno-acc-menu-icon {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	color: #4b5563;
-	flex-shrink: 0;
+	gap: 8px;
+	height: 40px;
+	padding: 0 8px;
+	border-radius: 8px;
+	font-weight: 500;
+	transition: background-color .18s;
 }
 
 .tno-acc-menu-link:hover {
-	background: #f4f6f9;
+	background: var(--tno-acc-bg);
 }
 
 .tno-acc-menu-item.is-active .tno-acc-menu-link {
 	background: var(--tno-acc-navy);
-	color: #ffffff;
+	color: #fff;
+	font-weight: 700;
 }
 
-.tno-acc-menu-item.is-active .tno-acc-menu-icon {
-	color: #ffffff;
-}
-
-/* --------------------------------------------------------------------------
-   Common Headings & Cards
-   -------------------------------------------------------------------------- */
+/* ---- Shared pieces ---- */
 .tno-acc-head {
 	display: flex;
 	align-items: center;
-	gap: 10px;
-	margin-bottom: 18px;
+	gap: 8px;
+	min-height: 36px;
+	margin-bottom: 16px;
 }
 
 .tno-acc-head h1 {
-	margin: 0;
-	font-size: 16px;
+	margin-left: auto;
+	font-size: 18px;
 	font-weight: 800;
-	color: #111827;
+	line-height: 36px;
 }
 
-.tno-acc-head--split {
-	justify-content: space-between;
-}
-
-#tno-orders-app {
-	background-color: #fff;
-	padding: 24px;
-	border: 1px solid rgba(236, 236, 236, 1);
-	border-radius: 16px;
-}
-
-.tno-acc-back-link,
-.tno-acc-back-mobile {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	width: 30px;
-	height: 30px;
-	color: #111827;
-	border-radius: 8px;
-	text-decoration: none;
-}
-
-.tno-acc-back-link:hover {
-	background: #eceff4;
-}
-
-.tno-acc-back-mobile,
-.tno-acc-mobile-total {
-	display: none;
+.tno-acc-page .tno-acc-back {
+	display: block;
 }
 
 .tno-acc-card {
-	background: var(--tno-acc-surface);
-	border: 1px solid var(--tno-acc-border);
-	border-radius: 16px;
 	padding: 24px;
+	border-radius: 16px;
+	background: #fff;
 }
 
 .tno-acc-card-title {
-	margin: 0 0 18px;
-	font-size: 14px;
-	font-weight: 700;
-	color: #1f2937;
+	font-size: 16px;
+	font-weight: 500;
+	line-height: 32px;
 }
 
 .tno-muted-lbl {
@@ -220,338 +251,349 @@
 	font-weight: 400;
 }
 
-/* --------------------------------------------------------------------------
-   Dashboard Welcome Banner
-   -------------------------------------------------------------------------- */
-.tno-dash-banner {
-	display: flex;
+.tno-status-badge,
+.tno-club-pts-pill {
+	display: inline-flex;
 	align-items: center;
-	justify-content: space-between;
-	gap: 20px;
-	background: linear-gradient(270deg, #fff2f4 0%, #fde7ea 100%);
-	border-radius: 16px;
-	padding: 20px 28px;
-	margin-bottom: 24px;
-	overflow: hidden;
+	flex: none;
+	height: 28px;
+	padding: 0 12px;
+	border-radius: 999px;
+	font-size: 12px;
+	font-weight: 500;
+	line-height: 24px;
+	white-space: nowrap;
 }
 
-.tno-dash-banner-title {
-	margin: 0 0 8px;
-	font-size: 14.5px;
-	font-weight: 800;
-	color: #111827;
-}
+.tno-status-badge--amber,
+.tno-club-pts-pill--amber { background: #fff6eb; color: var(--tno-acc-amber); }
+.tno-status-badge--blue { background: #ecf5fe; color: var(--tno-acc-blue); }
+.tno-status-badge--green,
+.tno-club-pts-pill--green { background: #edfcf7; color: var(--tno-acc-green); }
+.tno-status-badge--red,
+.tno-club-pts-pill--red { background: #fceceb; color: var(--tno-acc-sale); }
+.tno-club-pts-pill--muted { background: var(--tno-acc-bg); color: var(--tno-acc-muted); }
 
-.tno-dash-banner-sub {
-	margin: 0;
-	font-size: 12.5px;
-	color: #5b6472;
-}
-
-.tno-dash-banner-brand {
-	flex-shrink: 0;
-}
-
-.tno-dash-ring {
+/* Price: old price and discount above, final price below. */
+.tno-ord-discount-pill,
+.tno-acc-prod-discount {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
+	flex: none;
+	width: 36px;
+	height: 20px;
+	border-radius: 4px;
+	background: var(--tno-acc-sale);
+	color: #fff;
+	font-size: 14px;
+	font-weight: 500;
+	line-height: 20px;
+}
+
+/* Fading circles behind the logo and the gift. */
+.tno-acc-rings {
+	position: relative;
+	display: grid;
+	place-items: center;
+	flex: none;
+	width: 94px;
+	height: 94px;
 	border-radius: 50%;
+	color: var(--tno-acc-red);
+	transform: translateY(8px);
 }
 
-.tno-dash-ring--outer {
-	width: 84px;
-	height: 84px;
-	background: rgba(230, 57, 70, 0.06);
-	box-shadow: 0 0 0 10px rgba(230, 57, 70, 0.03);
+.tno-acc-rings::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	border-radius: 50%;
+	background:
+		radial-gradient(closest-side, transparent 30.5px, rgba(232, 19, 39, .55) 31px 31.5px, transparent 32px 38.5px, rgba(232, 19, 39, .42) 39px 39.5px, transparent 40px 46px, rgba(232, 19, 39, .3) 46.5px 47px, transparent 47px);
+	-webkit-mask: linear-gradient(#000, transparent 62%);
+	mask: linear-gradient(#000, transparent 62%);
 }
 
-.tno-dash-ring--inner {
-	width: 60px;
-	height: 60px;
-	background: #ffffff;
-	box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
-	padding: 10px;
+.tno-acc-rings > * {
+	position: relative;
 }
 
-.tno-dash-ring--inner img {
-	max-width: 100%;
-	max-height: 100%;
+.tno-acc-rings-core {
+	display: grid;
+	place-items: center;
+	width: 50px;
+	height: 50px;
+	border-radius: 50%;
+	background: #fff;
+}
+
+.tno-acc-rings-core img {
+	width: 31px;
+	height: 29px;
 	object-fit: contain;
 }
 
-/* --------------------------------------------------------------------------
-   4-Column Order Status Stat / Filter Pills
-   -------------------------------------------------------------------------- */
-.tno-stat-grid {
-	display: grid;
-	grid-template-columns: repeat(4, minmax(0, 1fr));
-	gap: 14px;
+/* Buttons */
+.tno-acc-page .tno-acc-dark-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	height: 40px;
+	min-width: 147px;
+	padding: 0 24px;
+	border-radius: 999px;
+	background: var(--tno-acc-ink);
+	color: #fff;
+	font-size: 14px;
+	font-weight: 500;
+	line-height: 28px;
+	transition: opacity .18s;
 }
 
-.tno-stat-pill {
+.tno-acc-page .tno-acc-dark-btn:hover { opacity: .88; }
+.tno-acc-page .tno-acc-dark-btn:disabled { opacity: .6; cursor: wait; }
+
+.tno-acc-page .tno-acc-dark-btn--full {
+	width: 100%;
+	height: 48px;
+	background: var(--tno-acc-dark);
+	font-size: 16px;
+}
+
+.tno-acc-page .tno-ord-detail-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex: none;
+	height: 36px;
+	padding: 0 16px;
+	border-radius: 999px;
+	background: var(--tno-acc-bg);
+	font-weight: 500;
+	white-space: nowrap;
+	transition: background-color .18s;
+}
+
+.tno-acc-page .tno-ord-detail-btn:hover {
+	background: var(--tno-acc-line);
+}
+
+/* Empty states */
+.tno-acc-empty-card {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	min-height: 583px;
+	padding: 186px 24px 24px;
+	border-radius: 16px;
+	background: #fff;
+	text-align: center;
+}
+
+.tno-addr-empty-icon {
+	display: grid;
+	place-items: center;
+	width: 80px;
+	height: 80px;
+	margin-bottom: 16px;
+	border: 1px solid var(--tno-acc-line);
+	border-radius: 50%;
+	background: var(--tno-acc-bg);
+}
+
+.tno-acc-empty-title {
+	font-size: 14px;
+	font-weight: 500;
+	line-height: 28px;
+}
+
+.tno-acc-page .tno-acc-empty-sub {
+	margin-top: 4px;
+	color: var(--tno-acc-muted);
+}
+
+.tno-acc-empty-card .tno-acc-dark-btn {
+	margin-top: 16px;
+}
+
+/* ---- Dashboard ---- */
+.tno-dash-banner,
+.tno-club-balance-banner {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
-	gap: 10px;
-	padding: 13px 16px;
-	background: #ffffff;
-	border: 1px solid rgba(236, 236, 236, 1);
+	gap: 16px;
+	height: 97px;
+	padding: 0 21px 0 20px;
+	border-radius: 16px;
+	background: var(--tno-acc-pink);
+	color: #000;
+}
+
+.tno-dash-banner {
+	margin-bottom: 40px;
+}
+
+.tno-dash-banner-title,
+.tno-club-balance-title {
+	font-size: 16px;
+	font-weight: 800;
+	line-height: 32px;
+}
+
+.tno-dash-orders {
+	padding: 23px 12px;
+	border: 1px solid var(--tno-acc-line);
+}
+
+.tno-stat-grid {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 24px;
+	margin-top: 24px;
+}
+
+.tno-acc-page .tno-stat-pill {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	height: 48px;
+	padding: 0 12px 0 16px;
+	border: 1px solid var(--tno-acc-line);
 	border-radius: 999px;
-	color: #374151;
-	font-family: inherit;
-	font-size: 12.5px;
-	text-decoration: none;
-	cursor: pointer;
-	transition: border-color 0.18s ease, background-color 0.18s ease;
+	background: #fff;
+	font-size: 14px;
+	font-weight: 500;
+	line-height: 28px;
+	white-space: nowrap;
+	transition: border-color .18s;
 }
 
-.tno-stat-pill:hover {
-	border-color: #d1d5db;
-}
+.tno-acc-page .tno-stat-pill:hover { border-color: #cfcfcf; }
 
-.tno-stat-pill.is-active {
+.tno-acc-page .tno-stat-pill.is-active {
 	border-color: var(--tno-acc-red);
-	color: #111827;
+	font-weight: 700;
 }
 
 .tno-stat-right {
-	display: inline-flex;
+	display: flex;
 	align-items: center;
 	gap: 8px;
-	white-space: nowrap;
 }
 
-.tno-stat-label {
-	font-size: 14px;
-	line-height: 28px;
-	font-weight: 500;
-	color: rgba(33, 33, 33, 1);
+/* ---- Orders ---- */
+#tno-orders-app {
+	padding: 23px;
+	border: 1px solid var(--tno-acc-line);
+	border-radius: 16px;
+	background: #fff;
 }
 
-.tno-stat-pill.is-active .tno-stat-label {
-	color: #111827;
-	font-weight: 700;
-}
-
-.tno-stat-count {
-	font-size: 12px;
-	font-weight: 700;
-	color: #111827;
-	white-space: nowrap;
+.tno-orders-filter-card {
+	padding: 23px;
+	border: 1px solid var(--tno-acc-line);
 }
 
 .tno-acc-divider {
-	width: 100%;
 	height: 1.5px;
-	background-color: rgba(236, 236, 236, 1);
-	margin-bottom: 24px;
-}
-
-/* --------------------------------------------------------------------------
-   Orders Accordion List
-   -------------------------------------------------------------------------- */
-.tno-orders-filter-card {
-	margin-bottom: 24px;
+	margin: 24px 0;
+	background: var(--tno-acc-line);
 }
 
 .tno-orders-list {
 	display: flex;
 	flex-direction: column;
-	gap: 14px;
+	gap: 24px;
+}
+
+.tno-orders-list .tno-acc-empty-card {
+	min-height: 0;
+	padding: 48px 24px;
 }
 
 .tno-ord-card {
-	background: #ffffff;
-	border: 1px solid var(--tno-acc-border);
+	padding: 23px;
+	border: 1px solid var(--tno-acc-line);
 	border-radius: 16px;
-	padding: 18px 22px;
 }
 
-.tno-ord-card[hidden] {
-	display: none;
-}
-
-.tno-ord-card-head {
+.tno-ord-card-head,
+.tno-detail-items-head {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
 	gap: 16px;
+	min-height: 40px;
 }
 
-.tno-ord-head-right {
-	display: flex;
-	align-items: center;
-	flex-wrap: wrap;
-	gap: 18px;
-}
-
+.tno-ord-head-right,
 .tno-ord-head-metas {
 	display: flex;
 	align-items: center;
 	flex-wrap: wrap;
-	gap: 20px;
+	gap: 4px 12px;
 }
 
-.tno-ord-head-meta {
-	font-size: 12.5px;
-	color: #374151;
-	display: inline-flex;
-	align-items: center;
-	gap: 5px;
-}
-
-.tno-status-badge {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	padding: 5px 12px;
-	border-radius: 8px;
-	font-size: 11.5px;
-	font-weight: 700;
-	white-space: nowrap;
-}
-
-.tno-status-badge--amber {
-	background: #fff6e5;
-	color: #e69200;
-}
-
-.tno-status-badge--blue {
-	background: #e8f4ff;
-	color: #2c88ef;
-}
-
-.tno-status-badge--green {
-	background: #e6f8f1;
-	color: var(--tno-acc-green);
-}
-
-.tno-status-badge--red {
-	background: #ffeef0;
-	color: var(--tno-acc-red);
+.tno-ord-head-metas {
+	column-gap: 20px;
+	color: var(--tno-acc-muted);
 }
 
 .tno-ord-head-left {
 	display: flex;
 	align-items: center;
-	gap: 12px;
-	flex-shrink: 0;
-}
-
-.tno-ord-detail-btn {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	height: 36px;
-	padding: 0 18px;
-	border: 0;
-	border-radius: 999px;
-	background: #f3f4f6;
-	color: #1f2937;
-	font-family: inherit;
-	font-size: 12px;
-	font-weight: 600;
-	text-decoration: none;
-	cursor: pointer;
-	white-space: nowrap;
-	transition: background-color 0.18s ease;
-}
-
-.tno-ord-detail-btn:hover {
-	background: #e5e7eb;
-}
-
-.tno-ord-toggle-btn {
-	width: 32px;
-	height: 32px;
-	border: 0;
-	background: transparent;
-	color: #374151;
-	border-radius: 8px;
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	cursor: pointer;
-	padding: 0;
-	transition: transform 0.2s ease, background-color 0.18s ease;
-}
-
-.tno-ord-toggle-btn:hover {
-	background: #f3f4f6;
-}
-
-.tno-ord-card.is-open .tno-ord-toggle-btn svg {
-	transform: rotate(180deg);
-}
-
-.tno-ord-card-body {
-	margin-top: 18px;
-	padding-top: 18px;
-	border-top: 1px solid #f2f4f7;
-	display: flex;
-	flex-direction: column;
+	flex: none;
 	gap: 16px;
 }
 
-.tno-ord-card-body[hidden] {
-	display: none;
+.tno-ord-toggle-btn .tno-acc-icon {
+	transition: transform .2s;
 }
 
-.tno-ord-mobile-foot {
-	display: none;
+.tno-ord-card.is-open .tno-ord-toggle-btn .tno-acc-icon {
+	transform: rotate(180deg);
 }
 
-/* Order Line Item */
+.tno-ord-card-body,
+.tno-detail-items-list {
+	display: flex;
+	flex-direction: column;
+	gap: 24px;
+	margin-top: 16px;
+}
+
 .tno-ord-item {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
-	gap: 20px;
+	gap: 16px;
 }
 
 .tno-ord-item-right {
 	display: flex;
-	align-items: center;
+	align-items: flex-start;
 	gap: 16px;
 	min-width: 0;
 }
 
 .tno-ord-thumb-link {
-	width: 72px;
-	height: 72px;
-	border-radius: 12px;
-	background: #ffffff;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	flex-shrink: 0;
+	flex: none;
 }
 
 .tno-ord-thumb {
-	max-width: 100%;
-	max-height: 100%;
+	display: block;
+	width: 112px;
+	height: 112px;
 	object-fit: contain;
 }
 
-.tno-ord-item-info {
-	display: flex;
-	flex-direction: column;
-	gap: 8px;
-	min-width: 0;
-}
-
 .tno-ord-item-title {
-	margin: 0;
-	font-size: 13px;
-	font-weight: 700;
-	color: #111827;
-	line-height: 1.6;
-}
-
-.tno-ord-item-title a {
-	color: inherit;
-	text-decoration: none;
+	font-size: 16px;
+	font-weight: 500;
+	line-height: 32px;
 }
 
 .tno-ord-item-metas {
@@ -561,873 +603,883 @@
 }
 
 .tno-ord-meta-line {
-	display: inline-flex;
+	display: flex;
 	align-items: center;
 	gap: 6px;
-	font-size: 11.5px;
+	font-size: 12px;
+	line-height: 24px;
 }
 
-.tno-ord-meta-key {
-	color: var(--tno-acc-muted);
-}
-
-.tno-ord-meta-val {
-	color: #1f2937;
-	font-weight: 600;
-}
+.tno-ord-meta-key { color: var(--tno-acc-muted); }
+.tno-ord-meta-val { font-weight: 500; }
 
 .tno-ord-color-dot {
-	width: 8px;
-	height: 8px;
+	width: 12px;
+	height: 12px;
 	border-radius: 50%;
-	border: 1px solid rgba(0, 0, 0, 0.08);
-	display: inline-block;
 }
 
 .tno-ord-item-left {
 	display: flex;
 	flex-direction: column;
 	align-items: flex-end;
+	flex: none;
 	gap: 12px;
-	flex-shrink: 0;
-}
-
-.tno-ord-price-block {
-	display: flex;
-	flex-direction: column;
-	align-items: flex-end;
-	gap: 4px;
 }
 
 .tno-ord-price-old-row {
-	display: inline-flex;
+	display: flex;
 	align-items: center;
+	justify-content: flex-end;
 	gap: 8px;
 }
 
-.tno-ord-discount-pill {
-	background: var(--tno-acc-red);
-	color: #ffffff;
-	font-size: 11px;
-	font-weight: 700;
-	padding: 2px 7px;
-	border-radius: 6px;
-}
-
 .tno-ord-old-price {
-	font-size: 11.5px;
-	color: #9ca3af;
+	color: var(--tno-acc-muted);
+	font-size: 16px;
+	font-weight: 500;
+	line-height: 24px;
 	text-decoration: line-through;
 }
 
 .tno-ord-price-final {
-	display: inline-flex;
-	align-items: baseline;
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
 	gap: 4px;
-	font-size: 14.5px;
+	line-height: 40px;
+}
+
+.tno-ord-price-final strong {
+	font-size: 20px;
 	font-weight: 800;
-	color: #111827;
 }
 
 .tno-ord-price-final small {
-	font-size: 11px;
-	font-weight: 500;
-	color: #6b7280;
-}
-
-.tno-ord-review-trigger {
-	display: inline-flex;
-	align-items: center;
-	gap: 6px;
-	border: 0;
-	background: transparent;
-	color: #374151;
-	font-family: inherit;
+	color: var(--tno-acc-muted);
 	font-size: 12px;
-	font-weight: 600;
-	cursor: pointer;
-	padding: 4px 6px;
-	border-radius: 8px;
-	transition: color 0.18s ease, background-color 0.18s ease;
 }
 
-.tno-ord-review-trigger:hover {
-	color: var(--tno-acc-navy);
-	background: #f3f4f6;
+.tno-acc-page .tno-ord-review-trigger {
+	display: inline-flex;
+	flex-direction: row;
+	align-items: center;
+	gap: 8px;
+	height: 40px;
+	font-size: 14px;
+	font-weight: 500;
+	line-height: 28px;
 }
 
-/* --------------------------------------------------------------------------
-   Order Details Page
-   -------------------------------------------------------------------------- */
-.tno-order-detail-card {
-	padding: 0;
-}
+.tno-acc-page .tno-ord-review-trigger:hover { color: var(--tno-acc-navy); }
 
+/* ---- Order details ---- */
 .tno-detail-section {
-	padding: 22px 26px;
-	border-bottom: 1px solid #f2f4f7;
 	display: flex;
 	flex-direction: column;
-	gap: 14px;
+	gap: 16px;
 }
 
-.tno-detail-section:last-child {
-	border-bottom: 0;
+.tno-detail-section + .tno-detail-section {
+	margin-top: 24px;
+	padding-top: 40px;
+	border-top: 1px solid var(--tno-acc-line);
+}
+
+.tno-detail-section + .tno-detail-section--items {
+	margin-top: 36px;
+	padding-top: 24px;
+}
+
+.tno-detail-section:nth-child(2) { gap: 20px; }
+
+.tno-detail-section--items {
+	gap: 8px;
 }
 
 .tno-detail-row {
 	display: flex;
-	align-items: center;
 	flex-wrap: wrap;
-	gap: 12px 32px;
-	font-size: 13px;
+	gap: 4px 24px;
 }
 
 .tno-detail-pair {
 	display: inline-flex;
 	align-items: center;
-	gap: 6px;
+	gap: 4px;
 }
 
-.tno-detail-pair strong {
-	font-weight: 700;
-	color: #1f2937;
-}
-
-.tno-pay-status--green {
-	color: var(--tno-acc-green) !important;
-}
-
-.tno-pay-status--red {
-	color: var(--tno-acc-red) !important;
-}
-
-.tno-ship-icon {
-	color: var(--tno-acc-amber);
-}
-
-.tno-detail-items-head {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 16px;
-	flex-wrap: wrap;
-	margin-bottom: 10px;
-}
+.tno-detail-pair--text { display: block; }
+.tno-detail-pair strong,
+.tno-ord-head-meta strong { font-weight: 500; }
+.tno-detail-section--items .tno-ord-head-meta { color: var(--tno-acc-muted); }
+.tno-detail-section--items .tno-ord-head-meta strong { color: var(--tno-acc-ink); }
+.tno-detail-pair .tno-pay-status--green { color: var(--tno-acc-green); }
+.tno-detail-pair .tno-pay-status--red { color: var(--tno-acc-sale); }
+.tno-ship-icon { color: var(--tno-acc-amber); }
 
 .tno-dot-sep {
-	color: #d1d5db;
-}
-
-.tno-detail-items-list {
-	display: flex;
-	flex-direction: column;
-	gap: 18px;
-}
-
-/* --------------------------------------------------------------------------
-   Addresses Empty State & Cards
-   -------------------------------------------------------------------------- */
-.tno-acc-empty-card {
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	justify-content: center;
-	text-align: center;
-	min-height: 430px;
-	padding: 40px 24px;
-}
-
-.tno-addr-empty-icon {
-	width: 72px;
-	height: 72px;
+	width: 4px;
+	height: 4px;
 	border-radius: 50%;
-	background: #f5f6f8;
-	color: #1f2937;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	margin-bottom: 18px;
+	background: #bdbdbd;
 }
 
-.tno-acc-empty-title {
-	margin: 0 0 10px;
-	font-size: 15px;
-	font-weight: 800;
-	color: #111827;
-}
-
-.tno-acc-empty-sub {
-	margin: 0 0 24px;
-	font-size: 12.5px;
-	color: var(--tno-acc-muted);
-}
-
-.tno-acc-dark-btn {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	min-width: 152px;
-	height: 44px;
-	padding: 0 28px;
-	border: 0;
-	border-radius: 999px;
-	background: var(--tno-acc-dark);
-	color: #ffffff;
-	font-family: inherit;
-	font-size: 13px;
-	font-weight: 600;
-	cursor: pointer;
-	transition: background-color 0.2s ease, opacity 0.2s ease;
-}
-
-.tno-acc-dark-btn:hover {
-	background: #000000;
-}
-
-.tno-acc-dark-btn:disabled {
-	opacity: 0.6;
-	cursor: wait;
-}
-
-.tno-acc-dark-btn--sm {
-	height: 38px;
-	min-width: auto;
-	padding: 0 20px;
-	font-size: 12px;
-}
-
-.tno-acc-dark-btn--full {
-	width: 100%;
-}
-
-/* ---- Address: add button (plain icon + text matching design) ---- */
-.tno-addr-add-btn {
+/* ---- Addresses ---- */
+.tno-acc-page .tno-addr-add-btn {
 	display: inline-flex;
 	align-items: center;
 	gap: 8px;
-	height: 36px;
-	padding: 0 4px;
-	border: 0;
-	background: transparent;
-	color: #374151;
-	font-family: inherit;
-	font-size: 13px;
-	font-weight: 600;
-	cursor: pointer;
-	transition: color 0.18s ease;
+	font-size: 16px;
+	font-weight: 500;
+	line-height: 32px;
 }
 
-.tno-addr-add-btn:hover {
-	color: #111827;
-}
-
-/* ---- Address List Single Outer Card ---- */
 .tno-addr-list-card {
-	padding: 0 24px;
-}
-
-.tno-addr-item {
-	padding: 22px 0;
-	border-bottom: 1px solid #f1f3f6;
 	display: flex;
 	flex-direction: column;
-	gap: 14px;
+	gap: 64px;
 }
 
-.tno-addr-item:last-child {
-	border-bottom: 0;
-}
-
-/* Row 1: Pin + Address Text | Default Toggle */
-.tno-addr-item-top {
+.tno-addr-item-top,
+.tno-addr-item-bottom {
 	display: flex;
-	align-items: center;
+	align-items: flex-start;
 	justify-content: space-between;
 	gap: 16px;
 }
+
+.tno-addr-item-bottom { margin-top: 24px; }
 
 .tno-addr-item-location {
 	display: flex;
 	align-items: center;
-	gap: 12px;
+	gap: 16px;
 	min-width: 0;
-	flex: 1;
 }
 
 .tno-addr-pin-icon {
-	flex-shrink: 0;
-	width: 30px;
-	height: 30px;
+	display: grid;
+	place-items: center;
+	flex: none;
+	width: 56px;
+	height: 56px;
 	border-radius: 50%;
-	background: #f5f6f8;
-	color: #111827;
+	background: var(--tno-acc-bg);
+}
+
+.tno-addr-pin-icon.is-default { color: var(--tno-acc-green); }
+
+.tno-acc-page .tno-addr-default-btn {
 	display: inline-flex;
 	align-items: center;
-	justify-content: center;
-}
-
-.tno-addr-pin-icon.is-default {
-	background: #e9f9f1;
-	color: #10b981;
-}
-
-.tno-addr-text {
-	margin: 0;
-	font-size: 13px;
-	font-weight: 600;
-	color: #1f2937;
-	line-height: 1.7;
-}
-
-.tno-addr-default-btn {
-	flex-shrink: 0;
-	display: inline-flex;
-	align-items: center;
+	flex: none;
 	gap: 8px;
 	height: 32px;
-	padding: 0 12px;
-	border: 0;
+	padding: 0 8px 0 12px;
 	border-radius: 999px;
-	background: transparent;
-	color: #9ca3af;
-	font-family: inherit;
-	font-size: 11.5px;
-	font-weight: 600;
-	cursor: pointer;
-	transition: background-color 0.18s ease, color 0.18s ease;
+	font-size: 14px;
+	line-height: 28px;
 }
 
-.tno-addr-default-btn:hover {
-	color: #4b5563;
-}
-
-.tno-addr-default-btn.is-active {
-	background: #f5f6f8;
-	color: #1f2937;
-	cursor: default;
-}
+.tno-acc-page .tno-addr-default-btn.is-active { background: var(--tno-acc-bg); }
 
 .tno-addr-default-circle {
-	width: 16px;
-	height: 16px;
+	display: grid;
+	place-items: center;
+	width: 20px;
+	height: 20px;
+	border: 1.5px solid var(--tno-acc-line);
 	border-radius: 50%;
-	border: 1.5px solid #e5e7eb;
-	background: #ffffff;
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	flex-shrink: 0;
+	background: #fff;
+	color: var(--tno-acc-green);
 }
 
-.tno-addr-default-btn.is-active .tno-addr-default-circle {
-	border-color: #10b981;
-	background: #10b981;
-}
-
-/* Row 2: Metadata Chips | Edit Button */
-.tno-addr-item-bottom {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 16px;
-	padding-right: 42px;
-}
+.is-active > .tno-addr-default-circle { border: 0; }
+.tno-addr-default-circle .tno-acc-icon { width: 24px; height: 24px; margin: -2px; }
 
 .tno-addr-meta-chips {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 8px 10px;
+	gap: 11px;
 }
 
 .tno-addr-chip {
 	display: inline-flex;
 	align-items: center;
-	gap: 4px;
-	height: 30px;
-	padding: 0 14px;
-	border: 0;
+	gap: 3px;
+	height: 32px;
+	padding: 0 16px;
 	border-radius: 999px;
-	background: #f5f6f8;
-	font-size: 11.5px;
-	color: #1f2937;
-	font-weight: 500;
+	background: var(--tno-acc-bg);
+	font-size: 12px;
+	line-height: 24px;
 }
 
-.tno-addr-chip-lbl {
-	color: #6b7280;
-	font-weight: 500;
-}
-
-.tno-addr-edit-btn {
-	flex-shrink: 0;
+.tno-acc-page .tno-addr-edit-btn {
 	display: inline-flex;
 	align-items: center;
-	gap: 6px;
+	flex: none;
+	gap: 8px;
 	height: 32px;
-	padding: 0 8px;
-	border: 0;
-	background: transparent;
-	color: #374151;
-	font-family: inherit;
+	padding: 0 16px;
+	border-radius: 999px;
 	font-size: 12px;
-	font-weight: 600;
-	cursor: pointer;
-	transition: color 0.18s ease;
+	font-weight: 500;
 }
 
-.tno-addr-edit-btn:hover {
-	color: #111827;
-}
+.tno-acc-page .tno-addr-edit-btn:hover { background: var(--tno-acc-bg); }
 
-/* --------------------------------------------------------------------------
-   Modals (Review Modal & Address Modal)
-   -------------------------------------------------------------------------- */
+/* ---- Dialogs ---- */
 .tno-acc-modal-backdrop {
 	position: fixed;
+	z-index: 100050;
 	inset: 0;
-	z-index: 9995;
-	background: rgba(15, 23, 42, 0.45);
-	backdrop-filter: blur(4px);
 	display: flex;
-	align-items: center;
-	justify-content: center;
-	padding: 20px;
-}
-
-.tno-acc-modal-backdrop[hidden] {
-	display: none;
-}
-
-.tno-acc-modal {
-	width: 100%;
-	max-width: 540px;
-	max-height: 90vh;
 	overflow-y: auto;
-	background: #ffffff;
-	border-radius: 20px;
-	padding: 24px 28px;
-	box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22);
+	padding: 24px;
+	background: rgba(0, 0, 0, .5);
+	-webkit-backdrop-filter: blur(4px);
+	backdrop-filter: blur(4px);
 }
 
-.tno-acc-modal--wide {
-	max-width: 640px;
-	padding: 26px 30px 28px;
+.tno-acc-modal,
+.tno-logout-modal,
+.tno-rev-success-modal {
+	width: 100%;
+	max-width: 602px;
+	margin: auto;
+	border-radius: 16px;
+	background: #fff;
 }
+
+.tno-acc-modal { padding: 24px; }
+.tno-acc-modal--wide { max-width: 700px; }
 
 .tno-acc-modal-head {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
-	margin-bottom: 22px;
 }
 
 .tno-acc-modal-head h2 {
-	margin: 0;
-	font-size: 15px;
+	font-size: 18px;
 	font-weight: 800;
-	color: #111827;
+	line-height: 36px;
 }
 
-.tno-acc-modal-close {
-	width: 32px;
-	height: 32px;
-	border: 0;
-	background: transparent;
-	color: #1f2937;
-	border-radius: 8px;
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
+.tno-acc-modal-close span { display: none; }
+
+.tno-acc-field {
+	display: flex;
+	flex-direction: column;
+}
+
+.tno-acc-field label { font-weight: 500; }
+
+.tno-acc-page .tno-acc-field :is(input, select, textarea) {
+	width: 100%;
+	height: 44px;
+	margin: 0;
+	padding: 0 16px;
+	border: 1px solid var(--tno-acc-line);
+	border-radius: 999px;
+	outline: 0;
+	background-color: #fff;
+	box-shadow: none;
+	font-size: 14px;
+	line-height: 24px;
+	transition: border-color .18s;
+}
+
+.tno-acc-page .tno-acc-field textarea {
+	height: 126px;
+	padding: 16px;
+	border-radius: 16px;
+	resize: none;
+}
+
+.tno-acc-page .tno-acc-field select {
+	padding-left: 40px;
+	-webkit-appearance: none;
+	appearance: none;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256' fill='%23212121'%3E%3Cpath d='M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z'/%3E%3C/svg%3E");
+	background-position: left 16px center;
+	background-repeat: no-repeat;
+	background-size: 16px;
 	cursor: pointer;
 }
 
-.tno-acc-modal-close:hover {
-	background: #f3f4f6;
+.tno-acc-page .tno-acc-field select:disabled { opacity: 1; cursor: default; }
+.tno-acc-page .tno-acc-field select:is(:disabled, :invalid) { color: var(--tno-acc-muted); font-size: 12px; }
+.tno-acc-page .tno-acc-field option { color: var(--tno-acc-ink); font-size: 14px; }
+.tno-acc-page .tno-acc-field :is(input, select, textarea):focus { border-color: var(--tno-acc-ink); }
+.tno-acc-page .tno-acc-field .is-invalid { border-color: var(--tno-acc-red); }
+
+.tno-acc-page :is(input, textarea)::placeholder {
+	color: var(--tno-acc-muted);
+	font-size: 12px;
+	opacity: 1;
+}
+
+.tno-addr-form {
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+	margin-top: 32px;
+	padding-top: 32px;
+	border-top: 1px solid var(--tno-acc-line);
+}
+
+.tno-addr-form-grid {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 16px;
+}
+
+.tno-addr-label-row {
+	display: flex;
+	justify-content: space-between;
+	margin-bottom: 4px;
+}
+
+.tno-req-tag {
+	color: var(--tno-acc-muted);
+	font-weight: 500;
+}
+
+.tno-addr-postcode-error {
+	margin-top: 4px;
+	color: var(--tno-acc-red);
+	font-size: 12px;
+	line-height: 24px;
+}
+
+.tno-modal-feedback:empty { display: none; }
+.tno-modal-feedback { font-size: 12px; font-weight: 500; line-height: 24px; }
+.tno-modal-feedback.is-error { color: var(--tno-acc-red); }
+.tno-modal-feedback.is-success { color: var(--tno-acc-green); }
+
+.tno-addr-modal-foot {
+	display: flex;
+	flex-direction: row-reverse;
+	align-items: center;
+	justify-content: space-between;
+	margin-top: 4px;
+}
+
+.tno-acc-page .tno-addr-submit-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	width: 220px;
+	height: 48px;
+	border-radius: 999px;
+	background: var(--tno-acc-dark);
+	color: #fff;
+	font-size: 14px;
+	font-weight: 500;
+}
+
+.tno-acc-page .tno-addr-submit-btn:disabled { background: #cfcfcf; cursor: default; }
+.tno-acc-page .tno-addr-modal-delete { color: var(--tno-acc-sale); font-size: 14px; font-weight: 500; }
+
+/* Review dialog */
+.tno-review-form {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	margin-top: 40px;
 }
 
 .tno-rev-product-preview {
 	display: flex;
 	align-items: center;
-	gap: 14px;
-	margin-bottom: 22px;
+	gap: 16px;
+	margin-bottom: 16px;
 }
 
 .tno-rev-thumb-box {
-	width: 60px;
-	height: 60px;
-	border-radius: 12px;
-	border: 1px solid #f1f3f7;
-	padding: 6px;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	flex-shrink: 0;
+	display: grid;
+	place-items: center;
+	flex: none;
+	width: 107px;
+	height: 84px;
+	border-radius: 8px;
+	background: #f5f5f5;
 }
 
 .tno-rev-thumb-box img {
-	max-width: 100%;
-	max-height: 100%;
+	width: 62px;
+	height: 62px;
 	object-fit: contain;
+	mix-blend-mode: multiply;
 }
 
 .tno-rev-product-title {
-	margin: 0 0 8px;
-	font-size: 13px;
-	font-weight: 700;
-	color: #111827;
-	line-height: 1.5;
+	font-size: 16px;
+	font-weight: 500;
+	line-height: 32px;
 }
 
 .tno-rev-rating-row {
 	display: flex;
+	flex-wrap: wrap;
 	align-items: center;
-	gap: 10px;
-	font-size: 12px;
-	color: #4b5563;
-}
-
-.tno-rev-stars {
-	display: inline-flex;
-	align-items: center;
-	gap: 4px;
-}
-
-.tno-rev-star {
-	border: 0;
-	background: transparent;
-	padding: 2px;
-	color: #f5b942;
-	cursor: pointer;
-	display: inline-flex;
-	transition: transform 0.12s ease;
-}
-
-.tno-rev-star:hover {
-	transform: scale(1.12);
-}
-
-.tno-rev-star.is-filled svg {
-	fill: #f5b942;
-}
-
-.tno-acc-field {
-	display: flex;
-	flex-direction: column;
-	gap: 8px;
-	margin-bottom: 16px;
-}
-
-.tno-acc-field label {
-	font-size: 12px;
-	font-weight: 600;
-	color: #374151;
-}
-
-.tno-acc-field input,
-.tno-acc-field select,
-.tno-acc-field textarea {
-	width: 100%;
-	border: 1px solid var(--tno-acc-border);
-	border-radius: 12px;
-	padding: 11px 14px;
-	font-family: inherit;
-	font-size: 12.5px;
-	color: var(--tno-acc-text);
-	background: #fcfcfd;
-	outline: none;
-}
-
-.tno-acc-field input:focus,
-.tno-acc-field select:focus,
-.tno-acc-field textarea:focus {
-	border-color: var(--tno-acc-navy);
-	background: #ffffff;
-}
-
-.tno-addr-form-grid {
-	display: grid;
-	grid-template-columns: repeat(2, minmax(0, 1fr));
-	gap: 0 16px;
-}
-
-.tno-addr-label-row {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 8px;
-}
-
-.tno-req-tag {
-	font-size: 11px;
+	gap: 0 8px;
+	margin-top: 8px;
 	font-weight: 500;
-	color: #9ca3af;
 }
 
-.tno-addr-field input,
-.tno-addr-field select {
-	height: 44px;
-	padding: 0 16px;
-	border-radius: 999px;
-	background: #ffffff;
-	border: 1px solid #e5e7eb;
+.tno-rev-stars,
+.tno-rev-card-stars {
+	display: flex;
+	color: var(--tno-acc-star);
 }
 
-.tno-addr-field select {
-	cursor: pointer;
-	appearance: none;
-	-webkit-appearance: none;
-	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
-	background-repeat: no-repeat;
-	background-position: left 14px center;
-	padding-left: 36px;
-}
+.tno-acc-page :is(.tno-rev-star, .tno-rev-card-star) { color: var(--tno-acc-star); }
+:is(.tno-rev-star, .tno-rev-card-star):not(.is-filled) .is-full,
+:is(.tno-rev-star, .tno-rev-card-star).is-filled .is-line { display: none; }
 
-.tno-addr-field select:disabled {
-	background-color: #fafafa;
-	color: #9ca3af;
-	cursor: not-allowed;
-}
+.tno-review-form .tno-acc-field textarea { height: 168px; }
+.tno-review-form .tno-acc-field label { margin-bottom: 4px; }
 
-.tno-addr-field textarea {
-	border-radius: 14px;
-	padding: 12px 16px;
-	background: #ffffff;
-	border: 1px solid #e5e7eb;
-	resize: vertical;
-	min-height: 98px;
-}
-
-.tno-addr-field input.is-invalid,
-.tno-addr-field select.is-invalid,
-.tno-addr-field textarea.is-invalid {
-	border-color: var(--tno-acc-red) !important;
-}
-
-.tno-modal-feedback {
+.tno-rev-terms {
+	color: var(--tno-acc-muted);
 	font-size: 12px;
-	min-height: 18px;
-	margin-bottom: 6px;
+	line-height: 24px;
+	text-align: center;
 }
 
-.tno-modal-feedback.is-error {
-	color: var(--tno-acc-red);
+.tno-rev-terms a { color: var(--tno-acc-navy); font-weight: 700; }
+
+/* Confirmation dialogs: tinted strip with the icon sitting on its edge */
+.tno-logout-modal { max-width: 492px; overflow: hidden; }
+.tno-rev-success-modal { max-width: 468px; overflow: hidden; }
+
+.tno-logout-modal-head,
+.tno-rev-success-head {
+	display: flex;
+	justify-content: center;
+	height: 92px;
+	padding-top: 42px;
+	border-bottom: 1px solid var(--tno-acc-sale);
+	background: #fceceb;
+	color: var(--tno-acc-sale);
 }
 
-.tno-modal-feedback.is-success {
+.tno-rev-success-head {
+	border-color: var(--tno-acc-green);
+	background: #ebfbf6;
 	color: var(--tno-acc-green);
 }
 
-/* Postcode inline error */
-.tno-addr-postcode-error {
-	font-size: 11.5px;
-	color: var(--tno-acc-red);
-	margin-top: 2px;
+.tno-logout-icon-ring,
+.tno-rev-success-ring {
+	display: grid;
+	place-items: center;
+	width: 88px;
+	height: 88px;
+	border: 1px solid currentColor;
+	border-radius: 50%;
+	background: #fff;
 }
 
-.tno-addr-postcode-error[hidden] {
-	display: none;
-}
-
-/* Modal footer row: right-aligned pill button */
-.tno-addr-modal-foot {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 12px;
-	margin-top: 4px;
-}
-
-.tno-addr-submit-btn {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	gap: 10px;
-	min-width: 174px;
-	height: 44px;
-	padding: 0 24px;
-	border: 0;
-	border-radius: 999px;
-	background: #141414;
-	color: #ffffff;
-	font-family: inherit;
-	font-size: 13px;
-	font-weight: 600;
-	cursor: pointer;
-	transition: background-color 0.2s ease, opacity 0.2s ease;
-}
-
-.tno-addr-submit-btn:hover:not(:disabled) {
-	background: #000000;
-}
-
-.tno-addr-submit-btn:disabled {
-	background: #cccccc;
-	color: #ffffff;
-	cursor: not-allowed;
-	opacity: 1;
-}
-
-.tno-addr-modal-delete {
-	border: 0;
-	background: transparent;
-	color: var(--tno-acc-red);
-	font-family: inherit;
-	font-size: 12.5px;
-	font-weight: 600;
-	cursor: pointer;
-	padding: 6px 10px;
-}
-
-.tno-addr-modal-delete[hidden] {
-	display: none;
-}
-
-.tno-rev-terms {
-	margin: 14px 0 0;
+.tno-logout-modal-body,
+.tno-rev-success-body {
+	padding: 54px 18px 21px;
 	text-align: center;
-	font-size: 11.5px;
+}
+
+.tno-logout-modal-body h2,
+.tno-rev-success-body h2 {
+	font-size: 18px;
+	font-weight: 800;
+	line-height: 36px;
+}
+
+.tno-logout-modal-body p,
+.tno-rev-success-body p {
+	max-width: 361px;
+	margin: 7px auto 0;
 	color: var(--tno-acc-muted);
 }
 
-.tno-rev-terms a {
-	color: #111827;
-	font-weight: 700;
-	text-decoration: underline;
+.tno-logout-modal-actions {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 16px;
+	margin-top: 36px;
 }
 
-/* --------------------------------------------------------------------------
-   Customer Club (باشگاه مشتریان)
-   -------------------------------------------------------------------------- */
-.tno-club-shell {
-	background: var(--tno-acc-surface);
-	border: 1px solid var(--tno-acc-border);
-	border-radius: 16px;
-	padding: 20px;
+.tno-acc-page :is(.tno-logout-cancel-btn, .tno-logout-confirm-btn, .tno-rev-success-btn) {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	height: 48px;
+	border: 1px solid var(--tno-acc-line);
+	border-radius: 999px;
+	font-size: 14px;
+	font-weight: 500;
+}
+
+.tno-acc-page .tno-logout-confirm-btn {
+	border-color: var(--tno-acc-sale);
+	background: var(--tno-acc-sale);
+	color: #fff;
+	font-size: 16px;
+}
+
+.tno-acc-page .tno-rev-success-btn {
+	gap: 4px;
+	width: 100%;
+	margin-top: 92px;
+	font-size: 16px;
+}
+
+/* ---- Reviews and questions ---- */
+.tno-rev-tabs {
+	display: flex;
+	gap: 24px;
+	margin-bottom: 32px;
+}
+
+.tno-acc-page .tno-rev-tab {
+	flex: none;
+	width: 192px;
+	height: 48px;
+	border: 1px solid var(--tno-acc-line);
+	border-radius: 999px;
+	font-size: 14px;
+	font-weight: 500;
+	white-space: nowrap;
+}
+
+.tno-acc-page .tno-rev-tab.is-active {
+	border-color: var(--tno-acc-red);
+	font-weight: 700;
+}
+
+.tno-rev-pending-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+	gap: 12px;
+}
+
+.tno-rev-pending-card,
+.tno-rev-history-card {
 	display: flex;
 	flex-direction: column;
-	gap: 18px;
+	min-height: 226px;
+	padding: 15px;
+	border: 1px solid var(--tno-acc-line);
+	border-radius: 16px;
 }
 
-.tno-club-balance-banner {
+.tno-rev-card-prod {
+	display: flex;
+	gap: 9px;
+}
+
+.tno-rev-card-thumb {
+	display: grid;
+	place-items: center;
+	flex: none;
+	width: 76px;
+	height: 76px;
+	border-radius: 8px;
+	background: #f5f5f5;
+}
+
+.tno-rev-card-thumb img {
+	width: 60px;
+	height: 60px;
+	object-fit: contain;
+	mix-blend-mode: multiply;
+}
+
+.tno-rev-card-title {
+	display: -webkit-box;
+	overflow: hidden;
+	max-height: 64px;
+	margin-top: -4px !important;
+	font-size: 14px;
+	font-weight: 500;
+	line-height: 32px;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+}
+
+.tno-rev-card-rate-row {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
-	gap: 16px;
-	background: linear-gradient(270deg, #fff2f4 0%, #fde7ea 100%);
-	border-radius: 14px;
-	padding: 20px 26px;
+	margin: 20px 0 11px;
+	font-weight: 500;
+	line-height: 32px;
 }
 
-.tno-club-balance-copy {
+.tno-acc-page .tno-rev-card-btn {
+	width: 100%;
+	height: 48px;
+	margin-top: auto;
+	background: var(--tno-acc-dark);
+	font-size: 16px;
+}
+
+.tno-rev-history-grid {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 32px 12px;
+}
+
+.tno-rev-history-card { padding: 19px; }
+.tno-rev-history-card .tno-rev-card-prod { gap: 12px; }
+.tno-rev-history-card .tno-rev-card-title { font-weight: 700; }
+
+.tno-acc-page .tno-rev-history-text {
+	margin: 10px 0 8px;
+	color: #000;
+	font-weight: 500;
+	line-height: 32px;
+	overflow-wrap: anywhere;
+}
+
+.tno-rev-answer-box {
+	margin-bottom: 12px;
+	padding: 8px 12px;
+	border-radius: 8px;
+	background: var(--tno-acc-bg);
+}
+
+.tno-rev-answer-box strong { font-weight: 700; }
+
+.tno-rev-history-foot {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	margin-top: auto;
+}
+
+.tno-rev-history-date { color: var(--tno-acc-muted); font-size: 12px; }
+
+.tno-rev-empty,
+.tno-club-empty-text {
+	padding: 48px 0;
+	color: var(--tno-acc-muted);
+	text-align: center;
+}
+
+/* ---- Wishlist and recently viewed ---- */
+.tno-acc-prod-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, 237px);
+	gap: 12px;
+}
+
+.tno-acc-prod-card {
+	position: relative;
 	display: flex;
 	flex-direction: column;
-	gap: 6px;
+	padding: 11px;
+	border: 1px solid var(--tno-acc-line);
+	border-radius: 12px;
 }
 
-.tno-club-balance-title {
-	margin: 0;
-	font-size: 14px;
-	font-weight: 800;
-	color: #111827;
+.tno-acc-prod-top {
+	position: absolute;
+	z-index: 1;
+	top: 11px;
+	right: 11px;
+	left: 11px;
 }
+
+.tno-acc-prod-top .tno-product-label-list { position: static; }
+
+.tno-acc-prod-top .tno-product-label {
+	height: 28px;
+	padding: 0 4px 0 6px;
+	color: var(--tno-acc-ink);
+	background: var(--tno-label-bg, var(--tno-acc-pink));
+	font-size: 14px;
+	font-weight: 500;
+}
+
+.tno-acc-prod-top .tno-label-icon--dot {
+	display: flex;
+	width: 6px;
+	height: 6px;
+	background: none;
+}
+
+.tno-acc-prod-thumb img {
+	display: block;
+	width: 100%;
+	height: 160px;
+	border-radius: 8px;
+	object-fit: contain;
+}
+
+.tno-acc-prod-title {
+	display: -webkit-box;
+	overflow: hidden;
+	height: 64px;
+	margin-top: 12px !important;
+	font-size: 16px;
+	font-weight: 700;
+	line-height: 32px;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+}
+
+.tno-acc-prod-price-row {
+	display: flex;
+	flex-direction: row;
+	align-items: flex-end;
+	justify-content: space-between;
+	min-height: 48px;
+	margin: 2px 0 19px;
+}
+
+.tno-acc-prod-prices {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	margin-right: auto;
+}
+
+.tno-acc-prod-old-price {
+	color: #292c2d;
+	font-weight: 700;
+	line-height: 22px;
+	text-decoration: line-through;
+}
+
+.tno-acc-prod-cur-price {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	color: #28292c;
+	line-height: 26px;
+}
+
+.tno-acc-prod-cur-price strong { font-size: 20px; font-weight: 800; }
+.tno-acc-prod-cur-price small { font-size: 12px; font-weight: 700; }
+.tno-acc-prod-discount { margin-bottom: 3px; font-weight: 700; order: -1; }
+
+.tno-acc-prod-actions {
+	display: flex;
+	flex-direction: row-reverse;
+	align-items: center;
+	gap: 15px;
+	margin-top: auto;
+}
+
+.tno-acc-page .tno-acc-prod-cart-btn {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex: 1;
+	height: 44px;
+	border-radius: 999px;
+	background: var(--tno-acc-navy);
+	color: #fff;
+	font-size: 16px;
+	font-weight: 500;
+	white-space: nowrap;
+	transition: background-color .18s;
+}
+
+.tno-acc-page .tno-acc-prod-cart-btn:hover { background: #02307d; }
+.tno-acc-page .tno-acc-prod-cart-btn.is-added { background: #0f7f5a; font-size: 14px; }
+.tno-acc-page .tno-acc-prod-cart-btn.is-disabled { background: var(--tno-acc-bg); color: var(--tno-acc-muted); cursor: default; }
+
+.tno-acc-page .tno-acc-prod-del-btn {
+	display: grid;
+	place-items: center;
+	flex: none;
+	width: 44px;
+	height: 44px;
+	border-radius: 50%;
+	background: var(--tno-acc-bg);
+}
+
+.tno-acc-page .tno-acc-prod-del-btn:hover { color: var(--tno-acc-red); }
+
+/* ---- Customer club ---- */
+.tno-club-shell {
+	display: flex;
+	flex-direction: column;
+	gap: 32px;
+	padding: 24px;
+	border-radius: 16px;
+	background: #fff;
+}
+
+.tno-club-balance-banner { padding: 0 24px 0 20px; }
+.tno-club-balance-banner .tno-acc-icon { width: 48px; height: 48px; }
 
 .tno-club-balance-meta {
 	display: flex;
-	align-items: center;
 	flex-wrap: wrap;
-	gap: 8px;
+	gap: 0 8px;
 }
 
-.tno-club-balance-value {
-	font-size: 12.5px;
-	font-weight: 600;
-	color: #374151;
+.tno-club-balance-value { font-weight: 700; }
+.tno-club-pending-note { color: var(--tno-acc-muted); font-size: 12px; }
+
+.tno-club-feedback,
+.tno-edit-account-feedback {
+	padding: 8px 16px;
+	border-radius: 8px;
+	background: #edfcf7;
+	color: #0f7f5a;
+	font-weight: 500;
 }
 
-.tno-club-pending-note {
-	font-size: 11.5px;
-	color: #d97706;
-	font-weight: 600;
-}
+.tno-club-feedback { margin: -8px 0; }
 
-.tno-club-balance-icon {
-	flex-shrink: 0;
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-}
-
-.tno-club-feedback {
-	padding: 12px 16px;
-	border-radius: 12px;
-	font-size: 12.5px;
-	font-weight: 600;
-}
-
-.tno-club-feedback.is-success {
-	background: #e6f8f1;
-	color: #047857;
-	border: 1px solid #a7f3d0;
-}
-
-.tno-club-feedback.is-error {
-	background: #ffeef0;
-	color: var(--tno-acc-red);
-	border: 1px solid #fecdd3;
-}
+:is(.tno-club-feedback, .tno-edit-account-feedback).is-error { background: #fceceb; color: #b3261e; }
 
 .tno-club-card {
-	background: #ffffff;
-	border: 1px solid var(--tno-acc-border);
-	border-radius: 14px;
-	padding: 20px 22px;
+	padding: 23px;
+	border: 1px solid var(--tno-acc-line);
+	border-radius: 16px;
 }
 
 .tno-club-card .tno-acc-card-title {
-	margin-bottom: 16px;
+	margin-bottom: 24px;
+	font-size: 20px;
+	font-weight: 800;
 }
 
 .tno-club-tiers-grid {
 	display: grid;
 	grid-template-columns: repeat(3, minmax(0, 1fr));
-	gap: 16px;
+	gap: 12px;
 }
 
 .tno-club-tier {
-	border: 1px solid var(--tno-acc-border);
-	border-radius: 14px;
-	padding: 12px;
-	background: #ffffff;
 	display: flex;
 	flex-direction: column;
+	overflow: hidden;
+	border-radius: 16px;
+	box-shadow: inset 0 0 0 1px var(--tno-acc-line);
 }
 
 .tno-club-tier-banner {
-	height: 118px;
-	border-radius: 10px;
 	position: relative;
-	overflow: hidden;
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
-	padding: 0 16px;
+	height: 160px;
+	padding: 0 20px 0 8px;
 }
 
-.tno-club-tier-banner--dark {
-	background: radial-gradient(circle at 26% 52%, #a6111f 0%, #3d070e 54%, #0d0a0f 100%);
-	color: #ffffff;
-}
-
-.tno-club-tier-banner--blue {
-	background: linear-gradient(135deg, #dcf1fd 0%, #bfe7fc 100%);
-	color: #111827;
-}
-
-.tno-club-tier-banner--pink {
-	background: linear-gradient(135deg, #ffe5ea 0%, #ffc8d3 100%);
-	color: #111827;
-}
+.tno-club-tier-banner--dark { background: radial-gradient(circle at 30% 60%, #5b0d1c 0, #0a1734 48%, #040d24 100%); color: #fff; }
+.tno-club-tier-banner--blue { background: linear-gradient(90deg, #a7dcf6, #bfe9fb); color: var(--tno-acc-navy); }
+.tno-club-tier-banner--pink { background: linear-gradient(90deg, #f8b9c0, #f9c9ce); color: #a30d1d; }
 
 .tno-club-tier-custom-img {
 	position: absolute;
@@ -1439,1189 +1491,462 @@
 
 .tno-club-tier-banner-pts {
 	position: relative;
-	z-index: 2;
-	font-size: 16px;
+	font-size: 24px;
 	font-weight: 800;
+	line-height: 32px;
 	white-space: nowrap;
 }
 
-.tno-club-tier-art {
-	width: 124px;
-	height: 98px;
-	flex-shrink: 0;
-	position: relative;
-	z-index: 1;
-	margin-left: -6px;
-}
-
-.tno-club-tier-art svg {
-	width: 100%;
-	height: 100%;
-	display: block;
-}
+.tno-club-tier-art { flex: 0 1 154px; }
+.tno-club-tier-art svg { display: block; width: 100%; height: auto; }
 
 .tno-club-tier-body {
-	padding: 12px 4px 14px;
 	display: flex;
 	flex-direction: column;
-	gap: 4px;
+	padding: 12px 12px 0;
+	line-height: 32px;
 }
 
-.tno-club-tier-sub {
-	font-size: 11.5px;
-	color: #6b7280;
-	font-weight: 500;
-}
+.tno-club-tier-sub { font-weight: 500; }
+.tno-club-tier-cost { font-weight: 800; }
 
-.tno-club-tier-cost {
-	font-size: 13.5px;
-	font-weight: 800;
-	color: #111827;
-}
-
-.tno-club-tier-btn {
-	margin-top: auto;
-	height: 40px;
-	width: 100%;
-	border: 0;
+.tno-acc-page .tno-club-tier-btn {
+	height: 48px;
+	margin: 12px 12px 16px;
 	border-radius: 999px;
-	background: #f3f4f6;
-	color: #b0b7c3;
-	font-family: inherit;
-	font-size: 12.5px;
-	font-weight: 700;
-	cursor: not-allowed;
-	transition: background-color 0.18s ease, color 0.18s ease, opacity 0.18s ease;
+	background: var(--tno-acc-bg);
+	color: #cfcfcf;
+	font-size: 16px;
+	font-weight: 500;
+	cursor: default;
 }
 
-.tno-club-tier-btn.is-available {
+.tno-acc-page .tno-club-tier-btn.is-available {
 	background: var(--tno-acc-dark);
-	color: #ffffff;
+	color: #fff;
 	cursor: pointer;
 }
 
-.tno-club-tier-btn.is-available:hover {
-	background: #000000;
-}
-
-.tno-club-tier-btn:disabled:not(.is-available) {
-	opacity: 1;
-}
-
-.tno-club-rules-list {
-	list-style: none;
-	margin: 0;
-	padding: 0;
-	display: flex;
-	flex-direction: column;
-	gap: 8px;
-	font-size: 12.5px;
-	color: #374151;
-	line-height: 1.9;
-}
-
-.tno-club-rules-list li {
-	display: flex;
-	align-items: baseline;
-	gap: 6px;
-}
-
-.tno-club-rule-num,
-.tno-club-ledger-num {
-	font-weight: 700;
-	color: #1f2937;
-	flex-shrink: 0;
-}
-
+.tno-club-rules-list,
 .tno-club-ledger-list {
 	display: flex;
 	flex-direction: column;
-	gap: 10px;
+	gap: 4px;
+	font-size: 16px;
+	font-weight: 500;
+	line-height: 32px;
+	list-style: none;
 }
+
+.tno-club-rules-list li,
+.tno-club-ledger-desc {
+	display: flex;
+	gap: 8px;
+	padding: 4px 0;
+	overflow-wrap: anywhere;
+}
+
+.tno-club-rule-num,
+.tno-club-ledger-num { flex: none; font-size: 18px; font-weight: 800; white-space: nowrap; }
 
 .tno-club-ledger-row {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
-	gap: 14px;
-	padding: 4px 0;
+	gap: 16px;
 }
 
-.tno-club-ledger-desc {
-	display: inline-flex;
-	align-items: baseline;
-	gap: 6px;
-	font-size: 12.5px;
-	color: #374151;
-	line-height: 1.7;
-}
-
-.tno-club-pts-pill {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	padding: 4px 12px;
-	border-radius: 8px;
-	font-size: 11.5px;
-	font-weight: 700;
-	white-space: nowrap;
-	flex-shrink: 0;
-}
-
-.tno-club-pts-pill--green {
-	background: #e6f8f1;
-	color: var(--tno-acc-green);
-}
-
-.tno-club-pts-pill--red {
-	background: #ffeef0;
-	color: var(--tno-acc-red);
-}
-
-.tno-club-pts-pill--amber {
-	background: #fff6e5;
-	color: #d97706;
-}
-
-.tno-club-pts-pill--muted {
-	background: #f3f4f6;
-	color: #6b7280;
-}
-
-.tno-club-empty-text {
-	margin: 0;
-	font-size: 12.5px;
-	color: #6b7280;
-}
+.tno-club-ledger-list .tno-club-empty-text,
+.tno-club-coupons-list .tno-club-empty-text,
+.tno-club-card .tno-club-empty-text { padding: 0; font-size: 14px; font-weight: 400; text-align: right; }
 
 .tno-club-coupons-list {
-	display: flex;
-	flex-direction: column;
+	display: grid;
+	grid-template-columns: 1fr 1fr;
 	gap: 12px;
+	margin-top: -8px;
 }
 
 .tno-club-coupon-row {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
-	gap: 14px;
-	padding: 12px 16px;
-	border: 1px solid #f1f3f7;
-	border-radius: 12px;
-	background: #fcfcfd;
-}
-
-.tno-club-coupon-info {
-	display: flex;
-	flex-direction: column;
-	gap: 4px;
-}
-
-.tno-club-coupon-title {
-	font-size: 13px;
-	font-weight: 700;
-	color: #111827;
-}
-
-.tno-club-coupon-exp {
-	font-size: 11.5px;
-	color: var(--tno-acc-muted);
-}
-
-.tno-club-coupon-actions {
-	display: flex;
-	align-items: center;
-	gap: 10px;
-	flex-wrap: wrap;
-}
-
-.tno-club-code-pill {
-	display: inline-flex;
-	align-items: center;
 	gap: 8px;
-	padding: 6px 12px;
-	border: 1px dashed #cbd5e1;
+	height: 60px;
+	padding: 0 16px;
+	border: 1.5px dashed var(--tno-acc-navy);
+	border-radius: 12px;
+}
+
+.tno-club-coupon-row.is-inactive { border-color: #cfcfcf; color: var(--tno-acc-muted); }
+.tno-club-coupon-code { font-size: 16px; font-weight: 700; direction: ltr; }
+.tno-club-coupon-exp { font-size: 16px; font-weight: 500; }
+.tno-club-coupon-row > * { white-space: nowrap; }
+.tno-club-coupons-list > .tno-club-empty-text { grid-column: 1 / -1; margin-top: 8px; }
+
+.tno-acc-page .tno-club-copy-btn {
+	flex: none;
+	height: 28px;
+	padding: 0 14px;
 	border-radius: 8px;
-	background: #ffffff;
-	color: #111827;
-	font-family: inherit;
+	background: var(--tno-acc-navy);
+	color: #fff;
 	font-size: 12px;
-	font-weight: 800;
-	cursor: pointer;
-	transition: border-color 0.18s ease, background-color 0.18s ease;
+	font-weight: 500;
+	line-height: 24px;
 }
 
-.tno-club-code-pill:hover {
-	border-color: var(--tno-acc-navy);
-	background: #f8fafc;
-}
-
-/* --------------------------------------------------------------------------
-   Edit Account Details (اطلاعات حساب کاربری)
-   -------------------------------------------------------------------------- */
-.tno-edit-account-card {
-	padding: 28px 28px 26px;
-}
+/* ---- Account details ---- */
+.tno-edit-account-card { padding: 23px; border: 1px solid var(--tno-acc-line); }
 
 .tno-edit-account-grid {
 	display: grid;
 	grid-template-columns: repeat(3, minmax(0, 1fr));
-	gap: 22px 20px;
+	gap: 32px 24px;
 }
 
 .tno-acc-pill-field {
 	display: flex;
 	flex-direction: column;
-	gap: 10px;
+	gap: 8px;
 }
 
-.tno-acc-pill-field label {
-	font-size: 13px;
-	font-weight: 600;
-	color: #374151;
-	padding-right: 4px;
-}
+.tno-acc-pill-field label { font-weight: 500; line-height: 24px; }
+.tno-acc-pill-input { position: relative; display: block; }
 
-.tno-acc-pill-field input {
+.tno-acc-page .tno-acc-pill-input input {
 	width: 100%;
-	height: 48px;
-	border: 1.5px solid transparent;
+	height: 44px;
+	margin: 0;
+	padding: 0 16px 0 44px;
+	border: 1px solid var(--tno-acc-bg);
 	border-radius: 999px;
-	background: #f5f6f8;
-	padding: 0 20px;
-	font-family: inherit;
-	font-size: 13px;
-	font-weight: 500;
-	color: #111827;
+	outline: 0;
+	background: var(--tno-acc-bg);
+	box-shadow: none;
+	color: var(--tno-acc-muted);
+	font-size: 14px;
+	line-height: 28px;
 	text-align: right;
-	outline: none;
-	transition: border-color 0.18s ease, background-color 0.18s ease;
+	transition: background-color .18s, border-color .18s;
 }
 
-.tno-acc-pill-field input::placeholder {
-	color: #9ca3af;
+.tno-acc-page .tno-acc-pill-input input::placeholder { font-size: 14px; }
+
+.tno-acc-page .tno-acc-pill-input input:focus {
+	border-color: var(--tno-acc-ink);
+	background: #fff;
+	color: var(--tno-acc-ink);
+	font-weight: 500;
 }
 
-.tno-acc-pill-field input:focus {
-	background: #ffffff;
-	border-color: var(--tno-acc-dark);
+.tno-acc-pill-input .tno-acc-icon {
+	position: absolute;
+	top: 14px;
+	left: 16px;
+	pointer-events: none;
 }
 
-.tno-edit-account-feedback {
-	margin-top: 18px;
-	padding: 11px 16px;
-	border-radius: 12px;
-	font-size: 12.5px;
-	font-weight: 600;
-}
-
-.tno-edit-account-feedback.is-success {
-	background: #e6f8f1;
-	color: #047857;
-	border: 1px solid #a7f3d0;
-}
-
-.tno-edit-account-feedback.is-error {
-	background: #ffeef0;
-	color: var(--tno-acc-red);
-	border: 1px solid #fecdd3;
-}
+.tno-acc-pill-input input:focus + .tno-acc-icon { display: none; }
+.tno-edit-account-feedback { margin-top: 24px; }
 
 .tno-edit-account-actions {
 	display: flex;
-	align-items: center;
 	justify-content: flex-end;
-	margin-top: 28px;
+	margin-top: 24px;
 }
 
-.tno-acc-save-pill-btn {
+.tno-acc-page .tno-acc-save-pill-btn {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
 	gap: 8px;
-	height: 46px;
-	padding: 0 26px;
-	border: 0;
+	height: 44px;
+	padding: 0 21px;
 	border-radius: 999px;
 	background: var(--tno-acc-dark);
-	color: #ffffff;
-	font-family: inherit;
-	font-size: 13px;
-	font-weight: 600;
-	cursor: pointer;
-	transition: background-color 0.18s ease, opacity 0.18s ease;
-}
-
-.tno-acc-save-pill-btn:hover {
-	background: #000000;
-}
-
-.tno-acc-save-pill-btn:disabled {
-	opacity: 0.65;
-	cursor: wait;
-}
-
-/* --------------------------------------------------------------------------
-   Wishlist & Recently Viewed Product Grid
-   -------------------------------------------------------------------------- */
-.tno-acc-prod-section {
-	padding: 20px;
-}
-
-.tno-acc-prod-grid {
-	display: grid;
-	grid-template-columns: repeat(3, minmax(0, 1fr));
-	gap: 16px;
-}
-
-.tno-acc-prod-card {
-	background: #ffffff;
-	border: 1px solid var(--tno-acc-border);
-	border-radius: 14px;
-	padding: 14px;
-	display: flex;
-	flex-direction: column;
-	transition: border-color 0.18s ease, box-shadow 0.18s ease;
-}
-
-.tno-acc-prod-card:hover {
-	border-color: #dce2ec;
-	box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
-}
-
-.tno-acc-prod-top {
-	min-height: 26px;
-	display: flex;
-	align-items: center;
-	justify-content: flex-start;
-	margin-bottom: 6px;
-}
-
-.tno-acc-prod-badge {
-	display: inline-flex;
-	align-items: center;
-	gap: 6px;
-	padding: 4px 10px;
-	border-radius: 999px;
-	font-size: 11px;
-	font-weight: 700;
-	line-height: 1.3;
-}
-
-.tno-acc-prod-badge--pink {
-	background: #ffeef0;
-	color: #e63946;
-}
-
-.tno-acc-prod-badge--blue {
-	background: #e8f4ff;
-	color: #2c88ef;
-}
-
-.tno-acc-prod-badge-dot {
-	width: 5px;
-	height: 5px;
-	border-radius: 50%;
-	background: currentColor;
-	flex-shrink: 0;
-}
-
-.tno-acc-prod-thumb {
-	height: 150px;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	padding: 8px;
-	margin-bottom: 12px;
-	text-decoration: none;
-}
-
-.tno-acc-prod-thumb img {
-	max-width: 100%;
-	max-height: 100%;
-	object-fit: contain;
-	transition: transform 0.2s ease;
-}
-
-.tno-acc-prod-card:hover .tno-acc-prod-thumb img {
-	transform: scale(1.03);
-}
-
-.tno-acc-prod-title {
-	margin: 0 0 14px;
-	font-size: 13px;
-	font-weight: 700;
-	color: #111827;
-	line-height: 1.65;
-	min-height: 43px;
-	display: -webkit-box;
-	-webkit-line-clamp: 2;
-	-webkit-box-orient: vertical;
-	overflow: hidden;
-}
-
-.tno-acc-prod-title a {
-	color: inherit;
-	text-decoration: none;
-}
-
-.tno-acc-prod-title a:hover {
-	color: var(--tno-acc-navy);
-}
-
-.tno-acc-prod-price-row {
-	display: flex;
-	align-items: flex-end;
-	justify-content: space-between;
-	gap: 10px;
-	margin-top: auto;
-	margin-bottom: 14px;
-	min-height: 40px;
-}
-
-.tno-acc-prod-prices {
-	display: flex;
-	flex-direction: column;
-	align-items: flex-start;
-	gap: 2px;
-}
-
-.tno-acc-prod-old-price {
-	font-size: 11px;
-	color: #9ca3af;
-	text-decoration: line-through;
-}
-
-.tno-acc-prod-cur-price {
-	display: inline-flex;
-	align-items: baseline;
-	gap: 4px;
-	font-size: 14.5px;
-	font-weight: 800;
-	color: #111827;
-}
-
-.tno-acc-prod-cur-price small {
-	font-size: 11px;
+	color: #fff;
+	font-size: 14px;
 	font-weight: 500;
-	color: #6b7280;
 }
 
-.tno-acc-prod-discount {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	background: #ef4444;
-	color: #ffffff;
-	font-size: 11px;
-	font-weight: 700;
-	padding: 3px 8px;
-	border-radius: 6px;
-	line-height: 1.2;
-}
-
-.tno-acc-prod-actions {
-	display: flex;
-	align-items: center;
-	gap: 10px;
-}
-
-.tno-acc-prod-cart-btn {
-	flex: 1;
-	height: 42px;
-	border: 0;
-	border-radius: 999px;
-	background: var(--tno-acc-navy);
-	color: #ffffff;
-	font-family: inherit;
-	font-size: 12.5px;
-	font-weight: 600;
-	text-decoration: none;
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	cursor: pointer;
-	transition: background-color 0.18s ease, opacity 0.18s ease;
-}
-
-.tno-acc-prod-cart-btn:hover {
-	background: #081f42;
-}
-
-.tno-acc-prod-cart-btn.is-added {
-	background: var(--tno-acc-green);
-}
-
-.tno-acc-prod-cart-btn.is-disabled,
-.tno-acc-prod-cart-btn:disabled {
-	background: #e5e7eb;
-	color: #9ca3af;
-	cursor: not-allowed;
-}
-
-.tno-acc-prod-del-btn {
-	width: 42px;
-	height: 42px;
-	border: 1px solid var(--tno-acc-border);
-	border-radius: 12px;
-	background: #ffffff;
-	color: #4b5563;
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	flex-shrink: 0;
-	cursor: pointer;
-	transition: border-color 0.18s ease, color 0.18s ease, background-color 0.18s ease;
-}
-
-.tno-acc-prod-del-btn:hover {
-	border-color: #fecdd3;
-	background: #fff5f5;
-	color: var(--tno-acc-red);
-}
-
-/* --------------------------------------------------------------------------
-   Logout Confirmation Modal (خروج از حساب کاربری)
-   -------------------------------------------------------------------------- */
-.tno-logout-backdrop {
-	background: rgba(15, 23, 42, 0.35);
-	backdrop-filter: blur(4px);
-}
-
-.tno-logout-modal {
-	width: 100%;
-	max-width: 460px;
-	background: #ffffff;
-	border-radius: 20px;
-	overflow: hidden;
-	box-shadow: 0 24px 60px rgba(15, 23, 42, 0.2);
-}
-
-.tno-logout-modal-head {
-	height: 92px;
-	background: #fff1f2;
-	border-bottom: 1px solid #fad2d6;
-	position: relative;
-}
-
-.tno-logout-icon-ring {
-	width: 64px;
-	height: 64px;
-	border-radius: 50%;
-	background: #ffffff;
-	border: 1.5px solid #f7c7cc;
-	color: #ef4444;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	position: absolute;
-	left: 50%;
-	bottom: -32px;
-	transform: translateX(-50%);
-}
-
-.tno-logout-modal-body {
-	padding: 50px 28px 28px;
-	text-align: center;
-}
-
-.tno-logout-modal-body h2 {
-	margin: 0 0 12px;
-	font-size: 16px;
-	font-weight: 800;
-	color: #111827;
-}
-
-.tno-logout-modal-body p {
-	margin: 0 0 26px;
-	font-size: 12.5px;
-	color: #6b7280;
-	line-height: 1.9;
-}
-
-.tno-logout-modal-actions {
-	display: grid;
-	grid-template-columns: repeat(2, minmax(0, 1fr));
-	gap: 12px;
-}
-
-.tno-logout-cancel-btn,
-.tno-logout-confirm-btn {
-	height: 44px;
-	border-radius: 999px;
-	font-family: inherit;
-	font-size: 13px;
-	font-weight: 600;
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	text-decoration: none;
-	cursor: pointer;
-	transition: background-color 0.18s ease, border-color 0.18s ease;
-}
-
-.tno-logout-cancel-btn {
-	background: #ffffff;
-	border: 1px solid #e5e7eb;
-	color: #1f2937;
-}
-
-.tno-logout-cancel-btn:hover {
-	background: #f9fafb;
-	border-color: #d1d5db;
-}
-
-.tno-logout-confirm-btn {
-	background: #ef4444;
-	border: 0;
-	color: #ffffff;
-}
-
-.tno-logout-confirm-btn:hover {
-	background: #dc2626;
-}
-
-/* --------------------------------------------------------------------------
-   Reviews & Q&A Page (دیدگاه ها و پرسش ها) & Success Modal
-   -------------------------------------------------------------------------- */
-.tno-rev-shell {
-	padding: 22px;
-}
-
-.tno-rev-tabs {
-	display: flex;
-	align-items: center;
-	gap: 10px;
-	flex-wrap: wrap;
-	margin-bottom: 22px;
-}
-
-.tno-rev-tab {
-	height: 40px;
-	min-width: 146px;
-	padding: 0 22px;
-	border-radius: 999px;
-	border: 1px solid var(--tno-acc-border);
-	background: #ffffff;
-	color: #6b7280;
-	font-family: inherit;
-	font-size: 12.5px;
-	font-weight: 600;
-	cursor: pointer;
-	transition: border-color 0.18s ease, color 0.18s ease, background-color 0.18s ease;
-}
-
-.tno-rev-tab:hover {
-	border-color: #d1d5db;
-	color: #111827;
-}
-
-.tno-rev-tab.is-active {
-	border-color: var(--tno-acc-red);
-	color: #111827;
-	font-weight: 700;
-}
-
-.tno-rev-panel[hidden] {
-	display: none;
-}
-
-.tno-rev-pending-grid {
-	display: grid;
-	grid-template-columns: repeat(3, minmax(0, 1fr));
-	gap: 16px;
-}
-
-.tno-rev-pending-card {
-	border: 1px solid var(--tno-acc-border);
-	border-radius: 14px;
-	padding: 16px;
-	background: #ffffff;
-	display: flex;
-	flex-direction: column;
-	gap: 14px;
-}
-
-.tno-rev-card-prod {
-	display: flex;
-	align-items: center;
-	gap: 12px;
-}
-
-.tno-rev-card-thumb {
-	width: 56px;
-	height: 56px;
-	border-radius: 10px;
-	overflow: hidden;
-	flex-shrink: 0;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-}
-
-.tno-rev-card-thumb img {
-	max-width: 100%;
-	max-height: 100%;
-	object-fit: contain;
-}
-
-.tno-rev-card-head-info {
-	display: flex;
-	flex-direction: column;
-	gap: 6px;
-	min-width: 0;
-}
-
-.tno-rev-card-title {
-	margin: 0;
-	font-size: 12.5px;
-	font-weight: 700;
-	color: #111827;
-	line-height: 1.65;
-	display: -webkit-box;
-	-webkit-line-clamp: 2;
-	-webkit-box-orient: vertical;
-	overflow: hidden;
-}
-
-.tno-rev-card-title a {
-	color: inherit;
-	text-decoration: none;
-}
-
-.tno-rev-card-title a:hover {
-	color: var(--tno-acc-navy);
-}
-
-.tno-rev-card-rate-row {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 8px;
-	margin-top: auto;
-}
-
-.tno-rev-card-rate-lbl {
-	font-size: 11.5px;
-	color: #6b7280;
-	white-space: nowrap;
-}
-
-.tno-rev-card-stars {
-	display: inline-flex;
-	align-items: center;
-	gap: 2px;
-}
-
-.tno-rev-card-star {
-	border: 0;
-	background: transparent;
-	padding: 2px;
-	color: #f5b942;
-	cursor: pointer;
-	display: inline-flex;
-	transition: transform 0.12s ease;
-}
-
-.tno-rev-card-star:hover {
-	transform: scale(1.12);
-}
-
-.tno-rev-card-star.is-filled svg {
-	fill: #f5b942;
-}
-
-.tno-rev-card-btn {
-	width: 100%;
-	height: 42px;
-	min-width: auto;
-}
-
-.tno-rev-history-grid {
-	display: grid;
-	grid-template-columns: repeat(2, minmax(0, 1fr));
-	gap: 16px;
-}
-
-.tno-rev-history-card {
-	border: 1px solid var(--tno-acc-border);
-	border-radius: 14px;
-	padding: 18px;
-	background: #ffffff;
-	display: flex;
-	flex-direction: column;
-	gap: 14px;
-}
-
-.tno-rev-readonly-stars {
-	display: inline-flex;
-	align-items: center;
-	gap: 3px;
-}
-
-.tno-rev-history-text {
-	margin: 0;
-	font-size: 12.5px;
-	color: #374151;
-	line-height: 1.8;
-}
+.tno-acc-save-pill-btn .tno-acc-icon g { stroke-width: 1.5; }
+.tno-acc-page .tno-acc-save-pill-btn:disabled { opacity: .6; cursor: wait; }
 
-.tno-rev-answer-box {
-	padding: 10px 12px;
-	border-radius: 10px;
-	background: #f8fafc;
-	font-size: 12px;
-	color: #475569;
-	line-height: 1.7;
+/* ---- Between the two designs ---- */
+@media (max-width: 1320px) {
+	.tno-acc-container { padding: 0 20px; }
 }
 
-.tno-rev-answer-box strong {
-	color: #111827;
-	margin-left: 6px;
+@media (min-width: 769px) and (max-width: 1240px) {
+	.tno-acc-layout { grid-template-columns: 260px minmax(0, 1fr); }
+	.tno-stat-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+	.tno-club-tiers-grid,
+	.tno-edit-account-grid { grid-template-columns: 1fr 1fr; }
+	.tno-acc-prod-grid { grid-template-columns: repeat(auto-fill, minmax(205px, 1fr)); }
+	.tno-rev-tabs { gap: 12px; }
+	.tno-acc-page .tno-rev-tab { flex: 1 1 0; width: auto; }
 }
 
-.tno-rev-history-foot {
-	margin-top: auto;
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 12px;
+@media (min-width: 769px) and (max-width: 1040px) {
+	.tno-rev-history-grid,
+	.tno-club-coupons-list { grid-template-columns: 1fr; }
+	.tno-ord-card-head { align-items: flex-start; }
 }
-
-.tno-rev-history-date {
-	font-size: 11.5px;
-	color: #9ca3af;
-}
-
-.tno-rev-empty {
-	padding: 48px 16px;
-	text-align: center;
-	color: var(--tno-acc-muted);
-	font-size: 13px;
-}
-
-.tno-rev-empty p {
-	margin: 0;
-}
-
-/* Review Submitted Success Modal */
-.tno-rev-success-backdrop {
-	background: rgba(15, 23, 42, 0.35);
-	backdrop-filter: blur(4px);
-}
-
-.tno-rev-success-modal {
-	width: 100%;
-	max-width: 440px;
-	background: #ffffff;
-	border-radius: 20px;
-	overflow: hidden;
-	box-shadow: 0 24px 60px rgba(15, 23, 42, 0.2);
-}
-
-.tno-rev-success-head {
-	height: 86px;
-	background: #ebf9f4;
-	border-bottom: 1px solid #ccefe2;
-	position: relative;
-}
-
-.tno-rev-success-ring {
-	width: 60px;
-	height: 60px;
-	border-radius: 50%;
-	background: #ffffff;
-	border: 1.5px solid #bfead9;
-	padding: 5px;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	position: absolute;
-	left: 50%;
-	bottom: -30px;
-	transform: translateX(-50%);
-}
-
-.tno-rev-success-circle {
-	width: 100%;
-	height: 100%;
-	border-radius: 50%;
-	background: #10b981;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-}
-
-.tno-rev-success-body {
-	padding: 48px 28px 28px;
-	text-align: center;
-}
-
-.tno-rev-success-body h2 {
-	margin: 0 0 10px;
-	font-size: 15.5px;
-	font-weight: 800;
-	color: #111827;
-}
-
-.tno-rev-success-body p {
-	margin: 0 0 28px;
-	font-size: 12px;
-	color: #6b7280;
-	line-height: 1.8;
-}
-
-.tno-rev-success-btn {
-	width: 100%;
-	height: 44px;
-	border-radius: 999px;
-	background: #ffffff;
-	border: 1px solid #e5e7eb;
-	color: #1f2937;
-	font-family: inherit;
-	font-size: 13px;
-	font-weight: 600;
-	cursor: pointer;
-	transition: background-color 0.18s ease, border-color 0.18s ease;
-}
-
-.tno-rev-success-btn:hover {
-	background: #f9fafb;
-	border-color: #d1d5db;
-}
-
-/* --------------------------------------------------------------------------
-   Responsive (Desktop -> Tablet -> Mobile Orders UI)
-   -------------------------------------------------------------------------- */
-@media (max-width: 1024px) {
-	.tno-acc-layout {
-		grid-template-columns: 1fr;
-	}
-
-	.tno-stat-grid {
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-	}
-
-	.tno-club-tiers-grid {
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-	}
-
-	.tno-edit-account-grid {
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-	}
-
-	.tno-acc-prod-grid {
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-	}
 
-	.tno-rev-pending-grid {
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-	}
+@media (min-width: 769px) and (max-width: 900px) {
+	.tno-acc-layout { grid-template-columns: 220px minmax(0, 1fr); gap: 16px; }
+	#tno-orders-app,
+	.tno-orders-filter-card,
+	.tno-club-shell,
+	.tno-club-card { padding: 15px; }
+	.tno-acc-page .tno-stat-pill { padding: 0 10px; gap: 4px; font-size: 13px; }
+	.tno-club-coupon-exp { font-size: 13px; }
+	.is-inactive .tno-club-coupon-exp { display: none; }
 }
 
+/* ---- Phone ---- */
 @media (max-width: 768px) {
-	.tno-acc-page {
-		padding: 18px 0 56px;
-		background: #ffffff;
-	}
+	/* As in the design, a page bar takes the place of the site header, and the tab bar only
+	   stays on the profile and dashboard screens. */
+	body.tno-account { padding-bottom: 0; background: #fff; }
+	body.tno-account :is(.c-announcement, .c-header, .tno-nav-bar, .tno-mobile-menu, .tno-mobile-menu__overlay, .tf-footer) { display: none !important; }
+	body.tno-account:not(.tno-account-home) .tno-tabbar { display: none; }
+	body.tno-account-home { padding-bottom: 84px; }
 
-	.tno-desktop-only {
-		display: none !important;
-	}
+	.tno-acc-page { min-height: 0; padding: 0 0 32px; background: #fff; }
+	.tno-acc-container { padding: 0 20px; }
+	.tno-acc-layout { display: block; }
+	.tno-acc-page .tno-desktop-only { display: none !important; }
 
-	.tno-acc-head--mobile-bar {
-		justify-content: space-between;
-	}
+	.tno-acc-page.is-menu-screen .tno-acc-content,
+	.tno-acc-page:not(.is-menu-screen) .tno-acc-sidebar { display: none; }
 
-	.tno-acc-back-mobile {
-		display: inline-flex;
-	}
+	.tno-acc-content { display: flex; flex-direction: column; }
+	.tno-acc-content > .woocommerce-notices-wrapper:empty { display: none; }
 
-	.tno-acc-head--mobile-bar h1 {
-		margin-left: auto;
-	}
-
-	.tno-acc-mobile-total {
-		display: inline-block;
-		font-size: 12px;
-		color: var(--tno-acc-muted);
-	}
-
-	.tno-orders-filter-card {
-		background: transparent;
-		border: 0;
-		padding: 0;
-		margin-bottom: 16px;
-	}
-
-	.tno-stat-grid--filter {
-		display: flex;
-		overflow-x: auto;
-		gap: 8px;
-		padding-bottom: 4px;
-		scrollbar-width: none;
-	}
-
-	.tno-stat-grid--filter::-webkit-scrollbar {
-		display: none;
-	}
-
-	.tno-stat-grid--filter .tno-stat-pill {
-		flex-shrink: 0;
-		padding: 8px 14px;
-		border-radius: 999px;
-	}
-
-	.tno-stat-grid--filter .tno-stat-count {
-		display: none;
-	}
-
-	.tno-ord-head-metas {
-		display: none;
-	}
-
-	.tno-ord-card {
-		padding: 16px;
-	}
-
-	.tno-ord-item {
-		flex-direction: column;
-		align-items: stretch;
-	}
-
-	.tno-ord-item-left {
-		align-items: flex-end;
-	}
-
-	.tno-ord-mobile-foot {
-		display: flex;
-		flex-direction: column;
-		gap: 12px;
-		margin-top: 14px;
-		padding-top: 12px;
-		border-top: 1px solid #f2f4f7;
-	}
-
-	.tno-ord-mobile-metas {
+	.tno-acc-head,
+	.tno-acc-nav-title {
+		order: -1;
 		display: flex;
 		align-items: center;
-		justify-content: space-between;
-		font-size: 11.5px;
-		color: #374151;
+		min-height: 68px;
+		margin: 0 -20px 20px;
+		padding: 16px 20px 15px;
+		border-bottom: 1px solid var(--tno-acc-line);
 	}
 
-	.tno-ord-detail-btn--full {
-		width: 100%;
-		border-radius: 10px;
-		height: 40px;
-	}
+	.tno-acc-nav-title { font-size: 18px; font-weight: 800; line-height: 36px; }
 
-	.tno-dash-banner {
-		flex-direction: column-reverse;
-		text-align: center;
-		padding: 20px;
-	}
+	/* Profile */
+	.tno-acc-nav-card { padding: 0; border: 0; border-radius: 0; }
 
-	.tno-addr-list-card {
-		padding: 0 16px;
-	}
+	/* Dashboard */
+	.tno-dash-banner { position: relative; display: block; height: 140px; margin: 0; padding: 16px; }
+	.tno-dash-banner-title { font-size: 14px; line-height: 32px; }
+	.tno-dash-banner-sub { font-size: 12px; }
+	.tno-dash-banner .tno-acc-rings { position: absolute; bottom: 2px; left: 20px; transform: scale(.78); transform-origin: 0 100%; }
+	.tno-dash-orders { margin-top: 20px; padding: 0; border: 0; border-radius: 0; }
+	.tno-dash-orders .tno-acc-card-title { display: none; }
+	.tno-dash-orders .tno-stat-grid { grid-template-columns: 1fr; gap: 12px; margin: 0; }
 
-	.tno-addr-item {
-		padding: 16px 0;
-	}
+	/* Orders */
+	#tno-orders-app { padding: 0; border: 0; border-radius: 0; }
+	.tno-orders-filter-card { padding: 0; border: 0; border-radius: 0; }
+	.tno-orders-filter-card .tno-acc-card-title,
+	.tno-acc-divider,
+	.tno-ord-head-metas { display: none; }
 
-	.tno-addr-item-top,
-	.tno-addr-item-bottom {
-		flex-direction: column;
-		align-items: flex-start;
-		padding-right: 0;
-		gap: 10px;
-	}
-
-	.tno-addr-meta-chips {
-		gap: 6px 8px;
-	}
-
-	.tno-addr-form-grid {
-		grid-template-columns: 1fr;
-	}
-
-	.tno-club-shell {
-		padding: 14px;
-		gap: 14px;
-	}
-
-	.tno-club-balance-banner {
-		padding: 16px 18px;
-	}
-
-	.tno-club-card {
-		padding: 16px;
-	}
-
-	.tno-club-tiers-grid {
-		grid-template-columns: 1fr;
-	}
-
-	.tno-club-ledger-row,
-	.tno-club-coupon-row {
-		flex-direction: column;
-		align-items: flex-start;
-		gap: 10px;
-	}
-
-	.tno-edit-account-card {
-		padding: 18px 16px 20px;
-	}
-
-	.tno-edit-account-grid {
-		grid-template-columns: 1fr;
-		gap: 16px;
-	}
-
-	.tno-edit-account-actions {
-		margin-top: 22px;
-	}
-
-	.tno-acc-save-pill-btn {
-		width: 100%;
-	}
-
-	.tno-acc-prod-section {
-		padding: 14px;
-	}
-
-	.tno-acc-prod-grid {
-		grid-template-columns: 1fr;
-	}
-
-	.tno-logout-modal-body {
-		padding: 46px 20px 22px;
-	}
-
-	.tno-rev-shell {
-		padding: 14px;
-	}
-
+	.tno-stat-grid--filter,
 	.tno-rev-tabs {
-		flex-wrap: nowrap;
+		display: flex;
+		gap: 8px;
 		overflow-x: auto;
+		margin: 0 -20px 20px;
+		padding: 0 20px;
 		scrollbar-width: none;
-		padding-bottom: 4px;
 	}
 
-	.tno-rev-tabs::-webkit-scrollbar {
-		display: none;
+	.tno-stat-grid--filter::-webkit-scrollbar,
+	.tno-rev-tabs::-webkit-scrollbar { display: none; }
+
+	.tno-acc-page .tno-stat-grid--filter .tno-stat-pill { flex: none; justify-content: center; min-width: 135px; height: 36px; padding: 0 16px; color: var(--tno-acc-muted); }
+	.tno-acc-page .tno-stat-grid--filter .tno-stat-pill.is-active { color: var(--tno-acc-ink); font-weight: 500; }
+	.tno-stat-grid--filter .tno-stat-count { display: none; }
+	.tno-stat-grid--filter .tno-acc-icon { width: 20px; height: 20px; color: var(--tno-acc-ink); }
+
+	.tno-ord-card { padding: 15px; }
+	.tno-ord-card-head { min-height: 28px; }
+	.tno-ord-toggle-btn .tno-acc-icon { width: 20px; height: 20px; }
+
+	.tno-ord-item {
+		position: relative;
+		display: grid;
+		grid-template-columns: 95px minmax(0, 1fr) auto;
+		gap: 0 16px;
+		align-items: start;
 	}
 
-	.tno-rev-tab {
-		min-width: auto;
-		flex-shrink: 0;
-		padding: 0 18px;
-	}
+	.tno-ord-item-right,
+	.tno-ord-item-info { display: contents; }
+	.tno-ord-thumb-link { grid-row: 1 / 3; align-self: center; }
+	.tno-ord-thumb { width: 95px; height: 95px; }
+	.tno-ord-item-title { grid-column: 2 / 4; font-size: 14px; line-height: 28px; }
+	.tno-ord-item-left { grid-column: 3; grid-row: 2; align-self: end; gap: 4px; }
+	.tno-ord-old-price { font-size: 14px; }
+	.tno-ord-discount-pill { width: 28px; height: 18px; font-size: 12px; }
+	.tno-ord-price-final { line-height: 32px; }
+	.tno-ord-price-final strong { font-size: 16px; }
 
+	.tno-ord-mobile-foot { margin-top: 16px; }
+	.tno-ord-mobile-metas { display: flex; gap: 16px; margin-bottom: 16px; color: var(--tno-acc-muted); font-size: 12px; line-height: 24px; }
+	.tno-acc-page .tno-ord-detail-btn--full { width: 100%; height: 40px; }
+
+	/* Order details */
+	.tno-order-detail-card { padding: 0; border-radius: 0; }
+	.tno-detail-section { gap: 12px; }
+	.tno-detail-section + .tno-detail-section,
+	.tno-detail-section + .tno-detail-section--items { margin-top: 16px; padding-top: 16px; }
+	.tno-detail-row { flex-direction: column; gap: 12px; }
+	.tno-detail-section:first-child .tno-detail-row { flex-direction: column-reverse; gap: 8px; }
+	.tno-detail-pair:not(.tno-detail-pair--text) { justify-content: space-between; }
+	/* Payment section: status, total, date, order status, then cost and method on one line. */
+	.tno-detail-section:nth-child(2) { display: grid; grid-template-columns: 1fr auto; gap: 12px 8px; }
+	.tno-detail-section:nth-child(2) .tno-detail-row { display: contents; }
+	.tno-detail-section:nth-child(2) .tno-detail-pair { grid-column: 1 / 3; }
+	.tno-detail-section:nth-child(2) .tno-detail-row:first-child .tno-detail-pair:last-child { order: -1; }
+	.tno-acc-page .tno-detail-section .tno-detail-row .tno-detail-ship-method { grid-column: 2; order: 2; }
+	.tno-acc-page .tno-detail-section .tno-detail-ship-method + .tno-detail-pair { grid-column: 1; order: 1; justify-content: flex-start; }
+	.tno-detail-items-head { order: 1; min-height: 0; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--tno-acc-line); }
+	.tno-detail-items-head .tno-status-badge,
+	.tno-detail-items-head .tno-dot-sep { display: none; }
+	.tno-detail-items-head .tno-ord-head-meta { font-size: 12px; line-height: 24px; }
+	.tno-detail-section--items .tno-detail-items-head strong { color: inherit; font-weight: 400; }
+	.tno-detail-items-list { margin-top: 0; }
+
+	/* Empty states */
+	.tno-acc-empty-card { min-height: 0; padding: 173px 24px 24px; border-radius: 0; }
+	.tno-addr-empty-icon { width: 72px; height: 72px; margin-bottom: 12px; }
+	.tno-addr-empty-icon .tno-acc-icon { width: 30px; height: 30px; }
+
+	/* Addresses */
+	.tno-acc-page .tno-addr-add-btn { gap: 4px; font-size: 14px; }
+	.tno-addr-add-btn .tno-acc-icon { width: 20px; height: 20px; }
+	.tno-addr-list-card { gap: 80px; padding: 0; }
+	.tno-addr-item { display: grid; grid-template-columns: 1fr auto; }
+	.tno-addr-item-top,
+	.tno-addr-item-bottom { display: contents; }
+	.tno-addr-item-location { grid-column: 1 / 3; align-items: flex-start; gap: 8px; }
+	.tno-addr-meta-chips { grid-column: 1 / 3; grid-row: 2; gap: 8px; margin: 16px 0 48px; }
+	.tno-addr-chip { height: 28px; padding: 0 18px; }
+	.tno-addr-default-btn,
+	.tno-addr-edit-btn { grid-row: 3; justify-self: start; }
+
+	/* Dialogs become bottom sheets */
+	.tno-acc-modal-backdrop { padding: 54px 0 0; }
+	.tno-acc-modal,
+	.tno-logout-modal,
+	.tno-rev-success-modal { max-width: none; margin: auto 0 0; border-radius: 0; }
+	.tno-acc-modal { padding: 0 20px 20px; }
+	.tno-acc-sheet--tall { min-height: 100%; }
+	.tno-acc-modal-head { position: sticky; z-index: 1; top: -54px; min-height: 56px; margin: 0 -20px; padding: 0 20px; background: var(--tno-acc-bg); }
+	.tno-acc-sheet--tall .tno-acc-modal-head h2,
+	.tno-acc-modal-head h2 { font-size: 16px; line-height: 32px; }
+
+	.tno-acc-sheet--tall .tno-acc-modal-close { height: 28px; padding: 0 16px; border-radius: 999px; background: #fff; font-size: 12px; font-weight: 500; }
+	.tno-acc-sheet--tall .tno-acc-modal-close span { display: block; }
+	.tno-acc-sheet--tall .tno-acc-modal-close .tno-acc-icon { display: none; }
+
+	.tno-addr-form { gap: 16px; margin: 0; padding-top: 20px; border: 0; }
+	.tno-addr-form-grid { grid-template-columns: 1fr; }
+	.tno-addr-modal-foot { flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 20px; }
+	.tno-acc-page .tno-addr-submit-btn { width: 100%; }
+
+	.tno-review-form { margin-top: 20px; }
+	.tno-rev-product-preview { position: relative; align-items: flex-start; margin-bottom: 44px; }
+	.tno-rev-product-title { padding-top: 12px; font-size: 14px; line-height: 28px; }
+	.tno-rev-rating-row { position: absolute; top: 100%; right: 0; margin-top: 16px; }
+
+	.tno-logout-modal-head,
+	.tno-rev-success-head { height: 72px; padding-top: 32px; }
+	.tno-logout-icon-ring,
+	.tno-rev-success-ring { width: 72px; height: 72px; }
+	.tno-logout-icon-ring .tno-acc-icon { width: 26px; height: 26px; }
+	.tno-rev-success-ring .tno-acc-icon { width: 36px; height: 36px; }
+	.tno-logout-modal-body,
+	.tno-rev-success-body { padding: 49px 20px 20px; }
+	.tno-logout-modal-body h2,
+	.tno-rev-success-body h2 { font-size: 16px; }
+	.tno-logout-modal-body p,
+	.tno-rev-success-body p { margin: 0 -4px; }
+	.tno-logout-modal-actions { margin-top: 41px; }
+	.tno-acc-page .tno-rev-success-btn { margin-top: 60px; }
+
+	/* Reviews */
+	.tno-rev-shell { padding: 0; border-radius: 0; }
+	.tno-acc-page .tno-rev-tab { width: 135px; height: 36px; color: var(--tno-acc-muted); }
+	.tno-acc-page .tno-rev-tab.is-active { color: var(--tno-acc-ink); font-weight: 500; }
 	.tno-rev-pending-grid,
-	.tno-rev-history-grid {
-		grid-template-columns: 1fr;
-	}
+	.tno-rev-history-grid { grid-template-columns: 1fr; gap: 24px; }
+	.tno-rev-card-rate-row { justify-content: flex-start; gap: 8px; }
+	.tno-rev-history-card { padding: 15px; }
+	.tno-acc-page .tno-rev-history-text { margin-top: 8px; }
+
+	/* Wishlist */
+	.tno-acc-prod-section { padding: 0; border-radius: 0; }
+	.tno-acc-prod-grid { grid-template-columns: 1fr; gap: 24px; }
+	.tno-acc-prod-card { display: grid; grid-template-columns: 95px minmax(0, 1fr); gap: 0 16px; padding: 15px; border-radius: 16px; }
+	.tno-acc-prod-top { position: static; grid-column: 1 / 3; }
+	.tno-acc-prod-top > * { margin-bottom: 12px; }
+	.tno-acc-prod-top .tno-product-label { padding: 0 12px; font-size: 12px; }
+	.tno-acc-prod-thumb { grid-row: 2 / 4; align-self: center; }
+	.tno-acc-prod-thumb img { height: 95px; }
+	.tno-acc-prod-title { font-weight: 500; height: auto; max-height: 56px; margin-top: 0 !important; font-size: 14px; line-height: 28px; }
+	.tno-acc-prod-price-row { position: relative; justify-content: flex-end; align-items: flex-start; gap: 6px; margin: 13px 0 0; }
+	.tno-acc-prod-prices { margin: 0; }
+	.tno-acc-prod-old-price { color: var(--tno-acc-muted); font-weight: 500; }
+	.tno-acc-prod-prices:has(del) + .tno-acc-prod-discount { position: absolute; top: 2px; left: 60px; width: 28px; height: 18px; margin: 0; font-size: 12px; font-weight: 500; }
+	.tno-acc-prod-cur-price strong { font-size: 16px; }
+	.tno-acc-prod-cur-price small { color: var(--tno-acc-muted); font-weight: 400; }
+	.tno-acc-prod-actions { grid-column: 1 / 3; gap: 9px; margin-top: 16px; }
+
+	/* Club */
+	.tno-club-shell { gap: 24px; padding: 0; border-radius: 0; }
+	.tno-club-card { padding: 23px 15px 15px; }
+	.tno-club-card .tno-acc-card-title { margin-bottom: 16px; }
+	.tno-club-card--tiers { padding: 0; border: 0; border-radius: 0; }
+	.tno-club-card--tiers .tno-acc-card-title { margin-bottom: 24px; font-size: 18px; line-height: 36px; }
+	.tno-club-tiers-grid { display: flex; gap: 24px; overflow-x: auto; margin: 0 -20px; padding: 0 20px; scrollbar-width: none; }
+	.tno-club-tiers-grid::-webkit-scrollbar { display: none; }
+	.tno-club-tier { flex: 0 0 278px; }
+	.tno-club-ledger-row { flex-direction: column; align-items: stretch; gap: 0; }
+	.tno-club-ledger-row .tno-club-pts-pill { align-self: flex-end; }
+	.tno-club-coupons-list { grid-template-columns: 1fr; gap: 16px; margin-top: 0; }
+	.tno-club-coupon-row { padding: 0 12px; }
+	.tno-club-coupon-exp { font-size: 14px; }
+	.is-inactive .tno-club-coupon-exp { display: none; }
+
+	/* Account details */
+	.tno-edit-account-card { display: flex; flex: 1; padding: 0; border: 0; border-radius: 0; }
+	.tno-acc-content:has(> .tno-edit-account-card) { min-height: calc(100dvh - 32px); }
+	.tno-edit-account-form { display: flex; flex-direction: column; width: 100%; }
+	.tno-acc-pill-field:nth-child(4) { order: 1; }
+	.tno-edit-account-grid { grid-template-columns: 1fr; gap: 24px; }
+	.tno-acc-pill-field { gap: 4px; }
+	.tno-edit-account-actions { margin-top: auto; padding-top: 48px; }
+	.tno-acc-page .tno-acc-save-pill-btn { width: 100%; }
+}
+
+@media (max-width: 359px) {
+	.tno-ord-item { column-gap: 8px; }
+	.tno-ord-price-old-row { gap: 4px; }
+	.tno-club-coupon-code { font-size: 14px; }
+	.tno-club-coupon-exp { font-size: 12px; }
+	.tno-club-coupon-row .tno-club-pts-pill { padding: 0 8px; font-size: 11px; }
+}
+
+@media print {
+	body.tno-account :is(.c-announcement, .c-header, .tno-nav-bar, .tno-tabbar, .tf-footer, .tno-acc-sidebar, .tno-acc-back, .tno-ord-detail-btn, .tno-ord-review-trigger) { display: none !important; }
+	.tno-acc-page { padding: 0; background: #fff; }
+	.tno-acc-layout { display: block; }
 }

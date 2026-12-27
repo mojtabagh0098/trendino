@@ -5,6 +5,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once __DIR__ . '/account-icons.php';
+
 /**
  * Enqueue My Account styles & scripts strictly on the account page.
  */
@@ -52,10 +54,34 @@ add_action( 'wp_enqueue_scripts', function (): void {
 			'addedToCart'     => 'به سبد اضافه شد ✓',
 			'addToCartBtn'    => 'افزودن به سبد خرید',
 			'addrSaving'      => 'در حال ذخیره...',
-			'addrConfirmBtn'  => '← تایید و ادامه',
+			'addrConfirmBtn'  => 'تایید و ادامه',
 		],
 	] );
 } );
+
+/**
+ * Drop shop assets the account screens never use and preload the two weights of the text above the fold.
+ */
+add_action( 'wp_enqueue_scripts', function (): void {
+	if ( ! function_exists( 'is_account_page' ) || ! is_account_page() ) {
+		return;
+	}
+	foreach ( [ 'selectWoo', 'select2', 'account-i18n', 'wc-account-i18n', 'tno-plp-script' ] as $handle ) {
+		wp_dequeue_script( $handle );
+	}
+	foreach ( [ 'select2', 'tno-plp-style' ] as $handle ) {
+		wp_dequeue_style( $handle );
+	}
+}, 100 );
+
+add_action( 'wp_head', function (): void {
+	if ( ! function_exists( 'is_account_page' ) || ! is_account_page() ) {
+		return;
+	}
+	foreach ( [ 'YekanBakhFa-500', 'YekanBakhFa-800' ] as $font ) {
+		echo '<link rel="preload" href="' . esc_url( get_template_directory_uri() . '/assets/fonts/yekanbakh/webfonts/' . $font . '.woff2' ) . '" as="font" type="font/woff2" crossorigin>' . "\n";
+	}
+}, 2 );
 
 /**
  * Register custom "ارسال شده" (wc-shipped) order status if not already registered by a plugin.
@@ -112,6 +138,83 @@ add_filter( 'woocommerce_account_menu_items', function (): array {
 }, 50 );
 
 /**
+ * Address of the dashboard screen itself. On phones the account root shows the menu, as in the
+ * design, so the dashboard needs an address of its own; on larger screens both look the same.
+ */
+function tno_account_dashboard_url(): string {
+	return add_query_arg( 'view', 'dashboard', wc_get_page_permalink( 'myaccount' ) );
+}
+
+/**
+ * Endpoint of the current account screen, the theme's own endpoints included. Empty on the account root.
+ */
+function tno_account_current_section(): string {
+	global $wp;
+
+	$endpoints = array_merge(
+		array_keys( WC()->query->get_query_vars() ),
+		array_keys( wc_get_account_menu_items() )
+	);
+	foreach ( $endpoints as $endpoint ) {
+		if ( isset( $wp->query_vars[ $endpoint ] ) ) {
+			return (string) $endpoint;
+		}
+	}
+	return '';
+}
+
+/**
+ * Whether the phone layout should show the account menu instead of the current section.
+ */
+function tno_account_is_menu_screen(): bool {
+	return tno_account_current_section() === '' && ( $_GET['view'] ?? '' ) !== 'dashboard'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+}
+
+add_filter( 'body_class', function ( array $classes ): array {
+	if ( function_exists( 'is_account_page' ) && is_account_page() ) {
+		$classes[] = 'tno-account';
+		if ( tno_account_current_section() === '' ) {
+			$classes[] = 'tno-account-home';
+		}
+	}
+	return $classes;
+} );
+
+/**
+ * Order filters of the dashboard and the orders screen, in display order.
+ *
+ * @return array<string, string>
+ */
+function tno_account_order_filters(): array {
+	return [
+		'all'        => 'سفارشات',
+		'processing' => 'در حال پردازش',
+		'shipped'    => 'ارسال شده',
+		'completed'  => 'تحویل شده',
+	];
+}
+
+/**
+ * Print the heading of an account screen: a plain title on large screens, a page bar with a back
+ * arrow on phones.
+ *
+ * @param string $title       Heading.
+ * @param string $action_html Escaped markup for the opposite side of the bar.
+ * @param string $back_url    Where the arrow goes. Defaults to the account menu.
+ * @param bool   $always_back Show the arrow on large screens too.
+ */
+function tno_account_page_head( string $title, string $action_html = '', string $back_url = '', bool $always_back = false ): void {
+	$back_url = $back_url !== '' ? $back_url : wc_get_page_permalink( 'myaccount' );
+	?>
+	<div class="tno-acc-head">
+		<a href="<?php echo esc_url( $back_url ); ?>" class="tno-acc-back<?php echo $always_back ? '' : ' tno-mobile-only'; ?>" aria-label="بازگشت"><?php echo tno_acc_icon( 'back' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
+		<h1><?php echo esc_html( $title ); ?></h1>
+		<?php echo $action_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+	</div>
+	<?php
+}
+
+/**
  * Fallback renderers for custom sidebar endpoints so no tab hits 404.
  */
 foreach ( [
@@ -126,7 +229,7 @@ foreach ( [
 			include $custom_template;
 			return;
 		}
-		echo '<div class="tno-acc-head"><h1>' . esc_html( $endpoint_title ) . '</h1></div>';
+		tno_account_page_head( $endpoint_title );
 		echo '<div class="tno-acc-card tno-acc-empty-card"><p class="tno-acc-empty-sub">موردی برای نمایش وجود ندارد.</p></div>';
 	} );
 }
@@ -316,6 +419,8 @@ function tno_account_resolve_color_hex( string $label, string $value, ?WC_Produc
  * Render a single order line item row (reused in Orders accordion and View Order page).
  */
 function tno_account_render_order_item_row( WC_Order_Item_Product $item, WC_Order $order, bool $show_review_btn = false ): void {
+	static $rendered = 0;
+	$is_first   = $rendered++ === 0; // The first picture is above the fold.
 	$product    = $item->get_product();
 	$product_id = $item->get_product_id();
 	$qty        = max( 1, (int) $item->get_quantity() );
@@ -349,7 +454,7 @@ function tno_account_render_order_item_row( WC_Order_Item_Product $item, WC_Orde
 	<div class="tno-ord-item">
 		<div class="tno-ord-item-right">
 			<a href="<?php echo esc_url( $url ); ?>" class="tno-ord-thumb-link">
-				<img src="<?php echo esc_url( (string) $image_url ); ?>" alt="<?php echo esc_attr( $title ); ?>" class="tno-ord-thumb" loading="lazy">
+				<img src="<?php echo esc_url( (string) $image_url ); ?>" alt="<?php echo esc_attr( $title ); ?>" class="tno-ord-thumb" width="112" height="112"<?php echo $is_first ? '' : ' loading="lazy"'; ?>>
 			</a>
 			<div class="tno-ord-item-info">
 				<h4 class="tno-ord-item-title">
@@ -377,7 +482,7 @@ function tno_account_render_order_item_row( WC_Order_Item_Product $item, WC_Orde
 			<div class="tno-ord-price-block">
 				<?php if ( $has_discount && $discount_percent > 0 ) : ?>
 					<div class="tno-ord-price-old-row">
-						<span class="tno-ord-discount-pill"><?php echo esc_html( tno_fa_digits( (string) $discount_percent ) ); ?>%</span>
+						<span class="tno-ord-discount-pill"><?php echo esc_html( tno_fa_digits( (string) $discount_percent ) ); ?>٪</span>
 						<span class="tno-ord-old-price"><?php echo esc_html( tno_format_toman( $reg_total ) ); ?></span>
 					</div>
 				<?php endif; ?>
@@ -397,7 +502,7 @@ function tno_account_render_order_item_row( WC_Order_Item_Product $item, WC_Orde
 					data-product-title="<?php echo esc_attr( $title ); ?>"
 					data-product-image="<?php echo esc_url( (string) $image_url ); ?>"
 				>
-					<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+					<?php echo tno_acc_icon( 'chat' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 					<span>ثبت دیدگاه</span>
 				</button>
 			<?php endif; ?>
@@ -1299,7 +1404,7 @@ function tno_account_render_product_card( WC_Product $product, string $context =
 			</div>
 
 			<?php if ( $is_on_sale && $discount_pct > 0 ) : ?>
-				<span class="tno-acc-prod-discount"><?php echo esc_html( tno_fa_digits( (string) $discount_pct ) ); ?>%</span>
+				<span class="tno-acc-prod-discount"><?php echo esc_html( tno_fa_digits( (string) $discount_pct ) ); ?>٪</span>
 			<?php endif; ?>
 		</div>
 
@@ -1320,12 +1425,7 @@ function tno_account_render_product_card( WC_Product $product, string $context =
 				aria-label="حذف از لیست"
 				title="حذف"
 			>
-				<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-					<polyline points="3 6 5 6 21 6"/>
-					<path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
-					<path d="M10 11v6M14 11v6"/>
-					<path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
-				</svg>
+				<?php echo tno_acc_icon( 'trash' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 			</button>
 		</div>
 	</article>
