@@ -1,0 +1,973 @@
+{
+ "content": [
+  {
+   "id": "7178ab1",
+   "elType": "container",
+   "isInner": false,
+   "settings": {
+    "container_type": "flex",
+    "flex_direction": "column",
+    "flex_gap": {
+     "unit": "px",
+     "size": 0,
+     "column": "0",
+     "row": "0",
+     "isLinked": true
+    },
+    "padding": {
+     "unit": "px",
+     "top": "0",
+     "right": "0",
+     "bottom": "0",
+     "left": "0",
+     "isLinked": true
+    },
+    "content_width": "boxed",
+    "boxed_width": {
+     "unit": "px",
+     "size": 1200,
+     "sizes": []
+    },
+    "margin": {
+     "unit": "px",
+     "top": "56",
+     "right": "0",
+     "bottom": "0",
+     "left": "0",
+     "isLinked": false
+    },
+    "margin_mobile": {
+     "unit": "px",
+     "top": "24",
+     "right": "0",
+     "bottom": "0",
+     "left": "0",
+     "isLinked": false
+    },
+    "padding_tablet": {
+     "unit": "px",
+     "top": "0",
+     "right": "20",
+     "bottom": "0",
+     "left": "20",
+     "isLinked": false
+    },
+    "padding_mobile": {
+     "unit": "px",
+     "top": "0",
+     "right": "20",
+     "bottom": "0",
+     "left": "20",
+     "isLinked": false
+    },
+    "_title": "عنوان صفحه"
+   },
+   "elements": [
+    {
+     "id": "362560b",
+     "elType": "widget",
+     "widgetType": "tno_page_intro",
+     "isInner": false,
+     "settings": {
+      "show_badge": "yes",
+      "show_dividers": "yes",
+      "show_description": "yes",
+      "alignment": "center",
+      "title_color": "#212121",
+      "desc_color": "#707072",
+      "divider_color": "#C9CBD0",
+      "divider_max_width": {
+       "unit": "px",
+       "size": 292,
+       "sizes": []
+      },
+      "badge_type": "text",
+      "badge_text": "تماس با ما",
+      "title_text": "تجربه ای بی نظیر با ترندینو",
+      "title_tag": "h1",
+      "description_text": "در صورت وجود هرگونه سؤال، ابهام، پیشنهاد یا بازخورد، با کمال میل منتظر شنیدن صدای شما هستیم.",
+      "badge_padding": {
+       "unit": "px",
+       "top": "2",
+       "right": "16",
+       "bottom": "2",
+       "left": "16",
+       "isLinked": false
+      },
+      "badge_radius": {
+       "unit": "px",
+       "size": 999,
+       "sizes": []
+      },
+      "badge_gap": {
+       "unit": "px",
+       "size": 12,
+       "sizes": []
+      },
+      "badge_gap_mobile": {
+       "unit": "px",
+       "size": 8,
+       "sizes": []
+      },
+      "title_gap": {
+       "unit": "px",
+       "size": 8,
+       "sizes": []
+      },
+      "title_gap_mobile": {
+       "unit": "px",
+       "size": 8,
+       "sizes": []
+      },
+      "desc_max_width": {
+       "unit": "px",
+       "size": 650,
+       "sizes": []
+      },
+      "desc_max_width_mobile": {
+       "unit": "px",
+       "size": 300,
+       "sizes": []
+      },
+      "badge_typography_typography": "custom",
+      "badge_typography_font_size": {
+       "unit": "px",
+       "size": 14,
+       "sizes": []
+      },
+      "badge_typography_line_height": {
+       "unit": "px",
+       "size": 28,
+       "sizes": []
+      },
+      "badge_typography_font_size_mobile": {
+       "unit": "px",
+       "size": 14,
+       "sizes": []
+      },
+      "badge_typography_line_height_mobile": {
+       "unit": "px",
+       "size": 28,
+       "sizes": []
+      },
+      "badge_typography_font_weight": "500",
+      "title_typography_typography": "custom",
+      "title_typography_font_size": {
+       "unit": "px",
+       "size": 24,
+       "sizes": []
+      },
+      "title_typography_line_height": {
+       "unit": "px",
+       "size": 44,
+       "sizes": []
+      },
+      "title_typography_font_size_mobile": {
+       "unit": "px",
+       "size": 14,
+       "sizes": []
+      },
+      "title_typography_line_height_mobile": {
+       "unit": "px",
+       "size": 28,
+       "sizes": []
+      },
+      "title_typography_font_weight": "800",
+      "desc_typography_typography": "custom",
+      "desc_typography_font_size": {
+       "unit": "px",
+       "size": 14,
+       "sizes": []
+      },
+      "desc_typography_line_height": {
+       "unit": "px",
+       "size": 28,
+       "sizes": []
+      },
+      "desc_typography_font_size_mobile": {
+       "unit": "px",
+       "size": 12,
+       "sizes": []
+      },
+      "desc_typography_line_height_mobile": {
+       "unit": "px",
+       "size": 24,
+       "sizes": []
+      },
+      "desc_typography_font_weight": "400"
+     },
+     "elements": []
+    }
+   ]
+  },
+  {
+   "id": "a1e3524",
+   "elType": "container",
+   "isInner": false,
+   "settings": {
+    "container_type": "flex",
+    "flex_direction": "column",
+    "flex_gap": {
+     "unit": "px",
+     "size": 0,
+     "column": "0",
+     "row": "0",
+     "isLinked": true
+    },
+    "padding": {
+     "unit": "px",
+     "top": "0",
+     "right": "0",
+     "bottom": "0",
+     "left": "0",
+     "isLinked": true
+    },
+    "content_width": "boxed",
+    "boxed_width": {
+     "unit": "px",
+     "size": 1280,
+     "sizes": []
+    },
+    "margin": {
+     "unit": "px",
+     "top": "56",
+     "right": "0",
+     "bottom": "0",
+     "left": "0",
+     "isLinked": false
+    },
+    "margin_mobile": {
+     "unit": "px",
+     "top": "32",
+     "right": "0",
+     "bottom": "0",
+     "left": "0",
+     "isLinked": false
+    },
+    "padding_tablet": {
+     "unit": "px",
+     "top": "0",
+     "right": "20",
+     "bottom": "0",
+     "left": "20",
+     "isLinked": false
+    },
+    "padding_mobile": {
+     "unit": "px",
+     "top": "0",
+     "right": "0",
+     "bottom": "0",
+     "left": "0",
+     "isLinked": true
+    },
+    "_title": "کارت‌های تماس و پشتیبانی"
+   },
+   "elements": [
+    {
+     "id": "e42799c",
+     "elType": "container",
+     "isInner": true,
+     "settings": {
+      "container_type": "flex",
+      "flex_direction": "column",
+      "flex_gap": {
+       "unit": "px",
+       "size": 32,
+       "column": "32",
+       "row": "32",
+       "isLinked": true
+      },
+      "padding": {
+       "unit": "px",
+       "top": "64",
+       "right": "40",
+       "bottom": "64",
+       "left": "40",
+       "isLinked": false
+      },
+      "content_width": "full",
+      "css_classes": "tno-dots-bg",
+      "padding_tablet": {
+       "unit": "px",
+       "top": "40",
+       "right": "20",
+       "bottom": "40",
+       "left": "20",
+       "isLinked": false
+      },
+      "padding_mobile": {
+       "unit": "px",
+       "top": "20",
+       "right": "20",
+       "bottom": "20",
+       "left": "20",
+       "isLinked": true
+      },
+      "flex_gap_mobile": {
+       "unit": "px",
+       "size": 24,
+       "column": "24",
+       "row": "24",
+       "isLinked": true
+      },
+      "border_radius": {
+       "unit": "px",
+       "top": "16",
+       "right": "16",
+       "bottom": "16",
+       "left": "16",
+       "isLinked": true
+      },
+      "border_radius_mobile": {
+       "unit": "px",
+       "top": "0",
+       "right": "0",
+       "bottom": "0",
+       "left": "0",
+       "isLinked": true
+      }
+     },
+     "elements": [
+      {
+       "id": "5cc2ed4",
+       "elType": "widget",
+       "widgetType": "tno_contact_cards",
+       "isInner": false,
+       "settings": {
+        "columns": "3",
+        "columns_tablet": "3",
+        "columns_mobile": "1",
+        "mobile_reverse": "yes",
+        "title_color": "#707072",
+        "value_color": "#212121",
+        "footer_color": "#707072",
+        "divider_color": "#DCDCDC",
+        "icon_color": "#212121",
+        "icon_hover_bg": "#012561",
+        "action_color": "#212121",
+        "cards_list": [
+         {
+          "_id": "573f157",
+          "card_icon": {
+           "value": "tnoi tnoi-clock",
+           "library": "tno-icons"
+          },
+          "card_title": "ساعت کاری",
+          "card_prefix": "شنبه تا پنجشنبه :",
+          "card_value": "۹ الی ۱۷:۳۰",
+          "card_value_accent": "",
+          "card_value_link": {
+           "url": "",
+           "is_external": "",
+           "nofollow": "",
+           "custom_attributes": ""
+          },
+          "show_action_badge": "no",
+          "card_footer_text": "ساعت کاری مجموعه در طول هفته",
+          "show_footer_dot": "no"
+         },
+         {
+          "_id": "f2a8c9b",
+          "card_icon": {
+           "value": "tnoi tnoi-phone",
+           "library": "tno-icons"
+          },
+          "card_title": "راه های ارتباطی",
+          "card_prefix": "",
+          "card_value": "۱۲۳۴۵۶۷",
+          "card_value_accent": "– ۰۹۱۲",
+          "card_value_link": {
+           "url": "tel:09121234567",
+           "is_external": "",
+           "nofollow": "",
+           "custom_attributes": ""
+          },
+          "show_action_badge": "no",
+          "card_footer_text": "در ساعات کاری پاسخگوی شما هستیم",
+          "show_footer_dot": "no"
+         },
+         {
+          "_id": "8cde9f9",
+          "card_icon": {
+           "value": "tnoi tnoi-map",
+           "library": "tno-icons"
+          },
+          "card_title": "نشانی فروشگاه",
+          "card_prefix": "",
+          "card_value": "تهران ، میدان فردوسی خیابان ایرانشهر",
+          "card_value_accent": "",
+          "card_value_link": {
+           "url": "",
+           "is_external": "",
+           "nofollow": "",
+           "custom_attributes": ""
+          },
+          "show_action_badge": "yes",
+          "action_badge_text": "مسیریابی",
+          "action_badge_icon": {
+           "value": "tnoi tnoi-pin",
+           "library": "tno-icons"
+          },
+          "action_badge_link": {
+           "url": "https://www.google.com/maps/search/?api=1&query=35.7015,51.4236",
+           "is_external": "on",
+           "nofollow": "",
+           "custom_attributes": ""
+          },
+          "card_footer_text": "با آغوش باز پذیرای شما هستیم",
+          "show_footer_dot": "yes",
+          "footer_dot_color": "#3B82F6"
+         }
+        ]
+       },
+       "elements": []
+      },
+      {
+       "id": "e208018",
+       "elType": "widget",
+       "widgetType": "tno_support_banner",
+       "isInner": false,
+       "settings": {
+        "use_custom_icon": "yes",
+        "banner_icon": {
+         "value": "tnoi tnoi-chat",
+         "library": "tno-icons"
+        },
+        "show_rings": "yes",
+        "title_text": "دریافت پشتیبانی بدون معطلی !",
+        "description_text": "برای دریافت راهنمایی، رفع مشکلات یا پاسخ به پرسش‌های خود، می‌توانید از طریق این بخش به‌صورت مستقیم و بدون معطلی با تیم پشتیبانی در ارتباط باشید.",
+        "button_text": "ارتباط با پشتیبانی",
+        "button_link": {
+         "url": "#",
+         "is_external": "",
+         "nofollow": "",
+         "custom_attributes": ""
+        },
+        "show_button_arrow": "yes",
+        "box_bg": "#012561",
+        "icon_color": "#012561",
+        "btn_color": "#212121"
+       },
+       "elements": []
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "94dfc3c",
+   "elType": "container",
+   "isInner": false,
+   "settings": {
+    "container_type": "flex",
+    "flex_direction": "column",
+    "flex_gap": {
+     "unit": "px",
+     "size": 0,
+     "column": "0",
+     "row": "0",
+     "isLinked": true
+    },
+    "padding": {
+     "unit": "px",
+     "top": "0",
+     "right": "0",
+     "bottom": "0",
+     "left": "0",
+     "isLinked": true
+    },
+    "content_width": "boxed",
+    "boxed_width": {
+     "unit": "px",
+     "size": 1200,
+     "sizes": []
+    },
+    "margin": {
+     "unit": "px",
+     "top": "80",
+     "right": "0",
+     "bottom": "0",
+     "left": "0",
+     "isLinked": false
+    },
+    "margin_mobile": {
+     "unit": "px",
+     "top": "64",
+     "right": "0",
+     "bottom": "0",
+     "left": "0",
+     "isLinked": false
+    },
+    "padding_tablet": {
+     "unit": "px",
+     "top": "0",
+     "right": "20",
+     "bottom": "0",
+     "left": "20",
+     "isLinked": false
+    },
+    "padding_mobile": {
+     "unit": "px",
+     "top": "0",
+     "right": "20",
+     "bottom": "0",
+     "left": "20",
+     "isLinked": false
+    },
+    "_title": "شبکه‌های اجتماعی"
+   },
+   "elements": [
+    {
+     "id": "2969f61",
+     "elType": "widget",
+     "widgetType": "tno_page_intro",
+     "isInner": false,
+     "settings": {
+      "show_badge": "",
+      "show_dividers": "yes",
+      "show_description": "yes",
+      "alignment": "center",
+      "title_color": "#212121",
+      "desc_color": "#707072",
+      "divider_color": "#C9CBD0",
+      "divider_max_width": {
+       "unit": "px",
+       "size": 313,
+       "sizes": []
+      },
+      "title_text": "شبکه های اجتماعی ترندینو",
+      "title_tag": "h2",
+      "description_text": "برای ارتباط با ما و اطلاع از جدیدترین اخبار، ما را دنبال کنید.",
+      "title_gap": {
+       "unit": "px",
+       "size": 0,
+       "sizes": []
+      },
+      "title_typography_typography": "custom",
+      "title_typography_font_size": {
+       "unit": "px",
+       "size": 20,
+       "sizes": []
+      },
+      "title_typography_line_height": {
+       "unit": "px",
+       "size": 40,
+       "sizes": []
+      },
+      "title_typography_font_size_mobile": {
+       "unit": "px",
+       "size": 14,
+       "sizes": []
+      },
+      "title_typography_line_height_mobile": {
+       "unit": "px",
+       "size": 28,
+       "sizes": []
+      },
+      "title_typography_font_weight": "800",
+      "desc_typography_typography": "custom",
+      "desc_typography_font_size": {
+       "unit": "px",
+       "size": 14,
+       "sizes": []
+      },
+      "desc_typography_line_height": {
+       "unit": "px",
+       "size": 26,
+       "sizes": []
+      },
+      "desc_typography_font_size_mobile": {
+       "unit": "px",
+       "size": 12,
+       "sizes": []
+      },
+      "desc_typography_line_height_mobile": {
+       "unit": "px",
+       "size": 24,
+       "sizes": []
+      },
+      "desc_typography_font_weight": "400"
+     },
+     "elements": []
+    },
+    {
+     "id": "9759a25",
+     "elType": "widget",
+     "widgetType": "tno_social_cards",
+     "isInner": false,
+     "settings": {
+      "columns": "3",
+      "columns_tablet": "3",
+      "columns_mobile": "1",
+      "mobile_scroll": "yes",
+      "media_bg": "#F5F6F8",
+      "title_color": "#212121",
+      "desc_color": "#707072",
+      "arrow_color": "#212121",
+      "show_dot_pattern": "yes",
+      "_margin": {
+       "unit": "px",
+       "top": "44",
+       "right": "39",
+       "bottom": "0",
+       "left": "39",
+       "isLinked": false
+      },
+      "_margin_tablet": {
+       "unit": "px",
+       "top": "32",
+       "right": "0",
+       "bottom": "0",
+       "left": "0",
+       "isLinked": false
+      },
+      "_margin_mobile": {
+       "unit": "px",
+       "top": "24",
+       "right": "0",
+       "bottom": "0",
+       "left": "0",
+       "isLinked": false
+      },
+      "cards_list": [
+       {
+        "_id": "f528a92",
+        "card_preset": "whatsapp",
+        "card_image": {
+         "url": "",
+         "id": "",
+         "size": ""
+        },
+        "card_title": "واتس اپ",
+        "dot_color": "#10B981",
+        "card_desc": "در واتس اپ با پشتیبانی در ارتباط باشید.",
+        "card_link": {
+         "url": "https://wa.me/989121234567",
+         "is_external": "on",
+         "nofollow": "",
+         "custom_attributes": ""
+        }
+       },
+       {
+        "_id": "c15223a",
+        "card_preset": "instagram",
+        "card_image": {
+         "url": "",
+         "id": "",
+         "size": ""
+        },
+        "card_title": "اینستاگرام",
+        "dot_color": "#E1306C",
+        "card_desc": "در اینستاگرام جدیدترین محصولات را ببینید.",
+        "card_link": {
+         "url": "https://instagram.com/",
+         "is_external": "on",
+         "nofollow": "",
+         "custom_attributes": ""
+        }
+       },
+       {
+        "_id": "4b29400",
+        "card_preset": "telegram",
+        "card_image": {
+         "url": "",
+         "id": "",
+         "size": ""
+        },
+        "card_title": "تلگرام",
+        "dot_color": "#2AA3E0",
+        "card_desc": "در تلگرام از جدیدترین تخفیف‌ها باخبر شوید.",
+        "card_link": {
+         "url": "https://t.me/",
+         "is_external": "on",
+         "nofollow": "",
+         "custom_attributes": ""
+        }
+       }
+      ]
+     },
+     "elements": []
+    }
+   ]
+  },
+  {
+   "id": "6665ba9",
+   "elType": "container",
+   "isInner": false,
+   "settings": {
+    "container_type": "flex",
+    "flex_direction": "column",
+    "flex_gap": {
+     "unit": "px",
+     "size": 0,
+     "column": "0",
+     "row": "0",
+     "isLinked": true
+    },
+    "padding": {
+     "unit": "px",
+     "top": "0",
+     "right": "0",
+     "bottom": "0",
+     "left": "0",
+     "isLinked": true
+    },
+    "content_width": "boxed",
+    "boxed_width": {
+     "unit": "px",
+     "size": 1200,
+     "sizes": []
+    },
+    "margin": {
+     "unit": "px",
+     "top": "80",
+     "right": "0",
+     "bottom": "100",
+     "left": "0",
+     "isLinked": false
+    },
+    "margin_mobile": {
+     "unit": "px",
+     "top": "64",
+     "right": "0",
+     "bottom": "64",
+     "left": "0",
+     "isLinked": false
+    },
+    "padding_tablet": {
+     "unit": "px",
+     "top": "0",
+     "right": "20",
+     "bottom": "0",
+     "left": "20",
+     "isLinked": false
+    },
+    "padding_mobile": {
+     "unit": "px",
+     "top": "0",
+     "right": "20",
+     "bottom": "0",
+     "left": "20",
+     "isLinked": false
+    },
+    "_title": "سوالات متداول"
+   },
+   "elements": [
+    {
+     "id": "a0e453c",
+     "elType": "widget",
+     "widgetType": "tno_page_intro",
+     "isInner": false,
+     "settings": {
+      "show_badge": "yes",
+      "show_dividers": "yes",
+      "show_description": "yes",
+      "alignment": "center",
+      "title_color": "#212121",
+      "desc_color": "#707072",
+      "divider_color": "#C9CBD0",
+      "divider_max_width": {
+       "unit": "px",
+       "size": 271,
+       "sizes": []
+      },
+      "badge_type": "icon",
+      "badge_icon": {
+       "value": "tnoi tnoi-question",
+       "library": "tno-icons"
+      },
+      "title_text": "پاسخ بسیاری از سؤالات شما اینجاست",
+      "title_tag": "h2",
+      "description_text": "پیش از تماس با تیم پشتیبانی، نگاهی به سؤالات متداول بیندازید؛ ممکن است پاسخ موردنظر خود را در کوتاه‌ترین زمان پیدا کنید و نیازی به انتظار برای دریافت پاسخ از تیم پشتیبانی نداشته باشید.",
+      "badge_bg": "rgba(0,0,0,0)",
+      "badge_padding": {
+       "unit": "px",
+       "top": "0",
+       "right": "0",
+       "bottom": "0",
+       "left": "0",
+       "isLinked": true
+      },
+      "badge_gap": {
+       "unit": "px",
+       "size": 16,
+       "sizes": []
+      },
+      "badge_icon_color": "#212121",
+      "badge_icon_bg": "#F0F2F5",
+      "badge_icon_size": {
+       "unit": "px",
+       "size": 32,
+       "sizes": []
+      },
+      "badge_icon_size_mobile": {
+       "unit": "px",
+       "size": 24,
+       "sizes": []
+      },
+      "badge_icon_box_size": {
+       "unit": "px",
+       "size": 64,
+       "sizes": []
+      },
+      "badge_icon_box_size_mobile": {
+       "unit": "px",
+       "size": 48,
+       "sizes": []
+      },
+      "badge_icon_radius": {
+       "unit": "px",
+       "size": 999,
+       "sizes": []
+      },
+      "title_gap": {
+       "unit": "px",
+       "size": 8,
+       "sizes": []
+      },
+      "desc_max_width": {
+       "unit": "px",
+       "size": 650,
+       "sizes": []
+      },
+      "title_typography_typography": "custom",
+      "title_typography_font_size": {
+       "unit": "px",
+       "size": 24,
+       "sizes": []
+      },
+      "title_typography_line_height": {
+       "unit": "px",
+       "size": 44,
+       "sizes": []
+      },
+      "title_typography_font_size_mobile": {
+       "unit": "px",
+       "size": 14,
+       "sizes": []
+      },
+      "title_typography_line_height_mobile": {
+       "unit": "px",
+       "size": 28,
+       "sizes": []
+      },
+      "title_typography_font_weight": "800",
+      "desc_typography_typography": "custom",
+      "desc_typography_font_size": {
+       "unit": "px",
+       "size": 14,
+       "sizes": []
+      },
+      "desc_typography_line_height": {
+       "unit": "px",
+       "size": 28,
+       "sizes": []
+      },
+      "desc_typography_font_size_mobile": {
+       "unit": "px",
+       "size": 12,
+       "sizes": []
+      },
+      "desc_typography_line_height_mobile": {
+       "unit": "px",
+       "size": 24,
+       "sizes": []
+      },
+      "desc_typography_font_weight": "400"
+     },
+     "elements": []
+    },
+    {
+     "id": "7ac97b8",
+     "elType": "widget",
+     "widgetType": "tno_faq",
+     "isInner": false,
+     "settings": {
+      "show_categories": "",
+      "categories": [],
+      "open_first": "yes",
+      "single_open": "yes",
+      "enable_schema": "yes",
+      "question_tag": "h3",
+      "numbering_style": "persian",
+      "list_max_width": {
+       "unit": "px",
+       "size": 1200,
+       "sizes": []
+      },
+      "items_gap": {
+       "unit": "px",
+       "size": 16,
+       "sizes": []
+      },
+      "question_color": "#212121",
+      "answer_color": "#707072",
+      "item_open_border": "#212121",
+      "item_closed_bg": "#F5F6F8",
+      "_margin": {
+       "unit": "px",
+       "top": "48",
+       "right": "0",
+       "bottom": "0",
+       "left": "0",
+       "isLinked": false
+      },
+      "_margin_mobile": {
+       "unit": "px",
+       "top": "32",
+       "right": "0",
+       "bottom": "0",
+       "left": "0",
+       "isLinked": false
+      },
+      "faq_items": [
+       {
+        "_id": "52932e0",
+        "item_cat_slug": "",
+        "question": "چگونه می‌توانم سفارشم را ثبت کنم؟",
+        "answer": "<p>برای استفاده از خدمات تعویض یا مرجوعی، کالا باید در وضعیت اولیه، بدون استفاده و همراه با جعبه و تمامی متعلقات آن بازگردانده شود. پس از بررسی و تأیید کارشناسان، فرآیند تعویض کالا یا بازگشت وجه در کوتاه‌ترین زمان ممکن انجام خواهد شد. هدف ما فراهم کردن تجربه‌ای مطمئن، شفاف و رضایت‌بخش برای تمامی مشتریان ترندینو است.</p>"
+       },
+       {
+        "_id": "182c98c",
+        "item_cat_slug": "",
+        "question": "چه روش‌هایی برای پرداخت وجود دارد؟",
+        "answer": "<p>پرداخت به‌صورت آنلاین و از طریق درگاه‌های بانکی معتبر با تمامی کارت‌های عضو شتاب انجام می‌شود. روش‌های پرداخت فعال را در مرحله تسویه حساب مشاهده می‌کنید.</p>"
+       },
+       {
+        "_id": "0d728da",
+        "item_cat_slug": "",
+        "question": "سفارش من چه مدت زمان بعد ارسال می‌شود؟",
+        "answer": "<p>پس از ثبت و تأیید پرداخت، سفارش شما آماده‌سازی و به شرکت پستی تحویل داده می‌شود. وضعیت سفارش را می‌توانید از بخش «سفارش‌ها» در حساب کاربری خود پیگیری کنید.</p>"
+       },
+       {
+        "_id": "e9e80ac",
+        "item_cat_slug": "",
+        "question": "آیا تخفیف ویژه‌ای برای پرداخت نقدی وجود دارد؟",
+        "answer": "<p>تخفیف‌ها و پیشنهادهای ویژه در صفحه محصولات و شبکه‌های اجتماعی ترندینو اعلام می‌شوند. برای اطلاع از شرایط فعلی با پشتیبانی در ارتباط باشید.</p>"
+       },
+       {
+        "_id": "26afaa7",
+        "item_cat_slug": "",
+        "question": "آیا می‌توانم سفارشم را تلفنی یا از طریق واتساپ ثبت کنم؟",
+        "answer": "<p>بله، کارشناسان ما در ساعات کاری از طریق تماس تلفنی و واتساپ آماده راهنمایی و ثبت سفارش شما هستند.</p>"
+       },
+       {
+        "_id": "327964e",
+        "item_cat_slug": "",
+        "question": "هزینه ارسال چگونه محاسبه می‌شود؟",
+        "answer": "<p>هزینه ارسال بر اساس مقصد، وزن مرسوله و روش ارسال انتخابی محاسبه و پیش از پرداخت در صفحه تسویه حساب نمایش داده می‌شود.</p>"
+       }
+      ]
+     },
+     "elements": []
+    }
+   ]
+  }
+ ],
+ "page_settings": {
+  "hide_title": "yes"
+ },
+ "version": "0.4",
+ "title": "تماس با ما - ترندینو",
+ "type": "page"
+}

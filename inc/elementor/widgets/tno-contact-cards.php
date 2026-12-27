@@ -234,6 +234,16 @@ class TNO_Widget_Contact_Cards extends Widget_Base {
             )
         );
 
+        $this->add_control(
+            'mobile_reverse',
+            array(
+                'label'        => 'ترتیب برعکس در موبایل',
+                'type'         => Controls_Manager::SWITCHER,
+                'return_value' => 'yes',
+                'default'      => '',
+            )
+        );
+
         $this->add_responsive_control(
             'columns',
             array(
@@ -538,7 +548,7 @@ class TNO_Widget_Contact_Cards extends Widget_Base {
             return;
         }
         ?>
-        <section class="tno-contact-cards" dir="rtl">
+        <section class="tno-contact-cards<?php echo 'yes' === ( $settings['mobile_reverse'] ?? '' ) ? ' is-mobile-reverse' : ''; ?>" dir="rtl">
             <div class="tno-contact-cards__grid">
                 <?php foreach ( $cards as $index => $card ) :
                     $has_action  = ( 'yes' === ( $card['show_action_badge'] ?? 'no' ) );

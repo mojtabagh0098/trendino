@@ -50,6 +50,22 @@ class TNO_Widget_Social_Cards extends Widget_Base {
         $repeater = new Repeater();
 
         $repeater->add_control(
+            'card_preset',
+            array(
+                'label'       => 'تصویر آماده',
+                'type'        => Controls_Manager::SELECT,
+                'default'     => '',
+                'options'     => array(
+                    ''          => 'بدون تصویر آماده',
+                    'telegram'  => 'تلگرام',
+                    'instagram' => 'اینستاگرام',
+                    'whatsapp'  => 'واتس اپ',
+                ),
+                'description' => 'تا وقتی تصویر دلخواه انتخاب نشده باشد نمایش داده می‌شود.',
+            )
+        );
+
+        $repeater->add_control(
             'card_image',
             array(
                 'label'   => 'تصویر داخل کارت',
@@ -126,6 +142,16 @@ class TNO_Widget_Social_Cards extends Widget_Base {
                         'card_desc'  => 'در تلگرام از جدیدترین تخفیف‌ها باخبر شوید.',
                     ),
                 ),
+            )
+        );
+
+        $this->add_control(
+            'mobile_scroll',
+            array(
+                'label'        => 'نمایش افقی کارت‌ها در موبایل',
+                'type'         => Controls_Manager::SWITCHER,
+                'return_value' => 'yes',
+                'default'      => '',
             )
         );
 
@@ -278,10 +304,17 @@ class TNO_Widget_Social_Cards extends Widget_Base {
         }
         $has_dots = ( 'yes' === ( $settings['show_dot_pattern'] ?? 'yes' ) );
         ?>
-        <section class="tno-social-cards" dir="rtl">
+        <section class="tno-social-cards<?php echo 'yes' === ( $settings['mobile_scroll'] ?? '' ) ? ' is-mobile-scroll' : ''; ?>" dir="rtl">
             <div class="tno-social-cards__grid">
                 <?php foreach ( $cards as $index => $card ) :
-                    $img_url   = ! empty( $card['card_image']['url'] ) ? $card['card_image']['url'] : Utils::get_placeholder_image_src();
+                    $preset    = in_array( $card['card_preset'] ?? '', array( 'telegram', 'instagram', 'whatsapp' ), true ) ? $card['card_preset'] : '';
+                    $img_url   = $card['card_image']['url'] ?? '';
+                    $is_preset = $preset !== '' && ( $img_url === '' || $img_url === Utils::get_placeholder_image_src() );
+                    if ( $is_preset ) {
+                        $img_url = get_template_directory_uri() . '/assets/img/social/' . $preset . '.svg';
+                    } elseif ( $img_url === '' ) {
+                        $img_url = Utils::get_placeholder_image_src();
+                    }
                     $title     = $card['card_title'] ?? '';
                     $desc      = $card['card_desc'] ?? '';
                     $dot_color = $card['dot_color'] ?? '#10B981';
@@ -293,8 +326,8 @@ class TNO_Widget_Social_Cards extends Widget_Base {
                     }
                     ?>
                     <<?php echo esc_attr( $tag ); ?> <?php echo $link_url !== '' ? $this->get_render_attribute_string( 'social_card_' . $index ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?> class="tno-social-card">
-                        <div class="tno-social-card__media <?php echo $has_dots ? 'has-dots' : ''; ?>">
-                            <img src="<?php echo esc_url( $img_url ); ?>" alt="<?php echo esc_attr( $title ); ?>" class="tno-social-card__img" loading="lazy">
+                        <div class="tno-social-card__media <?php echo $has_dots ? 'has-dots' : ''; ?><?php echo $is_preset ? ' is-preset' : ''; ?>">
+                            <img src="<?php echo esc_url( $img_url ); ?>" alt="<?php echo esc_attr( $title ); ?>" class="tno-social-card__img" loading="lazy" decoding="async">
                         </div>
 
                         <div class="tno-social-card__body">

@@ -4912,9 +4912,9 @@ a:hover > .tno-mm-arrow {
 .tno-faq__list {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 16px;
     width: 100%;
-    max-width: 980px;
+    max-width: 1200px;
     margin: 0 auto;
     counter-reset: tno-faq-counter;
 }
@@ -4946,7 +4946,7 @@ a:hover > .tno-mm-arrow {
     align-items: center;
     justify-content: space-between;
     gap: 16px;
-    padding: 20px 24px;
+    padding: 14px 23px;
     border: 0;
     background: transparent;
     cursor: pointer;
@@ -4956,10 +4956,10 @@ a:hover > .tno-mm-arrow {
 
 .tno-faq__question {
     margin: 0;
-    color: #1A1A1A;
-    font-size: 14.5px;
+    color: #212121;
+    font-size: 16px;
     font-weight: 700;
-    line-height: 1.7;
+    line-height: 32px;
     display: flex;
     align-items: baseline;
     gap: 6px;
@@ -5023,16 +5023,16 @@ a:hover > .tno-mm-arrow {
 
 .tno-faq__answer-inner {
     overflow: hidden;
-    padding: 0 24px;
-    color: #6B7280;
-    font-size: 13.5px;
-    line-height: 1.95;
+    padding: 0 23px;
+    color: #707072;
+    font-size: 14px;
+    line-height: 32px;
     opacity: 0;
     transition: padding-bottom 0.26s ease, opacity 0.2s ease;
 }
 
 .tno-faq__item.is-open .tno-faq__answer-inner {
-    padding-bottom: 22px;
+    padding-bottom: 26px;
     opacity: 1;
 }
 
@@ -5074,15 +5074,26 @@ a:hover > .tno-mm-arrow {
     }
 
     .tno-faq__trigger {
-        padding: 16px 18px;
+        padding: 9px 15px;
+    }
+
+    .tno-faq__question {
+        font-size: 12px;
+        line-height: 28px;
+    }
+
+    .tno-faq__item.is-open .tno-faq__question {
+        font-size: 14px;
     }
 
     .tno-faq__answer-inner {
-        padding-inline: 18px;
+        padding-inline: 15px;
+        font-size: 12px;
+        line-height: 24px;
     }
 
     .tno-faq__item.is-open .tno-faq__answer-inner {
-        padding-bottom: 18px;
+        padding-bottom: 26px;
     }
 }
 
@@ -5531,30 +5542,46 @@ a:hover > .tno-mm-arrow {
 }
 
 /* ==========================================================================
-   TNO Widget: Contact Info 3-Cards (کارت‌های اطلاعات تماس)
+   TNO Widgets: contact page (کارت‌های تماس، بنر پشتیبانی، شبکه‌های اجتماعی)
+   Sizes follow the "contact us" frame of the design.
    ========================================================================== */
-.tno-contact-cards {
-    width: 100%;
+
+/* The design font has no Latin letters; this file completes it. */
+@font-face {
+    font-family: tno-latin;
+    font-weight: 400 900;
+    font-display: swap;
+    src: url(./assets/fonts/yekanbakh/webfonts/YekanBakhFa-Latin.woff2) format("woff2");
+    unicode-range: U+24-26, U+2C, U+3B, U+3F-5A, U+5E, U+60-7A, U+7E, U+2212;
+}
+
+.tno-page-intro,
+.tno-faq,
+.tno-contact-cards,
+.tno-support-banner,
+.tno-social-cards {
+    font-family: tno-latin, "Yekan Bakh", yekanbakh, sans-serif;
+}
+
+/* Dotted panel: add this class to any container (پیشرفته ← کلاس‌های CSS). */
+.tno-dots-bg {
+    background-color: #f5f6f8;
+    background-image: radial-gradient(#dfe3ea 1px, transparent 1px);
+    background-size: 12px 12px;
 }
 
 .tno-contact-cards__grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 22px;
+    gap: 32px;
 }
 
 .tno-contact-card {
-    background-color: #FFFFFF;
-    border-radius: 16px;
-    padding: 24px 24px 20px;
     display: flex;
     flex-direction: column;
-    box-shadow: 0 4px 20px rgba(15, 23, 42, 0.03);
-    transition: box-shadow 0.25s ease, transform 0.25s ease;
-}
-
-.tno-contact-card:hover {
-    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+    padding: 24px;
+    border-radius: 16px;
+    background-color: #fff;
 }
 
 .tno-contact-card__top {
@@ -5562,220 +5589,263 @@ a:hover > .tno-mm-arrow {
     align-items: flex-start;
     justify-content: space-between;
     gap: 12px;
-    margin-bottom: 18px;
+    margin-bottom: 16px;
 }
 
 .tno-contact-card__icon {
-    width: 52px;
-    height: 52px;
-    border-radius: 50%;
-    background-color: #F5F6F8;
-    color: #1F2937;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 20px;
-    flex-shrink: 0;
-    transition: background-color 0.25s ease, color 0.25s ease;
+    flex: none;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background-color: #f5f6f8;
+    color: #212121;
+    font-size: 24px;
+    transition: background-color .2s, color .2s;
 }
 
 .tno-contact-card__icon svg {
-    width: 20px;
-    height: 20px;
+    width: 24px;
+    height: 24px;
     fill: currentColor;
-    transition: fill 0.25s ease, color 0.25s ease;
 }
 
 .tno-contact-card:hover .tno-contact-card__icon {
-    background-color: #03255C;
-    color: #FFFFFF;
+    background-color: #012561;
+    color: #fff;
 }
 
 .tno-contact-card__action {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 6px 12px;
+    gap: 4px;
+    height: 32px;
+    padding: 0 12px 0 11px;
     border-radius: 8px;
-    background-color: #EFF6FF;
-    color: #1F2937;
-    font-size: 12px;
-    font-weight: 600;
+    background-color: #eff6ff;
+    color: #212121;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 28px;
     text-decoration: none;
-    transition: background-color 0.2s ease;
+    transition: background-color .2s;
 }
 
 .tno-contact-card__action:hover {
-    background-color: #DBEAFE;
+    background-color: #dbeafe;
 }
 
 .tno-contact-card__action-icon {
     display: inline-flex;
     align-items: center;
-    color: #10B981;
-    font-size: 13px;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    color: #10b981;
+    font-size: 20px;
 }
 
 .tno-contact-card__action-icon svg {
-    width: 14px;
-    height: 14px;
+    width: 20px;
+    height: 20px;
     fill: currentColor;
 }
 
 .tno-contact-card__title {
-    margin: 0 0 10px;
-    font-size: 13px;
+    margin: 0 0 8px;
+    color: #707072;
+    font-size: 16px;
     font-weight: 500;
-    color: #4B5563;
+    line-height: 32px;
 }
 
 .tno-contact-card__value-wrap {
     display: flex;
     flex-wrap: wrap;
-    align-items: baseline;
-    gap: 5px;
-    font-size: 14px;
-    line-height: 1.7;
+    align-items: center;
+    gap: 0 5px;
+    min-height: 40px;
+    font-size: 16px;
+    line-height: 32px;
 }
 
 .tno-contact-card__prefix {
-    color: #6B7280;
     font-weight: 500;
 }
 
 .tno-contact-card__value {
-    color: #1F2937;
+    color: #212121;
     font-weight: 700;
     text-decoration: none;
 }
 
 .tno-contact-card__value-accent {
-    color: #10B981;
+    color: #10b981;
     font-weight: 700;
 }
 
-.tno-contact-card__divider {
-    border: 0;
-    border-top: 1px dashed #E5E7EB;
-    margin: 22px 0 16px;
+/* A number with an accent part is the large phone line of the design. */
+.tno-contact-card__value-wrap:has(.tno-contact-card__value-accent) {
+    font-size: 20px;
+    line-height: 40px;
+}
+
+.tno-contact-card .tno-contact-card__divider { /* Elementor resets the margin of every hr. */
     width: 100%;
+    margin: 40px 0 16px;
+    border: 0;
+    border-top: 1px dashed #dcdcdc;
 }
 
 .tno-contact-card__footer {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
     margin-top: auto;
 }
 
 .tno-contact-card__dot {
-    width: 7px;
-    height: 7px;
+    flex: none;
+    width: 8px;
+    height: 8px;
     border-radius: 50%;
-    flex-shrink: 0;
 }
 
 .tno-contact-card__footer-text {
-    font-size: 12px;
-    color: #9CA3AF;
-    line-height: 1.6;
+    color: #707072;
+    font-size: 14px;
+    line-height: 28px;
 }
 
 @media (max-width: 1024px) {
     .tno-contact-cards__grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
     }
+}
+
+/* Ready pictures always stand on the bottom edge, whatever the card width is. */
+.tno-social-card__media.is-preset {
+    align-items: flex-end;
 }
 
 @media (max-width: 767px) {
     .tno-contact-cards__grid {
         grid-template-columns: 1fr;
     }
+
+    .tno-contact-cards.is-mobile-reverse .tno-contact-cards__grid {
+        display: flex;
+        flex-direction: column-reverse;
+    }
+
+    /* Icon and title share one line. */
+    .tno-contact-card {
+        display: grid;
+        grid-template-columns: 48px minmax(0, 1fr) auto;
+        gap: 0 8px;
+        align-items: center;
+        padding: 16px;
+    }
+
+    .tno-contact-card__top {
+        display: contents;
+    }
+
+    .tno-contact-card__icon {
+        width: 48px;
+        height: 48px;
+    }
+
+    .tno-contact-card__title {
+        grid-column: 2;
+        grid-row: 1;
+        margin: 0;
+        color: #212121;
+    }
+
+    .tno-contact-card__action {
+        grid-column: 3;
+        grid-row: 1;
+    }
+
+    .tno-contact-card__value-wrap,
+    .tno-contact-card__divider,
+    .tno-contact-card__footer {
+        grid-column: 1 / -1;
+    }
+
+    .tno-contact-card__value-wrap {
+        min-height: 0;
+        margin-top: 16px;
+    }
+
+    .tno-contact-card .tno-contact-card__divider {
+        margin: 32px 0 15px;
+    }
 }
 
-/* ==========================================================================
-   TNO Widget: Support CTA Banner (بنر پشتیبانی بدون معطلی)
-   ========================================================================== */
+/* ---- Support banner ---- */
 .tno-support-banner {
-    width: 100%;
-    background-color: #002460;
-    border-radius: 16px;
-    padding: 26px 34px;
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 24px;
+    width: 100%;
+    min-height: 140px;
+    padding: 23px 40px;
     overflow: hidden;
-    position: relative;
+    border-radius: 16px;
+    background-color: #012561;
 }
 
 .tno-support-banner__content {
     display: flex;
     align-items: center;
-    gap: 28px;
+    gap: 16px;
     min-width: 0;
 }
 
 .tno-support-banner__icon-wrap {
+    --ring: 94px;
     position: relative;
-    width: 58px;
-    height: 58px;
-    flex-shrink: 0;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: var(--ring);
+    height: var(--ring);
 }
 
 .tno-support-banner__ring {
     position: absolute;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
+    border: 1px solid rgba(255, 255, 255, .3);
     border-radius: 50%;
-    border: 1px solid rgba(255, 255, 255, 0.14);
     pointer-events: none;
 }
 
-.tno-support-banner__ring--1 {
-    width: 76px;
-    height: 76px;
-    border-color: rgba(255, 255, 255, 0.16);
-}
-
-.tno-support-banner__ring--2 {
-    width: 96px;
-    height: 96px;
-    border-color: rgba(255, 255, 255, 0.09);
-}
-
-.tno-support-banner__ring--3 {
-    width: 118px;
-    height: 118px;
-    border-color: rgba(255, 255, 255, 0.045);
-}
+.tno-support-banner__ring--1 { inset: 16.5%; }
+.tno-support-banner__ring--2 { inset: 8.5%; border-color: rgba(255, 255, 255, .2); }
+.tno-support-banner__ring--3 { inset: 0; border-color: rgba(255, 255, 255, .1); }
 
 .tno-support-banner__icon-circle {
     position: relative;
-    z-index: 2;
-    width: 58px;
-    height: 58px;
+    display: grid;
+    place-items: center;
+    width: 53.2%;
+    height: 53.2%;
     border-radius: 50%;
-    background-color: #FFFFFF;
-    color: #002460;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 22px;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
-}
-
-.tno-support-banner__icon-circle i {
+    background-color: #fff;
+    color: #012561;
+    font-size: 25px;
     line-height: 1;
 }
 
 .tno-support-banner__icon-circle svg {
-    width: 24px;
-    height: 24px;
+    width: 1em;
+    height: 1em;
 }
 
 .tno-support-banner__texts {
@@ -5783,45 +5853,49 @@ a:hover > .tno-mm-arrow {
 }
 
 .tno-support-banner__title {
-    margin: 0 0 8px;
-    font-size: 15px;
+    margin: 0;
+    color: #fff;
+    font-size: 16px;
     font-weight: 700;
-    color: #FFFFFF;
-    line-height: 1.5;
+    line-height: 32px;
 }
 
 .tno-support-banner__desc {
+    max-width: 518px;
     margin: 0;
-    max-width: 520px;
-    font-size: 12.5px;
-    line-height: 1.9;
-    color: rgba(255, 255, 255, 0.82);
+    color: rgba(255, 255, 255, .82);
+    font-size: 14px;
+    line-height: 28px;
 }
 
 .tno-support-banner__btn {
-    flex-shrink: 0;
     display: inline-flex;
+    flex: none;
     align-items: center;
     justify-content: center;
-    gap: 10px;
-    padding: 13px 26px;
+    gap: 12px;
+    height: 48px;
+    padding: 0 16px;
     border-radius: 999px;
-    background-color: #FFFFFF;
-    color: #1F2937;
-    font-size: 13px;
-    font-weight: 600;
+    background-color: #fff;
+    color: #212121;
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 32px;
     text-decoration: none;
     white-space: nowrap;
-    transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+    transition: background-color .2s, color .2s;
 }
 
 .tno-support-banner__btn:hover {
-    background-color: #F3F4F6;
-    color: #111827;
+    background-color: #f3f5f8;
 }
 
 .tno-support-banner__arrow {
-    transition: transform 0.2s ease;
+    width: 24px;
+    height: 24px;
+    stroke-width: 1.5;
+    transition: transform .2s;
 }
 
 .tno-support-banner__btn:hover .tno-support-banner__arrow {
@@ -5830,70 +5904,88 @@ a:hover > .tno-mm-arrow {
 
 @media (max-width: 767px) {
     .tno-support-banner {
-        flex-direction: column;
-        align-items: flex-start;
-        padding: 22px 20px;
+        display: grid;
+        gap: 16px;
+        padding: 16px;
     }
 
     .tno-support-banner__content {
-        gap: 16px;
         align-items: flex-start;
+        gap: 8px;
+    }
+
+    .tno-support-banner__icon-wrap {
+        --ring: 64px;
+    }
+
+    .tno-support-banner__icon-circle {
+        font-size: 17px;
+    }
+
+    .tno-support-banner__title {
+        font-size: 14px;
+        line-height: 28px;
+    }
+
+    .tno-support-banner__desc {
+        font-size: 12px;
+        line-height: 24px;
     }
 
     .tno-support-banner__btn {
-        width: 100%;
+        width: auto;
+        height: 40px;
+        margin-right: 72px;
+        font-size: 14px;
+        line-height: 28px;
+    }
+
+    .tno-support-banner__arrow {
+        width: 20px;
+        height: 20px;
     }
 }
 
-/* ==========================================================================
-   TNO Widget: Social Media Cards (کارت‌های شبکه‌های اجتماعی)
-   ========================================================================== */
-.tno-social-cards {
-    width: 100%;
-}
-
+/* ---- Social cards ---- */
 .tno-social-cards__grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 24px;
+    gap: 48px;
 }
 
 .tno-social-card {
     display: flex;
     flex-direction: column;
-    text-decoration: none;
     color: inherit;
+    text-decoration: none;
 }
 
 .tno-social-card__media {
-    height: 220px;
-    border-radius: 16px;
-    background-color: #F8F9FA;
-    padding: 20px 22px 0;
-    overflow: hidden;
     display: flex;
-    align-items: flex-end;
+    align-items: flex-start;
     justify-content: center;
+    height: 222px;
+    overflow: hidden;
+    border-radius: 16px;
+    background-color: #f5f6f8;
 }
 
 .tno-social-card__media.has-dots {
-    background-image: radial-gradient(#E5E7EB 1px, transparent 1px);
+    background-image: radial-gradient(#dfe3ea 1px, transparent 1px);
     background-size: 12px 12px;
 }
 
 .tno-social-card__img {
-    max-width: 100%;
-    max-height: 100%;
-    width: auto;
-    height: auto;
-    object-fit: contain;
-    object-position: bottom center;
     display: block;
-    transition: transform 0.3s ease;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center bottom;
+    transition: transform .3s;
 }
 
 .tno-social-card:hover .tno-social-card__img {
-    transform: translateY(-4px) scale(1.02);
+    transform: translateY(-4px);
 }
 
 .tno-social-card__body {
@@ -5901,7 +5993,7 @@ a:hover > .tno-mm-arrow {
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    padding: 14px 4px 0;
+    padding-top: 16px;
 }
 
 .tno-social-card__info {
@@ -5912,41 +6004,87 @@ a:hover > .tno-mm-arrow {
     display: flex;
     align-items: center;
     gap: 8px;
-    margin-bottom: 6px;
 }
 
 .tno-social-card__dot {
+    flex: none;
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    flex-shrink: 0;
 }
 
 .tno-social-card__title {
     margin: 0;
-    font-size: 14.5px;
+    color: #212121;
+    font-size: 16px;
     font-weight: 700;
-    color: #1F2937;
+    line-height: 32px;
 }
 
 .tno-social-card__desc {
     margin: 0;
-    font-size: 12.5px;
-    color: #6B7280;
-    line-height: 1.7;
+    color: #707072;
+    font-size: 14px;
+    line-height: 26px;
 }
 
 .tno-social-card__arrow {
-    flex-shrink: 0;
-    color: #374151;
-    display: inline-flex;
-    align-items: center;
-    transition: transform 0.2s ease, color 0.2s ease;
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #f5f6f8;
+    color: #212121;
+    transition: background-color .2s, color .2s;
 }
 
 .tno-social-card:hover .tno-social-card__arrow {
-    transform: translateX(-4px);
-    color: #111827;
+    background: #012561;
+    color: #fff;
+}
+
+@media (max-width: 1024px) {
+    .tno-social-cards__grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 24px;
+    }
+}
+
+@media (max-width: 767px) {
+    .tno-social-cards__grid {
+        grid-template-columns: 1fr;
+    }
+
+    .tno-social-cards.is-mobile-scroll .tno-social-cards__grid {
+        display: flex;
+        overflow-x: auto;
+        margin: 0 -20px;
+        padding: 0 20px;
+        scroll-padding: 0 20px;
+        scroll-snap-type: x proximity;
+        scrollbar-width: none;
+    }
+
+    .tno-social-cards.is-mobile-scroll .tno-social-card {
+        flex: 0 0 274px;
+        scroll-snap-align: start;
+    }
+
+    .is-mobile-scroll .tno-social-card__media {
+        height: 178px;
+    }
+
+    .tno-social-card__title {
+        font-size: 14px;
+        line-height: 28px;
+    }
+
+    .tno-social-card__desc {
+        font-size: 12px;
+        line-height: 24px;
+    }
 }
 
 .tno-title-dot {
@@ -7383,41 +7521,6 @@ a:hover > .tno-mm-arrow {
         font-weight: 700;
     }
 
-    /* ---------- support banner ---------- */
-    .tno-support-banner {
-        margin: 18px 16px;
-        padding: 18px 16px;
-        gap: 14px;
-        border-radius: 16px;
-        flex-direction: column;
-        align-items: stretch;
-    }
-
-    .tno-support-banner__content {
-        gap: 12px;
-        align-items: center;
-    }
-
-    .tno-support-banner__title {
-        font-size: 13px;
-        line-height: 1.8;
-    }
-
-    .tno-support-banner__desc {
-        font-size: 10.5px;
-        line-height: 1.9;
-        max-width: 100%;
-    }
-
-    .tno-support-banner__btn {
-        width: 100%;
-        justify-content: center;
-        height: 40px;
-        border-radius: 999px;
-        font-size: 12px;
-        white-space: normal;
-    }
-
     /* ---------- taste box ---------- */
     .tno-taste-box-wrapper {
         margin: 0 16px;
@@ -7856,28 +7959,6 @@ a:hover > .tno-mm-arrow {
         bottom: 2px;
     }
 
-    /* support banner: keep the decorative rings inside the card */
-    .tno-support-banner__icon-wrap {
-        width: 54px;
-        height: 54px;
-        flex: 0 0 54px;
-    }
-
-    .tno-support-banner__ring--1,
-    .tno-support-banner__ring--2,
-    .tno-support-banner__ring--3 {
-        display: none;
-    }
-
-    .tno-support-banner__icon-circle {
-        width: 54px;
-        height: 54px;
-    }
-
-    .tno-support-banner__content {
-        width: 100%;
-    }
-
     /* brands: white tiles with a hairline border, like the design */
     .tno-carousel-slide {
         background: #fff;
@@ -7921,23 +8002,6 @@ a:hover > .tno-mm-arrow {
     /* the floating hover card is a desktop interaction */
     .tno-tb-pop {
         display: none;
-    }
-
-    /* support banner: smaller leading icon, no overflow over the card edge */
-    .tno-support-banner__content {
-        gap: 10px;
-    }
-
-    .tno-support-banner__icon-wrap,
-    .tno-support-banner__icon-circle {
-        width: 46px;
-        height: 46px;
-        flex: 0 0 46px;
-    }
-
-    .tno-support-banner__icon-circle img {
-        max-width: 38px;
-        max-height: 38px;
     }
 
     .tf-footer__newsletter {

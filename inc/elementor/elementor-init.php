@@ -95,6 +95,26 @@ add_filter( 'elementor/fonts/additional_fonts', function ( array $additional_fon
 	return $additional_fonts;
 } );
 
+/**
+ * آیکون‌های طرح ترندینو در پنجره انتخاب آیکون المنتور
+ */
+add_filter( 'elementor/icons_manager/additional_tabs', function ( array $tabs ): array {
+	$file = '/assets/css/tno-icons.css';
+
+	$tabs['tno-icons'] = array(
+		'name'          => 'tno-icons',
+		'label'         => 'آیکون‌های ترندینو',
+		'url'           => get_template_directory_uri() . $file,
+		'prefix'        => 'tnoi-',
+		'displayPrefix' => 'tnoi',
+		'labelIcon'     => 'eicon-star',
+		'ver'           => (string) filemtime( get_template_directory() . $file ),
+		'native'        => true,
+		'icons'         => array( 'clock', 'phone', 'map', 'pin', 'chat', 'question', 'user', 'heart', 'bag', 'package', 'truck', 'check', 'star', 'gift', 'headset', 'shield', 'envelope', 'card', 'return', 'percent', 'telegram', 'instagram', 'whatsapp' ),
+	);
+	return $tabs;
+} );
+
 // استفاده از هوک استاندارد المنتور برای ثبت ویجت
 add_action( 'elementor/widgets/register', 'tno_register_elementor_widgets' );
 
