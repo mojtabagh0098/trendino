@@ -506,32 +506,6 @@ button {
     font-weight: 700;
 }
 
-.main-header-menu ul {
-    display: flex;
-    gap: 24px;
-}
-
-.main-header-menu ul.sub-menu {
-    display: none;
-}
-
-.main-header-menu ul li {
-    font-size: 16px;
-    line-height: 32px;
-    color: #131313;
-}
-
-.main-header-menu ul li.current-menu-item {
-    font-weight: 900;
-}
-
-.main-header-menu ul li.menu-item-has-children a {
-    display: flex;
-    flex-flow: row;
-    gap: 8px;
-    align-items: center;
-}
-
 /* ===== Hero Component ===== */
 .c-hero {
     /* display: grid;
@@ -3591,311 +3565,462 @@ a.tno-taste-box-wrapper:hover,
 }
 
 /* ==================================================
-   Trendino Mega Menu Styles
+   Header menu: dropdowns and mega menu
    ================================================== */
 .main-header-menu {
     position: relative;
     z-index: 999;
-    padding: 8px 0;
+    flex: 1 1 auto;
+    min-width: 0;
 }
 
-.main-header-menu>ul {
+.main-header-menu ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.main-header-menu > ul {
     display: flex;
     align-items: center;
-    gap: 28px;
+    gap: 4px;
+    margin-right: -12px;
+}
+
+.main-header-menu > ul > li {
     position: relative;
+    flex: none;
 }
 
-.main-header-menu>ul>li {
+.main-header-menu > ul > li.has-tno-megamenu {
     position: static;
-    padding: 8px 0;
 }
 
-.main-header-menu>ul>li>a {
-    display: inline-flex;
+.main-header-menu > ul > li > a {
+    display: flex;
     align-items: center;
     gap: 8px;
+    height: 44px;
+    padding: 0 12px;
+    border-radius: 12px;
+    color: #212121;
     font-size: 15px;
     font-weight: 500;
-    color: #212121;
-    transition: color 0.2s ease;
+    line-height: 28px;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color .18s, color .18s;
 }
 
-.main-header-menu>ul>li.current-menu-item>a {
-    font-weight: 800;
+.main-header-menu > ul > li:hover > a,
+.main-header-menu > ul > li.is-open > a {
+    background: #f3f5f8;
+    color: #012561;
+}
+
+.main-header-menu > ul > li:is(.current-menu-item, .current-menu-ancestor, .current-menu-parent) > a {
     color: #131313;
+    font-weight: 800;
 }
 
-.main-header-menu>ul>li.current-menu-item>a::before {
+.main-header-menu > ul > li:is(.current-menu-item, .current-menu-ancestor, .current-menu-parent) > a::before {
     content: "";
-    display: inline-block;
     width: 6px;
     height: 6px;
-    background-color: #131313;
     border-radius: 2px;
-    margin-left: 4px;
+    background: #e81327;
 }
 
-.main-header-menu>ul>li>a .tno-menu-chevron {
-    transition: transform 0.25s ease;
+.main-header-menu a:focus-visible,
+.tno-mobile-menu :is(a, button):focus-visible {
+    outline: 2px solid #012561;
+    outline-offset: -2px;
 }
 
-.main-header-menu>ul>li.has-tno-megamenu:hover>a .tno-menu-chevron {
+.tno-menu-chevron {
+    flex: none;
+    transition: transform .2s;
+}
+
+.main-header-menu li.is-open > a > .tno-menu-chevron {
     transform: rotate(180deg);
 }
 
-/* باکس اصلی مگامنو */
+/* Panels: closed by default, opened by header-menu.js (or by hover when it has not loaded). */
+.main-header-menu .sub-menu,
 .tno-megamenu-dropdown {
     position: absolute;
-    top: 100%;
-    right: 0;
-    width: 940px;
-    background-color: #ffffff;
-    border-radius: 20px;
-    box-shadow: 0 15px 45px rgba(0, 0, 0, 0.08);
-    border: 1px solid #f2f2f2;
-    padding: 20px;
-    opacity: 0;
-    visibility: hidden;
-    transform: translateY(10px);
-    transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s;
-    pointer-events: none;
     z-index: 1000;
+    top: calc(100% + 8px);
+    right: 0;
+    border: 1px solid #ececec;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 16px 40px rgba(1, 37, 97, .1);
+    display: none; /* A hidden box would still widen the page near its edges. */
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity .18s, transform .18s, display .18s allow-discrete;
 }
 
-.main-header-menu>ul>li.has-tno-megamenu:hover .tno-megamenu-dropdown {
+.main-header-menu li.is-open > .sub-menu,
+.main-header-menu li.is-open > .tno-megamenu-dropdown,
+.main-header-menu:not(.is-ready) li:is(:hover, :focus-within) > :is(.sub-menu, .tno-megamenu-dropdown) {
+    display: block;
     opacity: 1;
-    visibility: visible;
-    transform: translateY(0);
-    pointer-events: auto;
+    transform: none;
+
+    @starting-style {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+}
+
+/* Keeps the pointer inside the item while it crosses the gap to the panel. */
+.main-header-menu > ul > li > :is(.sub-menu, .tno-megamenu-dropdown)::before {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 100%;
+    left: 0;
+    height: 10px;
+}
+
+/* ---- Simple dropdown ---- */
+.main-header-menu .sub-menu {
+    width: max-content;
+    min-width: 232px;
+    max-width: 320px;
+    padding: 8px;
+}
+
+.main-header-menu .sub-menu li {
+    position: relative;
+}
+
+.main-header-menu .sub-menu a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 6px 12px;
+    border-radius: 10px;
+    color: #212121;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 24px;
+    transition: background-color .15s, color .15s;
+}
+
+.main-header-menu .sub-menu li:is(:hover, .is-open) > a {
+    background: #f3f5f8;
+    color: #012561;
+}
+
+.main-header-menu .sub-menu li:is(.current-menu-item, .current-menu-ancestor) > a {
+    color: #e81327;
+    font-weight: 700;
+}
+
+.tno-sub-icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 36px;
+    height: 36px;
+    overflow: hidden;
+    border-radius: 8px;
+    background: #f5f5f5;
+}
+
+.tno-sub-icon img {
+    width: 30px;
+    height: 30px;
+    object-fit: contain;
+    mix-blend-mode: multiply;
+}
+
+.tno-sub-text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.tno-sub-text small {
+    color: #707072;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 20px;
+}
+
+.tno-sub-arrow {
+    flex: none;
+    width: 6px;
+    height: 10px;
+    color: #707072;
+    transition: transform .18s;
+}
+
+.main-header-menu .sub-menu li.is-open > a > .tno-sub-arrow {
+    transform: translateX(-3px);
+}
+
+/* Third level opens beside its parent, or on the other side when there is no room. */
+.main-header-menu .sub-menu .sub-menu {
+    top: -9px;
+    right: calc(100% + 4px);
+}
+
+.main-header-menu .sub-menu .sub-menu::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 100%;
+    width: 14px;
+}
+
+.main-header-menu .sub-menu .sub-menu.is-flipped {
+    right: auto;
+    left: calc(100% + 4px);
+}
+
+.main-header-menu .sub-menu .sub-menu.is-flipped::before {
+    right: 100%;
+    left: auto;
+}
+
+/* ---- Mega menu ---- */
+.tno-megamenu-dropdown {
+    width: min(960px, 100vw - 40px);
+    overflow: clip;
+    overflow-clip-margin: 10px;
 }
 
 .tno-megamenu-inner {
     display: flex;
-    flex-direction: row;
-    gap: 24px;
-    height: 440px;
+    min-height: 320px;
+    max-height: min(480px, 100vh - 200px);
+    border-radius: 15px;
+    overflow: hidden;
 }
 
-/* ستون سمت راست (تب‌های دسته‌بندی به همراه عکس) */
 .tno-mm-tabs {
-    width: 220px;
-    flex-shrink: 0;
-    display: flex !important;
+    display: flex;
+    flex: none;
     flex-direction: column;
-    gap: 6px !important;
+    gap: 4px;
+    width: 248px;
     overflow-y: auto;
-    padding-left: 8px;
+    background: #f7f8fa;
+    scrollbar-width: thin;
 }
 
-.tno-mm-tabs::-webkit-scrollbar {
-    width: 4px;
+.main-header-menu .tno-mm-tabs {
+    padding: 12px;
 }
 
-.tno-mm-tabs::-webkit-scrollbar-thumb {
-    background: #e0e0e0;
-    border-radius: 4px;
-}
-
-.tno-mm-tab-item {
-    width: 100%;
-}
-
-.tno-mm-tab-item>a {
-    display: flex !important;
+.tno-mm-tab-item > a {
+    display: flex;
     align-items: center;
-    gap: 12px !important;
-    padding: 10px 14px;
-    border-radius: 12px;
+    gap: 10px;
+    min-height: 48px;
+    padding: 6px 12px;
+    border-radius: 10px;
+    color: #212121;
     font-size: 14px;
     font-weight: 500;
-    color: #212121;
-    background-color: transparent;
-    transition: background-color 0.2s ease, font-weight 0.2s ease;
+    line-height: 24px;
 }
 
-.tno-mm-tab-item.active>a,
-.tno-mm-tab-item:hover>a {
-    background-color: #F5F5F5;
+.tno-mm-tab-item.active > a {
+    background: #fff;
+    color: #012561;
     font-weight: 700;
-    color: #131313;
+    box-shadow: 0 2px 8px rgba(1, 37, 97, .07);
 }
 
 .tno-mm-tab-icon {
-    width: 34px;
-    height: 34px;
-    flex-shrink: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 36px;
+    height: 36px;
 }
 
 .tno-mm-tab-icon img {
-    max-width: 100%;
-    max-height: 100%;
+    width: 36px;
+    height: 36px;
     object-fit: contain;
+    mix-blend-mode: multiply;
 }
 
-/* بخش سمت چپ (محتوای زیرمنوها) */
+.tno-mm-tab-title {
+    flex: 1;
+    min-width: 0;
+}
+
+.tno-mm-tab-arrow {
+    flex: none;
+    width: 6px;
+    height: 10px;
+    opacity: 0;
+}
+
+.tno-mm-tab-item.active .tno-mm-tab-arrow {
+    opacity: 1;
+}
+
 .tno-mm-panels-wrapper {
     flex: 1;
+    min-width: 0;
+    padding: 24px;
     overflow-y: auto;
-    padding-left: 16px;
-    direction: ltr;
-    /* برای قرارگیری اسکرول‌بار در سمت چپ باکس طبق عکس */
+    scrollbar-width: thin;
 }
 
 .tno-mm-panel {
-    direction: rtl;
-    /* بازگرداندن جهت متن محتوا به راست‌چین */
     display: none;
 }
 
 .tno-mm-panel.active {
     display: block;
-    animation: tnoMegaFade 0.2s ease-in-out;
+    animation: tnoMegaFade .2s;
 }
 
 @keyframes tnoMegaFade {
-    from {
-        opacity: 0;
-    }
-
-    to {
-        opacity: 1;
-    }
+    from { opacity: 0; }
 }
 
-/* استایل اسکرول‌بار سمت چپ مگامنو */
-.tno-mm-panels-wrapper::-webkit-scrollbar {
-    width: 5px;
+.tno-mm-arrow {
+    flex: none;
+    width: 6px;
+    height: 10px;
+    transition: transform .18s;
 }
 
-.tno-mm-panels-wrapper::-webkit-scrollbar-track {
-    background: #F5F5F5;
-    border-radius: 10px;
-}
-
-.tno-mm-panels-wrapper::-webkit-scrollbar-thumb {
-    background: #757575;
-    border-radius: 10px;
-}
-
-/* لینک "همه ی محصولات ..." در بالای پنل */
-.tno-mm-all-link {
-    display: inline-flex !important;
-    align-items: center;
-    gap: 8px !important;
-    font-size: 13px;
-    font-weight: 700;
-    color: #012561 !important;
-    margin-bottom: 22px;
-    transition: color 0.2s ease;
-}
-
-.tno-mm-all-link .tno-mm-dot {
-    width: 5px;
-    height: 5px;
-    border-radius: 50%;
-    background-color: #012561;
-    transition: background-color 0.2s ease;
-}
-
-.tno-mm-all-link:hover {
-    color: #E81327 !important;
-}
-
-.tno-mm-all-link:hover .tno-mm-dot {
-    background-color: #E81327;
-}
-
-/* چیدمان ۳ ستونی دسته‌ها */
-.tno-mm-columns {
-    column-count: 3;
-    column-gap: 32px;
-}
-
-.tno-mm-group {
-    break-inside: avoid;
-    page-break-inside: avoid;
-    margin-bottom: 24px;
-}
-
-/* عناوین دسته‌های میانی (سطح ۲ - مثل: برندهای مختلف گوشی موبایل) */
-.tno-mm-heading {
-    display: inline-flex !important;
-    align-items: center;
-    gap: 8px !important;
-    font-size: 14px;
-    font-weight: 500;
-    color: #131313 !important;
-    margin-bottom: 12px;
-    line-height: 1.6;
-    transition: color 0.15s ease;
-}
-
-.tno-mm-heading .tno-mm-dot {
-    width: 5px;
-    height: 5px;
-    border-radius: 50%;
-    background-color: #131313;
-    flex-shrink: 0;
-    transition: background-color 0.15s ease;
-}
-
-.tno-mm-heading svg {
-    margin-right: 2px;
-    transition: transform 0.2s ease;
-}
-
-/* راهنمای پیاده‌سازی ۱: در حالت هاور رنگ متن تبدیل به #E81327 و فونت تبدیل به bold (700) بشه */
-.tno-mm-heading:hover {
-    color: #E81327 !important;
-    font-weight: 700 !important;
-}
-
-.tno-mm-heading:hover .tno-mm-dot {
-    background-color: #E81327;
-}
-
-.tno-mm-heading:hover svg {
+a:hover > .tno-mm-arrow {
     transform: translateX(-3px);
 }
 
-/* لیست زیرمنوها (سطح ۳ - مثل: گوشی اپل، گوشی نوکیا و...) */
-.tno-mm-sublist {
-    display: flex !important;
-    flex-direction: column;
-    gap: 8px !important;
-    padding-right: 13px;
+.tno-mm-all-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 20px;
+    color: #012561;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 28px;
 }
 
-.tno-mm-sublist li {
-    line-height: 1.8 !important;
+.tno-mm-columns {
+    columns: 3 170px;
+    column-gap: 24px;
 }
 
-.tno-mm-sublist li a {
-    display: inline-block !important;
+.tno-mm-group {
+    margin-bottom: 20px;
+    break-inside: avoid;
+}
+
+.tno-mm-heading {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #131313;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 28px;
+}
+
+.tno-mm-sublist a {
+    display: block;
+    padding: 4px 0;
+    color: #707072;
     font-size: 13px;
-    font-weight: 400;
-    color: #757575 !important;
-    transition: color 0.15s ease;
+    line-height: 24px;
 }
 
-/* راهنمای پیاده‌سازی ۲: در حالت هاور رنگ متن تبدیل به #E81327 و فونت تبدیل به medium (500) بشه */
-.tno-mm-sublist li a:hover {
-    color: #E81327 !important;
-    font-weight: 500 !important;
+.tno-mm-all-link:hover,
+.tno-mm-heading:hover,
+.tno-mm-sublist a:hover,
+.main-header-menu .tno-mm-panel a[aria-current] {
+    color: #e81327;
 }
 
-/* ریسپانسیو تبلت */
-@media (max-width: 992px) {
-    .tno-megamenu-dropdown {
-        width: 100%;
+/* A tab without subcategories */
+.tno-mm-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 212px;
+    border-radius: 12px;
+    background: #f7f8fa;
+    text-align: center;
+}
+
+.tno-mm-card img {
+    width: 104px;
+    height: 104px;
+    margin-bottom: 12px;
+    object-fit: contain;
+    mix-blend-mode: multiply;
+}
+
+.tno-mm-card strong {
+    font-size: 16px;
+    font-weight: 800;
+    line-height: 32px;
+}
+
+.tno-mm-card > span:last-child {
+    color: #707072;
+    font-size: 13px;
+    line-height: 24px;
+}
+
+/* Items that do not fit move into "بیشتر"; there a mega menu is just a link. */
+.tno-menu-more .tno-megamenu-dropdown,
+.tno-menu-more .has-tno-megamenu > a > svg {
+    display: none;
+}
+
+.tno-menu-more .sub-menu .tno-menu-chevron {
+    margin-right: auto;
+    transform: rotate(90deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .main-header-menu *,
+    .tno-mobile-menu,
+    .tno-mobile-menu * {
+        transition-duration: .01s !important;
+        animation: none !important;
+    }
+}
+
+/* Small laptops and tablets: the header row has to share less space. */
+@media (min-width: 769px) and (max-width: 1320px) {
+    .c-header .c-header__container,
+    .container.tno-nav-bar {
+        padding-right: 20px;
+        padding-left: 20px;
+    }
+}
+
+@media (min-width: 769px) and (max-width: 992px) {
+    .c-header .c-header__logo-search,
+    .c-header .tno-search-wrap {
+        flex: 1 1 auto;
+        min-width: 0;
     }
 
-    .tno-mm-columns {
-        column-count: 2;
+    .c-header .c-header__logo,
+    .c-header__actions {
+        flex: none;
     }
 }
 
@@ -4061,10 +4186,6 @@ a.tno-taste-box-wrapper:hover,
 }
 
 @media (max-width: 992px) {
-    .tno-nav-bar {
-        flex-wrap: wrap;
-    }
-
     .c-announcement__side--right {
         display: none;
     }
@@ -6310,30 +6431,33 @@ a.tno-taste-box-wrapper:hover,
         top: 0;
         right: 0;
         bottom: 0;
-        width: min(84vw, 320px);
-        padding: 18px 16px;
-        background: #fff;
-        box-shadow: -6px 0 30px rgba(6, 20, 45, .14);
-        transform: translateX(105%);
-        transition: transform .25s ease;
-        overflow-y: auto;
         display: flex;
         flex-direction: column;
-        gap: 14px;
+        width: min(86vw, 340px);
+        background: #fff;
+        visibility: hidden;
+        transform: translateX(100%);
+        transition: transform .28s cubic-bezier(.2, .7, .3, 1), visibility 0s .28s;
+    }
+
+    body.tno-menu-open {
+        overflow: hidden;
     }
 
     body.tno-menu-open .tno-mobile-menu {
-        transform: translateX(0);
+        visibility: visible;
+        transform: none;
+        transition-delay: 0s;
     }
 
     .tno-mobile-menu__overlay {
         position: fixed;
         z-index: 100000;
         inset: 0;
-        background: rgba(8, 18, 38, .45);
+        background: rgba(8, 18, 38, .5);
         opacity: 0;
         visibility: hidden;
-        transition: opacity .25s ease, visibility .25s ease;
+        transition: opacity .25s, visibility .25s;
     }
 
     body.tno-menu-open .tno-mobile-menu__overlay {
@@ -6345,65 +6469,208 @@ a.tno-taste-box-wrapper:hover,
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding-bottom: 12px;
-        border-bottom: 1px solid #F1F1F3;
+        flex: none;
+        height: 64px;
+        padding: 0 20px 0 10px;
     }
 
     .tno-mobile-menu__title {
-        font-size: 15px;
+        font-size: 18px;
         font-weight: 800;
-        color: #1B1F2A;
     }
 
-    .tno-mobile-menu__close {
-        width: 32px;
-        height: 32px;
-        border-radius: 10px;
-        background: #F5F6F8;
-        color: #4b5160;
-        font-size: 20px;
-        line-height: 1;
+    .tno-mobile-menu__close,
+    .tno-dm-toggle {
+        display: grid;
+        place-items: center;
+        flex: none;
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        border: 0;
+        border-radius: 12px;
+        background: none;
+        color: #212121;
     }
 
-    .tno-mobile-menu .tno-mobile-menu__list,
-    .tno-mobile-menu__nav ul {
+    .tno-mobile-menu__user {
         display: flex;
+        align-items: center;
+        flex: none;
+        gap: 12px;
+        margin: 0 16px 8px;
+        padding: 12px;
+        border-radius: 16px;
+        background: #f3f5f8;
+    }
+
+    .tno-mobile-menu__avatar {
+        display: grid;
+        place-items: center;
+        flex: none;
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        background: #fff;
+    }
+
+    .tno-mobile-menu__user-text {
+        display: flex;
+        flex: 1;
         flex-direction: column;
-        gap: 2px;
+        min-width: 0;
+    }
+
+    .tno-mobile-menu__user-text strong {
+        overflow: hidden;
+        font-size: 14px;
+        font-weight: 700;
+        line-height: 24px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .tno-mobile-menu__user-text small {
+        color: #707072;
+        font-size: 12px;
+        line-height: 20px;
+    }
+
+    .tno-mobile-menu__arrow {
+        flex: none;
+        margin-left: 4px;
+    }
+
+    .tno-mobile-menu__nav {
+        flex: 1;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding: 0 16px 16px;
+    }
+
+    .tno-mobile-menu__nav ul {
         margin: 0;
         padding: 0;
     }
 
-    .tno-mobile-menu__nav li a {
-        display: block;
-        padding: 12px 6px;
-        border-radius: 10px;
-        font-size: 13.5px;
-        font-weight: 600;
-        color: #23283a;
+    .tno-mobile-menu__list > li + li {
+        border-top: 1px solid #f3f3f3;
     }
 
-    .tno-mobile-menu__nav li a:active {
-        background: #F5F6F8;
+    .tno-dm-row {
+        display: flex;
+        align-items: center;
+    }
+
+    .tno-dm-row > a {
+        display: flex;
+        align-items: center;
+        flex: 1;
+        gap: 10px;
+        min-width: 0;
+        min-height: 52px;
+        padding: 6px 4px;
+        font-size: 15px;
+        font-weight: 600;
+        line-height: 28px;
+    }
+
+    .tno-mobile-menu__nav li:is(.current-menu-item, .current-menu-ancestor) > .tno-dm-row > a {
+        color: #e81327;
+        font-weight: 800;
+    }
+
+    .tno-dm-chevron {
+        transition: transform .22s;
+    }
+
+    .tno-mobile-menu__nav li.is-open > .tno-dm-row .tno-dm-chevron {
+        transform: rotate(180deg);
+    }
+
+    .tno-dm-icon {
+        flex: none;
+    }
+
+    .tno-dm-icon img {
+        width: 32px;
+        height: 32px;
+        object-fit: contain;
+        mix-blend-mode: multiply;
+    }
+
+    .tno-dm-sub {
+        display: grid;
+        grid-template-rows: 0fr;
+        visibility: hidden;
+        transition: grid-template-rows .22s, visibility 0s .22s;
+    }
+
+    .tno-mobile-menu__nav li.is-open > .tno-dm-sub {
+        grid-template-rows: 1fr;
+        visibility: visible;
+        transition-delay: 0s;
+    }
+
+    .tno-dm-sub > ul {
+        min-height: 0;
+        overflow: hidden;
+        border-radius: 12px;
+        background: #f7f8fa;
+    }
+
+    .tno-dm-sub > ul > li {
+        padding: 0 12px 0 0;
+    }
+
+    .tno-mobile-menu__list > li.is-open > .tno-dm-sub {
+        margin-bottom: 12px;
+    }
+
+    .tno-dm-sub .tno-dm-row > a {
+        min-height: 46px;
+        font-size: 14px;
+        font-weight: 500;
+    }
+
+    /* Third level: a line instead of another box */
+    .tno-dm-sub .tno-dm-sub > ul {
+        margin-right: 4px;
+        border-right: 2px solid #e3e7ee;
+        border-radius: 0;
+    }
+
+    .tno-dm-sub .tno-dm-sub .tno-dm-row > a {
+        min-height: 44px;
+        color: #57585c;
+        font-size: 13px;
     }
 
     .tno-mobile-menu__foot {
         display: flex;
-        gap: 8px;
-        margin-top: auto;
-        padding-top: 12px;
-        border-top: 1px solid #F1F1F3;
+        flex: none;
+        gap: 10px;
+        padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+        border-top: 1px solid #ececec;
     }
 
     .tno-mobile-menu__link {
+        display: flex;
+        align-items: center;
+        justify-content: center;
         flex: 1 1 0;
-        padding: 10px 8px;
-        border-radius: 12px;
-        background: #F5F6F8;
-        font-size: 12px;
+        gap: 8px;
+        height: 48px;
+        border: 1px solid #ececec;
+        border-radius: 999px;
+        font-size: 14px;
         font-weight: 600;
-        text-align: center;
-        color: #23283a;
+    }
+
+    .tno-mobile-menu__link--primary {
+        border-color: #012561;
+        background: #012561;
+        color: #fff;
     }
 
     /* ---------- stories / category circles ---------- */

@@ -117,40 +117,8 @@ function register_trendino_menu() {
 }
 add_action( 'init', 'register_trendino_menu' );
 
-// ۱. این خط را جایگزین کلاس Header_Menu_Walker قبلی در functions.php کنید:
 require_once get_template_directory() . '/inc/megamenu.php';
 require_once get_template_directory() . '/inc/header-ajax.php';
-
-// ۲. کد جاوااسکریپت تعویض تب‌ها با هاور (اضافه کردن به انتهای functions.php):
-add_action( 'wp_footer', function() {
-    ?>
-    <script>
-    document.addEventListener('DOMContentLoaded', function() {
-        const megaMenus = document.querySelectorAll('.tno-megamenu-dropdown');
-        
-        megaMenus.forEach(function(menu) {
-            const tabs = menu.querySelectorAll('.tno-mm-tab-item');
-            const panels = menu.querySelectorAll('.tno-mm-panel');
-
-            tabs.forEach(function(tab) {
-                tab.addEventListener('mouseenter', function() {
-                    const targetId = this.getAttribute('data-tab-target');
-                    
-                    tabs.forEach(function(t) { t.classList.remove('active'); });
-                    panels.forEach(function(p) { p.classList.remove('active'); });
-
-                    this.classList.add('active');
-                    const targetPanel = menu.querySelector('#' + targetId);
-                    if (targetPanel) {
-                        targetPanel.classList.add('active');
-                    }
-                });
-            });
-        });
-    });
-    </script>
-    <?php
-}, 99 );
 
 function tno_elementor_init() {
 	// فراخوانی فایل تنظیمات المنتور

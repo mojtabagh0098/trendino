@@ -237,6 +237,8 @@ $popular_tags  = function_exists( 'tno_get_popular_search_terms' ) ? tno_get_pop
             'theme_location'  => 'header-menu',
             'container'       => 'nav',
             'container_class' => 'main-header-menu',
+            'container_aria_label' => 'منوی اصلی',
+            'fallback_cb'     => 'tno_menu_fallback',
             'walker'          => new Header_Menu_Walker(),
         ) );
         ?>
@@ -288,45 +290,37 @@ $popular_tags  = function_exists( 'tno_get_popular_search_terms' ) ? tno_get_pop
     </div>
 
 <!-- منوی کشویی موبایل -->
-<div class="tno-mobile-menu" id="tno-mobile-menu" aria-hidden="true">
+<div class="tno-mobile-menu" id="tno-mobile-menu" role="dialog" aria-modal="true" aria-label="منو" inert>
     <div class="tno-mobile-menu__head">
         <span class="tno-mobile-menu__title">منو</span>
-        <button type="button" class="tno-mobile-menu__close" aria-label="بستن منو">&times;</button>
+        <button type="button" class="tno-mobile-menu__close" aria-label="بستن منو"><?php echo tno_acc_icon( 'close', 20 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></button>
     </div>
+
+    <a class="tno-mobile-menu__user" href="<?php echo esc_url( $myaccount_url ); ?>">
+        <span class="tno-mobile-menu__avatar"><?php echo tno_acc_icon( 'edit-account', 22 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
+        <span class="tno-mobile-menu__user-text">
+            <strong><?php echo esc_html( $is_logged_in ? $display_name : 'ورود یا ثبت نام' ); ?></strong>
+            <small><?php echo $is_logged_in ? 'مشاهده حساب کاربری' : 'برای پیگیری سفارش‌ها وارد شوید'; ?></small>
+        </span>
+        <?php echo tno_menu_chevron_side( 'tno-mobile-menu__arrow' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+    </a>
+
     <?php
     wp_nav_menu( array(
-        'theme_location'  => 'header-menu',
-        'container'       => 'nav',
-        'container_class' => 'tno-mobile-menu__nav',
-        'menu_class'      => 'tno-mobile-menu__list',
-        'depth'           => 2,
+        'theme_location'       => 'header-menu',
+        'container'            => 'nav',
+        'container_class'      => 'tno-mobile-menu__nav',
+        'container_aria_label' => 'منوی موبایل',
+        'menu_class'           => 'tno-mobile-menu__list',
+        'menu_id'              => 'tno-mobile-menu-list',
+        'fallback_cb'          => 'tno_menu_fallback',
+        'walker'               => new Tno_Drawer_Menu_Walker(),
     ) );
     ?>
+
     <div class="tno-mobile-menu__foot">
-        <a class="tno-mobile-menu__link" href="<?php echo esc_url( $myaccount_url ); ?>">حساب کاربری</a>
-        <a class="tno-mobile-menu__link" href="<?php echo esc_url( function_exists( 'wc_get_cart_url' ) ? wc_get_cart_url() : home_url( '/cart' ) ); ?>">سبد خرید</a>
+        <a class="tno-mobile-menu__link" href="<?php echo esc_url( $orders_url ); ?>"><?php echo tno_acc_icon( 'all', 20 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>سفارش‌ها</a>
+        <a class="tno-mobile-menu__link tno-mobile-menu__link--primary" href="<?php echo esc_url( function_exists( 'wc_get_cart_url' ) ? wc_get_cart_url() : home_url( '/cart' ) ); ?>"><?php echo tno_acc_icon( 'orders', 20 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>سبد خرید</a>
     </div>
 </div>
 <div class="tno-mobile-menu__overlay" aria-hidden="true"></div>
-<script>
-( function () {
-    var body = document.body;
-    var menu = document.getElementById( 'tno-mobile-menu' );
-    var toggle = document.querySelector( '.c-header__menu-btn' );
-    var overlay = document.querySelector( '.tno-mobile-menu__overlay' );
-    var closeBtn = menu ? menu.querySelector( '.tno-mobile-menu__close' ) : null;
-    if ( ! menu || ! toggle ) { return; }
-    function setOpen( open ) {
-        body.classList.toggle( 'tno-menu-open', open );
-        menu.setAttribute( 'aria-hidden', open ? 'false' : 'true' );
-        toggle.setAttribute( 'aria-expanded', open ? 'true' : 'false' );
-    }
-    toggle.addEventListener( 'click', function () { setOpen( ! body.classList.contains( 'tno-menu-open' ) ); } );
-    if ( overlay ) { overlay.addEventListener( 'click', function () { setOpen( false ); } ); }
-    if ( closeBtn ) { closeBtn.addEventListener( 'click', function () { setOpen( false ); } ); }
-    document.addEventListener( 'keydown', function ( e ) { if ( 'Escape' === e.key ) { setOpen( false ); } } );
-    Array.prototype.forEach.call( menu.querySelectorAll( 'a' ), function ( link ) {
-        link.addEventListener( 'click', function () { setOpen( false ); } );
-    } );
-}() );
-</script>
