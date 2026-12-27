@@ -276,6 +276,8 @@ require_once get_template_directory() . '/inc/sms-providers.php';
 require_once get_template_directory() . '/inc/login.php';
 require_once get_template_directory() . '/inc/admin-settings.php';
 require_once get_template_directory() . '/inc/theme-updater.php';
+require_once get_template_directory() . '/inc/pdp-icons.php';
+require_once get_template_directory() . '/inc/pdp-view.php';
 require_once get_template_directory() . '/inc/pdp-functions.php';
 require_once get_template_directory() . '/inc/pdp-modals.php';
 require_once get_template_directory() . '/inc/compare-functions.php';

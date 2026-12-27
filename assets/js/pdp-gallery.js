@@ -65,6 +65,8 @@
         if (trigger) { openGallery(trigger, trigger.matches('.tno-review-thumb') ? trigger : null); return; }
         const report = event.target.closest('.js-open-price-modal');
         if (report) { open(document.getElementById('tno-price-modal'), report); return; }
+        const problem = event.target.closest('.js-open-report-modal');
+        if (problem) { open(document.getElementById('tno-report-modal'), problem); return; }
         const share = event.target.closest('.js-share-product');
         if (share) { open(document.getElementById('tno-share-modal'), share); return; }
         const chart = event.target.closest('.js-open-price-chart');
@@ -84,13 +86,13 @@
         try { if (document.fullscreenElement) await document.exitFullscreen(); else if (gallery.requestFullscreen) await gallery.requestFullscreen(); } catch (_) { /* Fullscreen can be denied by the browser. */ }
     });
     document.addEventListener('keydown', (event) => {
-        const modal = document.querySelector('.tno-action-backdrop:not([hidden]), .tno-full-gallery:not([hidden]), #tno-price-modal:not([hidden])');
+        const modal = document.querySelector('.tno-action-backdrop:not([hidden]), .tno-full-gallery:not([hidden]), #tno-price-modal:not([hidden]), #tno-report-modal:not([hidden])');
         if (!modal) return;
         if (event.key === 'Escape') { event.preventDefault(); close(modal); }
         if (modal === gallery && event.key === 'ArrowLeft') showImage(index - 1);
         if (modal === gallery && event.key === 'ArrowRight') showImage(index + 1);
         if (event.key === 'Tab') {
-            const focusable = Array.from(modal.querySelectorAll('button:not([disabled]):not([hidden]), a[href], input:not([disabled]), video[controls]')).filter((el) => el.getClientRects().length);
+            const focusable = Array.from(modal.querySelectorAll('button:not([disabled]):not([hidden]), a[href], input:not([disabled]), select, textarea, video[controls]')).filter((el) => el.getClientRects().length);
             if (!focusable.length) return;
             const first = focusable[0], last = focusable[focusable.length - 1];
             if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }

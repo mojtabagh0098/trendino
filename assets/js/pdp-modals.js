@@ -165,7 +165,15 @@
 				if (content.length < 5) {
 					return { error: cfg.i18n.contentTooShort };
 				}
-				return { payload: { rating, content } };
+				// Pros, cons and photos are optional.
+				const photos = Array.from(form.querySelector('input[type="file"]').files).slice(0, 4);
+				if (photos.some((file) => file.size > 3 * 1024 * 1024)) {
+					return { error: cfg.i18n.photoTooBig };
+				}
+				return {
+					payload: { rating, content, pros: form.elements.pros.value, cons: form.elements.cons.value },
+					photos,
+				};
 			});
 
 			this.attachFormHandler('tno-form-question', 'tno_modal_submit_question', (form) => {
@@ -216,6 +224,7 @@
 				Object.entries(validation.payload).forEach(([k, v]) => {
 					formData.append(k, String(v));
 				});
+				(validation.photos || []).forEach((file) => formData.append('review_images[]', file));
 
 				submitBtn.disabled = true;
 				submitBtn.classList.add('is-loading');

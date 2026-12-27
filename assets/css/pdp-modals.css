@@ -258,6 +258,22 @@ body.tno-modal-open {
 	box-shadow: 0 0 0 3px rgba(0, 35, 91, 0.08);
 }
 
+.tno-modal-field-row {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+	gap: 0 14px;
+}
+
+.tno-modal-field-row .tno-modal-textarea {
+	min-height: 78px;
+	padding: 10px 14px;
+}
+
+.tno-modal-file {
+	width: 100%;
+	font-size: 13px;
+}
+
 /* Inline Alert */
 .tno-modal-alert {
 	padding: 11px 14px;

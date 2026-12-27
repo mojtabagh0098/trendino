@@ -80,6 +80,22 @@ $star_icon_svg  = '<svg class="tno-star-svg" width="24" height="24" viewBox="0 0
 					></textarea>
 				</div>
 
+				<div class="tno-modal-field-row">
+					<div class="tno-modal-field">
+						<label class="tno-modal-field__label" for="tno-review-pros">نقاط قوت (هر خط یک مورد)</label>
+						<textarea id="tno-review-pros" name="pros" class="tno-modal-textarea" rows="2" maxlength="1000"></textarea>
+					</div>
+					<div class="tno-modal-field">
+						<label class="tno-modal-field__label" for="tno-review-cons">نقاط ضعف (هر خط یک مورد)</label>
+						<textarea id="tno-review-cons" name="cons" class="tno-modal-textarea" rows="2" maxlength="1000"></textarea>
+					</div>
+				</div>
+
+				<div class="tno-modal-field">
+					<label class="tno-modal-field__label" for="tno-review-photos">عکس کالا (تا ۴ عکس، هر کدام حداکثر ۳ مگابایت)</label>
+					<input type="file" id="tno-review-photos" class="tno-modal-file" accept="image/jpeg,image/png,image/webp" multiple>
+				</div>
+
 				<div class="tno-modal-alert" role="alert" aria-live="polite" hidden></div>
 
 				<button type="submit" class="tno-modal-btn">

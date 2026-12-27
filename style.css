@@ -13,7 +13,8 @@ Text Domain: trendino
 */
 @font-face {
     font-family: rokh;
-    src: url('./assets/fonts/rokh/variable/RokhVFGX.ttf') format('truetype');
+    src: url('./assets/fonts/rokh/variable/RokhVFGX.woff2') format('woff2'),
+        url('./assets/fonts/rokh/variable/RokhVFGX.ttf') format('truetype');
     font-weight: 100 900;
     font-style: normal;
     font-display: swap;

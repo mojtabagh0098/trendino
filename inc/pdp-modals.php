@@ -65,6 +65,7 @@ add_action( 'wp_enqueue_scripts', function (): void {
 				'authReviewTitle' => 'برای ثبت دیدگاه باید وارد حساب کاربری خود شوید',
 				'authQaTitle'     => 'برای ثبت پرسش و پاسخ باید وارد حساب کاربری خود شوید',
 				'ratingRequired'  => 'لطفاً امتیاز خود را بین ۱ تا ۵ ستاره انتخاب کنید.',
+				'photoTooBig'     => 'حجم هر عکس باید کمتر از ۳ مگابایت باشد.',
 				'contentTooShort' => 'متن ارسالی باید حداقل ۵ کاراکتر باشد.',
 				'networkError'    => 'خطا در برقراری ارتباط با سرور. لطفاً دوباره تلاش کنید.',
 				'submitting'      => 'در حال ارسال...',
@@ -259,6 +260,16 @@ function tno_ajax_submit_product_review(): void {
 	$is_verified = wc_customer_bought_product( $user->user_email, $user->ID, $product_id ) ? 1 : 0;
 	update_comment_meta( $result['comment_id'], 'verified', $is_verified );
 
+	// نقاط قوت و ضعف (هر مورد در یک خط) و عکس‌ها اختیاری هستند.
+	foreach ( [ 'pros', 'cons' ] as $list ) {
+		$lines = isset( $_POST[ $list ] ) ? preg_split( '/\R/u', sanitize_textarea_field( wp_unslash( $_POST[ $list ] ) ) ) : [];
+		$lines = array_filter( array_map( static fn( $line ) => mb_substr( trim( $line ), 0, 120 ), $lines ?: [] ) );
+		if ( $lines ) {
+			update_comment_meta( $result['comment_id'], '_tno_' . $list, array_slice( array_values( $lines ), 0, 10 ) );
+		}
+	}
+	TNO_PDP_Manager::save_review_images( $result['comment_id'] );
+
 	if ( 1 === $result['approved'] && class_exists( 'WC_Comments' ) ) {
 		WC_Comments::clear_transients( $product_id );
 	}
@@ -371,3 +382,32 @@ function tno_ajax_submit_product_answer(): void {
 }
 add_action( 'wp_ajax_tno_modal_submit_answer', 'tno_ajax_submit_product_answer' );
 add_action( 'wp_ajax_nopriv_tno_modal_submit_answer', 'tno_ajax_submit_product_answer' );
+
+/**
+ * پرسش و پاسخ‌ها همراه دیدگاه‌ها در «محصولات ← دیدگاه‌ها» مدیریت می‌شوند.
+ */
+function tno_qa_admin_types(): array {
+	return [
+		TNO_QA_QUESTION_TYPE => 'پرسش',
+		TNO_QA_ANSWER_TYPE   => 'پاسخ پرسش',
+		'tno_qa'             => 'پرسش و پاسخ (قدیمی)',
+	];
+}
+
+add_filter( 'woocommerce_product_reviews_list_table_item_types', fn( $types ) => $types + tno_qa_admin_types() );
+
+add_filter( 'woocommerce_product_reviews_is_product_review_or_reply', function ( $is, $comment ) {
+	return $is || ( $comment instanceof WP_Comment && isset( tno_qa_admin_types()[ $comment->comment_type ] ) );
+}, 10, 2 );
+
+add_filter( 'woocommerce_product_reviews_table_column_type_content', function ( $output, $comment ) {
+	return isset( tno_qa_admin_types()[ $comment->comment_type ] ) ? esc_html( tno_qa_admin_types()[ $comment->comment_type ] ) : $output;
+}, 10, 2 );
+
+/** پاسخ مدیر به یک پرسش از داخل پیشخوان، در صفحه محصول به عنوان پاسخ نمایش داده می‌شود. */
+add_filter( 'preprocess_comment', function ( $data ) {
+	if ( ! empty( $data['comment_parent'] ) && in_array( get_comment_type( $data['comment_parent'] ), [ TNO_QA_QUESTION_TYPE, 'tno_qa' ], true ) ) {
+		$data['comment_type'] = TNO_QA_ANSWER_TYPE;
+	}
+	return $data;
+}, 20 );

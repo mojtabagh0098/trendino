@@ -10,6 +10,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 class TNO_PDP_Manager {
 
+    // Texts that older versions of the edit screen saved on every product by default.
+    const DEFAULT_BADGE       = 'تضمین اصالت و سلامت فیزیکی کالا';
+    const DEFAULT_INSTALLMENT = 'خرید اقساطی آسان و بدون ضامن';
+    const DEFAULT_RETURN      = 'درخواست مرجوع کردن کالا در گروه موبایل و کالای دیجیتال تنها با دلیل «انصراف از خرید» و در صورت باز نشدن پلمپ کالا امکان‌پذیر است.';
+
     public static function init(): void {
         // Product Meta Boxes
         add_action( 'add_meta_boxes', array( __CLASS__, 'register_meta_boxes' ) );
@@ -34,6 +39,7 @@ class TNO_PDP_Manager {
             'tno_filter_questions',
             'tno_toggle_wishlist',
             'tno_price_report',
+            'tno_product_report',
         );
 
         foreach ( $ajax_actions as$action ) {
@@ -77,19 +83,9 @@ class TNO_PDP_Manager {
         wp_nonce_field( 'tno_save_pdp_meta', 'tno_pdp_meta_nonce' );
 
         $en_title        = get_post_meta( $post->ID, '_tno_en_title', true );
-        $badge_text      = get_post_meta( $post->ID, '_tno_badge_text', true ) ?: 'تضمین اصالت و سلامت فیزیکی کالا';
-        $seller_name     = get_post_meta( $post->ID, '_tno_seller_name', true ) ?: get_bloginfo( 'name' );
-        $seller_perf     = get_post_meta( $post->ID, '_tno_seller_perf', true ) ?: 'عملکرد عالی';
-        $warranty_text   = get_post_meta( $post->ID, '_tno_warranty_text', true ) ?: 'گارانتی ۱۸ ماهه شرکتی معتبر';
-        $shipping_text   = get_post_meta( $post->ID, '_tno_shipping_text', true ) ?: 'موجود در انبار فروشنده (ارسال فوری)';
-        $club_points     = get_post_meta( $post->ID, '_tno_club_points', true ) ?: '۱۵۰';
-        $return_alert    = get_post_meta( $post->ID, '_tno_return_alert', true ) ?: 'درخواست مرجوع کردن کالا در گروه موبایل و کالای دیجیتال تنها با دلیل «انصراف از خرید» و در صورت باز نشدن پلمپ کالا امکان‌پذیر است.';
-        
-        // Banners
-        $installment_title = get_post_meta( $post->ID, '_tno_installment_title', true ) ?: 'خرید اقساطی آسان و بدون ضامن';
-        $installment_sub   = get_post_meta( $post->ID, '_tno_installment_sub', true ) ?: 'با اعتبار اسنپ‌پی یا ازکی‌وام در ۴ قسط بدون سود خرید کنید';
-        $installment_link  = get_post_meta( $post->ID, '_tno_installment_link', true ) ?: '#';
-        $free_ship_title   = get_post_meta( $post->ID, '_tno_free_ship_title', true ) ?: 'ارسال رایگان برای این محصول';
+        $text = static function ( string $key ) use ( $post ): string {
+            return (string) get_post_meta( $post->ID, '_tno_' . $key, true );
+        };
 
         // AI Review Summary
         $ai_summary = get_post_meta( $post->ID, '_tno_ai_summary', true );
@@ -120,54 +116,30 @@ class TNO_PDP_Manager {
                 <label>عنوان انگلیسی محصول (Subtitle)</label>
                 <input type="text" name="tno_en_title" value="<?php echo esc_attr( $en_title ); ?>" dir="ltr" placeholder="Xiaomi Redmi Note 14 Pro 5G Dual SIM 256GB And 8GB RAM Mobile Phone">
             </div>
+            <?php
+            $rows = array(
+                'badge_text'        => array( 'متن برچسب بالای صفحه', self::DEFAULT_BADGE ),
+                'warranty_text'     => array( 'متن گارانتی', 'ضمانت ۱۰۰% اصالت کالا' ),
+                'shipping_text'     => array( 'وضعیت انبار و ارسال', 'موجود در انبار فروشنده (ارسال فوری)' ),
+                'club_points'       => array( 'امتیاز باشگاه مشتریان (در حالت «امتیاز محصول» یا «ترکیبی» باشگاه)', '۱۵۰' ),
+                'installment_title' => array( 'عنوان بنر خرید اقساطی — {amount} مبلغ هر قسط می‌شود', 'پرداخت در ۴ قسط {amount}' ),
+                'installment_sub'   => array( 'زیرعنوان بنر خرید اقساطی', 'با اسنپ‌پی، راحت و بدون دغدغه خرید کنید!' ),
+                'installment_link'  => array( 'لینک راهنمای خرید اقساطی', 'https://snapppay.ir/' ),
+                'free_ship_title'   => array( 'عنوان بنر ارسال رایگان', 'ارسال رایگان برای این کالا' ),
+            );
+            foreach ( $rows as $key => $row ) :
+                ?>
             <div class="tno-admin-field">
-                <label>متن بج بالای عنوان</label>
-                <input type="text" name="tno_badge_text" value="<?php echo esc_attr( $badge_text ); ?>">
+                <label for="tno_<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $row[0] ); ?></label>
+                <input type="text" id="tno_<?php echo esc_attr( $key ); ?>" name="tno_<?php echo esc_attr( $key ); ?>" value="<?php echo esc_attr( $text( $key ) ); ?>" placeholder="<?php echo esc_attr( $row[1] ); ?>"<?php echo 'installment_link' === $key ? ' dir="ltr"' : ''; ?>>
             </div>
-            <div class="tno-admin-field">
-                <label>نام فروشنده</label>
-                <input type="text" name="tno_seller_name" value="<?php echo esc_attr( $seller_name ); ?>">
-            </div>
-            <div class="tno-admin-field">
-                <label>عملکرد فروشنده</label>
-                <input type="text" name="tno_seller_perf" value="<?php echo esc_attr( $seller_perf ); ?>">
-            </div>
-            <div class="tno-admin-field">
-                <label>متن گارانتی</label>
-                <input type="text" name="tno_warranty_text" value="<?php echo esc_attr( $warranty_text ); ?>">
-            </div>
-            <div class="tno-admin-field">
-                <label>وضعیت انبار و ارسال</label>
-                <input type="text" name="tno_shipping_text" value="<?php echo esc_attr( $shipping_text ); ?>">
-            </div>
-            <div class="tno-admin-field">
-                <label>امتیاز باشگاه مشتریان</label>
-                <input type="text" name="tno_club_points" value="<?php echo esc_attr( $club_points ); ?>">
-            </div>
-            <div class="tno-admin-field">
-                <label>لینک راهنمای خرید اقساطی</label>
-                <input type="text" name="tno_installment_link" value="<?php echo esc_attr( $installment_link ); ?>" dir="ltr">
-            </div>
+            <?php endforeach; ?>
         </div>
-
-        <div class="tno-admin-grid">
-            <div class="tno-admin-field">
-                <label>عنوان بنر خرید اقساطی</label>
-                <input type="text" name="tno_installment_title" value="<?php echo esc_attr( $installment_title ); ?>">
-                <label style="margin-top:8px;">زیرعنوان بنر اقساطی</label>
-                <input type="text" name="tno_installment_sub" value="<?php echo esc_attr( $installment_sub ); ?>">
-            </div>
-            <div class="tno-admin-field">
-                <label>عنوان بنر ارسال رایگان</label>
-                <input type="text" name="tno_free_ship_title" value="<?php echo esc_attr( $free_ship_title ); ?>">
-                <label style="margin-top:8px;">زیرعنوان بنر ارسال رایگان</label>
-                <input type="text" name="tno_free_ship_sub" value="<?php echo esc_attr( $free_ship_sub ); ?>">
-            </div>
-        </div>
+        <p class="description">فیلد خالی، متن کم‌رنگ داخل کادر را نشان می‌دهد (برچسب خالی نمایش داده نمی‌شود). برای پنهان کردن بنر اقساطی، بنر ارسال رایگان یا متن مرجوعی، فقط یک خط تیره (-) وارد کنید.</p>
 
         <div class="tno-admin-field">
-            <label>متن هشدار شرایط مرجوعی کالا</label>
-            <textarea name="tno_return_alert" rows="2"><?php echo esc_textarea( $return_alert ); ?></textarea>
+            <label for="tno_return_alert">متن هشدار شرایط مرجوعی کالا</label>
+            <textarea id="tno_return_alert" name="tno_return_alert" rows="2" placeholder="<?php echo esc_attr( self::DEFAULT_RETURN ); ?>"><?php echo esc_textarea( $text( 'return_alert' ) ); ?></textarea>
         </div>
 
         <div class="tno-admin-section-title">رسانه محصول</div>
@@ -175,8 +147,8 @@ class TNO_PDP_Manager {
             <div class="tno-admin-field"><label>آدرس ویدیوی محصول (فایل ویدیویی)</label><input type="url" name="tno_product_video" value="<?php echo esc_attr( get_post_meta( $post->ID, '_tno_product_video', true ) ); ?>" dir="ltr"></div>
             <div class="tno-admin-field"><label>آدرس کاتالوگ محصول</label><input type="url" name="tno_product_catalog" value="<?php echo esc_attr( get_post_meta( $post->ID, '_tno_product_catalog', true ) ); ?>" dir="ltr"></div>
         </div>
-        <div class="tno-admin-section-title">ویژگی‌های کلیدی بالای صفحه (حداکثر ۶ مورد برای گرید هدر)</div>
-        <p class="description">در صورت خالی بودن، به صورت خودکار از ویژگی‌های استاندارد ووکامرس خوانده می‌شود.</p>
+        <div class="tno-admin-section-title">ویژگی‌های کلیدی بالای صفحه (حداکثر ۹ مورد)</div>
+        <p class="description">در صورت خالی بودن، به صورت خودکار از ویژگی‌های استاندارد ووکامرس خوانده می‌شود. کادر «امتیاز خریداران» خودش اول می‌آید؛ برای جابه‌جا کردن آن، در مقدار یک ردیف بنویسید <code>rating</code>.</p>
         <div id="tno-key-features-wrap">
             <?php
             if ( empty( $key_features ) ) {$key_features = array( array( 'label' => '', 'value' => '' ) );
@@ -213,7 +185,7 @@ class TNO_PDP_Manager {
 
         <div class="tno-admin-section-title">خلاصه دیدگاه‌های هوش مصنوعی (AI Review Summary)</div>
         <div class="tno-admin-field" style="margin-bottom:12px;">
-            <label>متن خلاصه دیدگاه‌های خریداران (در صورت خالی بودن، خودکار از روی امتیازات تولید می‌شود)</label>
+            <label>متن خلاصه دیدگاه‌های خریداران (پاراگراف‌ها را با یک خط خالی جدا کنید؛ اگر این متن و نقاط قوت و ضعف خالی باشند، این بخش نمایش داده نمی‌شود)</label>
             <textarea name="tno_ai_summary" rows="3"><?php echo esc_textarea( $ai_summary ); ?></textarea>
         </div>
         <div class="tno-admin-grid">
@@ -226,6 +198,8 @@ class TNO_PDP_Manager {
                 <input type="text" name="tno_ai_cons" value="<?php echo esc_attr( $ai_cons ); ?>" placeholder="عدم وجود جک هدفون, داغ شدن در بازی سنگین">
             </div>
         </div>
+
+        <?php self::render_reports( $post->ID ); ?>
 
         <script>
         (function(){
@@ -558,36 +532,7 @@ class TNO_PDP_Manager {
         update_comment_meta( $comment_id, '_tno_pros', array_values( $pros ) );
         update_comment_meta( $comment_id, '_tno_cons', array_values( $cons ) );
 
-        // Optional Image Upload (authenticated users only).
-        if ( is_user_logged_in() && ! empty( $_FILES['review_images']['name'][0] ) ) {
-            require_once ABSPATH . 'wp-admin/includes/image.php';
-            require_once ABSPATH . 'wp-admin/includes/file.php';
-            require_once ABSPATH . 'wp-admin/includes/media.php';
-
-            $uploaded_urls = array();
-            $files         = $_FILES['review_images'];
-            $count         = min( 4, count( $files['name'] ) );
-
-            for ( $i = 0; $i < $count; $i++ ) {
-                if ( $files['error'][ $i ] !== UPLOAD_ERR_OK || $files['size'][ $i ] > 3 * 1024 * 1024 ) {
-                    continue;
-                }
-                $file_array = array(
-                    'name'     => sanitize_file_name( $files['name'][ $i ] ),
-                    'type'     => $files['type'][ $i ],
-                    'tmp_name' => $files['tmp_name'][ $i ],
-                    'error'    => $files['error'][ $i ],
-                    'size'     => $files['size'][ $i ],
-                );
-                $movefile = wp_handle_upload( $file_array, array( 'test_form' => false, 'mimes' => array( 'jpg|jpeg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp' ) ) );
-                if ( $movefile && ! isset( $movefile['error'] ) ) {
-                    $uploaded_urls[] = esc_url_raw( $movefile['url'] );
-                }
-            }
-            if ( ! empty( $uploaded_urls ) ) {
-                update_comment_meta( $comment_id, '_tno_review_images', $uploaded_urls );
-            }
-        }
+        self::save_review_images( (int) $comment_id );
 
         self::flush_product_rating_cache( $comment_id );
 
@@ -596,6 +541,38 @@ class TNO_PDP_Manager {
                 ? 'دیدگاه شما با موفقیت ثبت و منتشر شد.'
                 : 'دیدگاه شما ثبت شد و پس از تایید مدیریت نمایش داده می‌شود.',
         ) );
+    }
+
+    /**
+     * Saves up to four photos sent with a review (logged-in users only, 3 MB each).
+     */
+    public static function save_review_images( int $comment_id ): void {
+        if ( ! is_user_logged_in() || empty( $_FILES['review_images']['name'] ) || ! is_array( $_FILES['review_images']['name'] ) ) {
+            return;
+        }
+        require_once ABSPATH . 'wp-admin/includes/file.php';
+
+        $urls  = array();
+        $files = $_FILES['review_images']; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- checked by wp_handle_upload().
+        foreach ( array_slice( array_keys( $files['name'] ), 0, 4 ) as $i ) {
+            if ( UPLOAD_ERR_OK !== (int) $files['error'][ $i ] || $files['size'][ $i ] > 3 * MB_IN_BYTES ) {
+                continue;
+            }
+            $file  = array(
+                'name'     => sanitize_file_name( $files['name'][ $i ] ),
+                'type'     => $files['type'][ $i ],
+                'tmp_name' => $files['tmp_name'][ $i ],
+                'error'    => $files['error'][ $i ],
+                'size'     => $files['size'][ $i ],
+            );
+            $moved = wp_handle_upload( $file, array( 'test_form' => false, 'mimes' => array( 'jpg|jpeg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp' ) ) );
+            if ( ! empty( $moved['url'] ) ) {
+                $urls[] = esc_url_raw( $moved['url'] );
+            }
+        }
+        if ( $urls ) {
+            update_comment_meta( $comment_id, '_tno_review_images', $urls );
+        }
     }
 
     /**
@@ -663,30 +640,33 @@ class TNO_PDP_Manager {
             wp_send_json_error( array( 'message' => 'تعداد رأی‌های شما بیش از حد مجاز است.' ), 429 );
         }
 
-        $comment_id = isset( $_POST['comment_id'] ) ? absint( $_POST['comment_id'] ) : 0;
-        $vote_type  = isset( $_POST['vote_type'] ) && $_POST['vote_type'] === 'dislike' ? 'dislike' : 'like';
+        // A vote is for a comment, or for the review summary of a product.
+        $is_summary = isset( $_POST['comment_id'] ) && 'summary' === $_POST['comment_id'];
+        $target_id  = absint( $_POST[ $is_summary ? 'product_id' : 'comment_id' ] ?? 0 );
+        $type       = $is_summary ? 'post' : 'comment';
+        $prefix     = $is_summary ? '_tno_ai_' : '_tno_';
+        $vote_type  = isset( $_POST['vote_type'] ) && $_POST['vote_type'] === 'dislike' ? 'dislikes' : 'likes';
 
-        if ( ! $comment_id ) {
-            wp_send_json_error();
+        if ( $is_summary ) {
+            $valid = 'product' === get_post_type( $target_id ) && 'publish' === get_post_status( $target_id );
+        } else {
+            $comment = $target_id ? get_comment( $target_id ) : null;
+            $valid   = $comment && '1' === (string) $comment->comment_approved;
         }
-
-        $comment = get_comment( $comment_id );
-        if ( ! $comment || '1' !== (string) $comment->comment_approved ) {
+        if ( ! $valid ) {
             wp_send_json_error( array( 'message' => 'موردی برای رأی دادن یافت نشد.' ), 404 );
         }
 
         $ip           = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : 'unknown';
-        $cookie_key   = 'tno_voted_' . $comment_id;
-        $ip_lock_key  = 'tno_voted_ip_' . md5( $comment_id . '|' . $ip );
+        $vote_key     = ( $is_summary ? 's' : '' ) . $target_id;
+        $cookie_key   = 'tno_voted_' . $vote_key;
+        $ip_lock_key  = 'tno_voted_ip_' . md5( $vote_key . '|' . $ip );
 
         if ( isset( $_COOKIE[ $cookie_key ] ) || get_transient( $ip_lock_key ) ) {
             wp_send_json_error( array( 'message' => 'شما قبلاً به این مورد رای داده‌اید.' ) );
         }
 
-        $meta_key = $vote_type === 'like' ? '_tno_likes' : '_tno_dislikes';
-        $current  = (int) get_comment_meta( $comment_id, $meta_key, true );
-        $updated  = $current + 1;
-        update_comment_meta( $comment_id, $meta_key, $updated );
+        update_metadata( $type, $target_id, $prefix . $vote_type, (int) get_metadata( $type, $target_id, $prefix . $vote_type, true ) + 1 );
 
         set_transient( $ip_lock_key, 1, 30 * DAY_IN_SECONDS );
         setcookie( $cookie_key, '1', array(
@@ -699,8 +679,8 @@ class TNO_PDP_Manager {
         ) );
 
         wp_send_json_success( array(
-            'likes'    => (int) get_comment_meta( $comment_id, '_tno_likes', true ),
-            'dislikes' => (int) get_comment_meta( $comment_id, '_tno_dislikes', true ),
+            'likes'    => (int) get_metadata( $type, $target_id, $prefix . 'likes', true ),
+            'dislikes' => (int) get_metadata( $type, $target_id, $prefix . 'dislikes', true ),
         ) );
     }
 
@@ -708,107 +688,51 @@ class TNO_PDP_Manager {
      * Render Single Review Card HTML (used both initially and via AJAX sort)
      */
     public static function render_review_card( \WP_Comment $comment ): void {
-        $rating     = (int) get_comment_meta( $comment->comment_ID, 'rating', true );
-        $verified   = (bool) get_comment_meta( $comment->comment_ID, 'verified', true );
-        $recommend  = get_comment_meta( $comment->comment_ID, '_tno_recommend', true );
-        $pros       = get_comment_meta( $comment->comment_ID, '_tno_pros', true );
-        $cons       = get_comment_meta( $comment->comment_ID, '_tno_cons', true );
-        $images     = get_comment_meta( $comment->comment_ID, '_tno_review_images', true );
-        $likes      = (int) get_comment_meta( $comment->comment_ID, '_tno_likes', true );
-        $dislikes   = (int) get_comment_meta( $comment->comment_ID, '_tno_dislikes', true );
-        $seller     = get_post_meta( $comment->comment_post_ID, '_tno_seller_name', true ) ?: get_bloginfo( 'name' );
+        $id     = (int) $comment->comment_ID;
+        $rating = (int) get_comment_meta( $id, 'rating', true );
+        $images = array_filter( (array) get_comment_meta( $id, '_tno_review_images', true ) );
+        $lists  = array(
+            'pros' => array_filter( (array) get_comment_meta( $id, '_tno_pros', true ) ),
+            'cons' => array_filter( (array) get_comment_meta( $id, '_tno_cons', true ) ),
+        );
+        // phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped -- the tno_pdp_* helpers return escaped markup.
         ?>
-        <article class="tno-review-card" data-comment-id="<?php echo esc_attr( $comment->comment_ID ); ?>">
-            <header class="tno-review-header">
-                <div class="tno-review-user-meta">
-                    <span class="tno-user-avatar">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                    </span>
-                    <strong class="tno-review-author"><?php echo esc_html( $comment->comment_author ); ?></strong>
-                    <?php if ( $verified ) : ?>
-                        <span class="tno-buyer-badge">خریدار</span>
-                    <?php endif; ?>
-                    <span class="tno-review-date"><?php echo esc_html( get_comment_date( 'j F Y', $comment ) ); ?></span>
-                </div>
-                <?php if ( $rating >= 1 && $rating <= 5 ) : ?>
-                <div class="tno-review-stars" aria-label="امتیاز <?php echo esc_attr( $rating ); ?> از 5">
-                    <?php for ( $i = 1; $i <= 5; $i++ ) : ?>
-                        <span class="tno-star <?php echo $i <= $rating ? 'is-filled' : ''; ?>">
-                            <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                <path d="M5.28923 0.935581L4.29379 2.93981C4.15965 3.21698 3.79959 3.47996 3.49602 3.53681L1.69576 3.83531C0.545003 4.02721 0.276729 4.86585 1.10273 5.7045L2.50764 7.11883C2.74062 7.35337 2.87475 7.81534 2.7971 8.14939L2.39469 9.89771C2.07699 11.2765 2.81121 11.8167 4.01845 11.0917L5.70576 10.0825C6.00933 9.89771 6.51764 9.89771 6.82122 10.0825L8.50853 11.0917C9.71573 11.8095 10.45 11.2765 10.1323 9.89771L9.7299 8.14939C9.6663 7.80821 9.80048 7.34626 10.0334 7.11173L11.4383 5.69739C12.2644 4.86585 11.9961 4.02721 10.8453 3.8282L9.04508 3.5297C8.74148 3.47996 8.38148 3.20988 8.2473 2.9327L7.25187 0.928471C6.70826 -0.151818 5.83284 -0.151818 5.28923 0.935581Z" fill="#E69C2D"/>
-                            </svg>
-                        </span>
-                    <?php endfor; ?>
-                </div>
-                <?php endif; ?>
+        <article id="comment-<?php echo $id; ?>" class="tno-pdp-review">
+            <header>
+                <?php echo tno_pdp_avatar( $comment ); ?>
+                <b><?php echo esc_html( $comment->comment_author ); ?></b><span class="tno-pdp-role"><?php echo esc_html( tno_pdp_author_role( $comment ) ); ?></span>
+                <?php echo $rating ? tno_pdp_stars( $rating, 'tno-pdp-stars--sm' ) : ''; ?>
+                <time datetime="<?php echo esc_attr( mysql2date( 'c', $comment->comment_date ) ); ?>"><?php echo esc_html( tno_pdp_date( strtotime( $comment->comment_date_gmt . ' UTC' ) ) ); ?></time>
+                <details class="tno-pdp-dots"><summary aria-label="گزینه‌ها"><?php echo tno_pdp_icon( 'dots' ); ?></summary><button type="button" class="js-copy-comment" data-hash="#comment-<?php echo $id; ?>">کپی لینک دیدگاه</button></details>
             </header>
-
-            <?php if ( $recommend === 'yes' ) : ?>
-                <div class="tno-recommend-tag is-yes">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>
-                    خرید این محصول را پیشنهاد می‌کنم
-                </div>
-            <?php elseif ( $recommend === 'no' ) : ?>
-                <div class="tno-recommend-tag is-no">
-                    خرید این محصول را پیشنهاد نمی‌کنم
-                </div>
-            <?php endif; ?>
-
-            <div class="tno-review-body">
-                <?php echo wpautop( esc_html( $comment->comment_content ) ); ?>
-            </div>
-
-            <?php if ( ( ! empty( $pros ) && is_array( $pros ) ) || ( ! empty( $cons ) && is_array( $cons ) ) ) : ?>
-                <div class="tno-pros-cons-list">
-                    <?php if ( ! empty( $pros ) && is_array( $pros ) ) : ?>
-                        <?php foreach ( $pros as $pro ) : ?>
-                            <div class="tno-pc-item is-pro"><span class="tno-pc-sign">+</span> <?php echo esc_html( $pro ); ?></div>
-                        <?php endforeach; ?>
-                    <?php endif; ?>
-                    <?php if ( ! empty( $cons ) && is_array( $cons ) ) : ?>
-                        <?php foreach ( $cons as $con ) : ?>
-                            <div class="tno-pc-item is-con"><span class="tno-pc-sign">−</span> <?php echo esc_html( $con ); ?></div>
-                        <?php endforeach; ?>
-                    <?php endif; ?>
-                </div>
-            <?php endif; ?>
-
-            <?php if ( ! empty( $images ) && is_array( $images ) ) : ?>
-                <div class="tno-review-Attachments">
-                    <?php foreach ( $images as $img_url ) : ?>
-                        <img src="<?php echo esc_url( $img_url ); ?>" alt="تصویر ارسالی کاربر" class="tno-review-thumb js-open-lightbox">
+            <div class="tno-pdp-review__text is-clamped"><?php echo wpautop( esc_html( $comment->comment_content ) ); ?></div>
+            <?php if ( $lists['pros'] || $lists['cons'] ) : ?>
+            <ul class="tno-pdp-proscons">
+                <?php foreach ( $lists as $kind => $rows ) : ?>
+                    <?php foreach ( $rows as $row ) : ?>
+                <li class="is-<?php echo $kind; ?>"><?php echo tno_pdp_icon( 'pros' === $kind ? 'check' : 'cross' ) . esc_html( $row ); ?></li>
                     <?php endforeach; ?>
-                </div>
+                <?php endforeach; ?>
+            </ul>
             <?php endif; ?>
-
-            <footer class="tno-review-footer">
-                <div class="tno-review-seller-tag">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
-                    <span><?php echo esc_html( $seller ); ?></span>
-                </div>
-                <div class="tno-helpful-box">
-                    <button type="button" class="tno-vote-btn js-vote-comment" data-id="<?php echo esc_attr( $comment->comment_ID ); ?>" data-type="like">
-                        <svg width="17" height="17" viewBox="0 0 17 17" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M5.22461 12.552L7.29127 14.152C7.55794 14.4187 8.15794 14.552 8.55794 14.552H11.0912C11.8912 14.552 12.7579 13.952 12.9579 13.152L14.5579 8.28534C14.8912 7.35201 14.2912 6.552 13.2912 6.552H10.6246C10.2246 6.552 9.89127 6.21867 9.95794 5.752L10.2912 3.61867C10.4246 3.01867 10.0246 2.352 9.42461 2.152C8.89127 1.952 8.22461 2.21867 7.95794 2.61867L5.22461 6.68534" stroke-width="1.3" stroke-miterlimit="10" stroke="black"/>
-                            <path d="M1.82373 12.5539V6.02057C1.82373 5.08724 2.22373 4.75391 3.15707 4.75391H3.82373C4.75707 4.75391 5.15707 5.08724 5.15707 6.02057V12.5539C5.15707 13.4873 4.75707 13.8206 3.82373 13.8206H3.15707C2.22373 13.8206 1.82373 13.4873 1.82373 12.5539Z" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" stroke="black"/>
-                        </svg>
-                        <span class="tno-vote-count"><?php echo esc_html( $likes ); ?></span>
-                    </button>
-                    <button type="button" class="tno-vote-btn js-vote-comment" data-id="<?php echo esc_attr( $comment->comment_ID ); ?>" data-type="dislike"> 
-                        <svg width="17" height="17" viewBox="0 0 17 17" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M11.0382 4.08789L8.97155 2.48789C8.70489 2.22122 8.10489 2.08789 7.70489 2.08789H5.17155C4.37155 2.08789 3.50489 2.68789 3.30489 3.48789L1.70489 8.35456C1.37155 9.28789 1.97155 10.0879 2.97155 10.0879H5.63822C6.03822 10.0879 6.37155 10.4212 6.30489 10.8879L5.97155 13.0212C5.83822 13.6212 6.23822 14.2879 6.83822 14.4879C7.37155 14.6879 8.03822 14.4212 8.30489 14.0212L11.0382 9.95456" stroke-width="1.3" stroke-miterlimit="10" stroke="black"/>
-                            <path d="M14.4388 4.08698V10.6203C14.4388 11.5536 14.0388 11.887 13.1055 11.887H12.4388C11.5055 11.887 11.1055 11.5536 11.1055 10.6203V4.08698C11.1055 3.15365 11.5055 2.82031 12.4388 2.82031H13.1055C14.0388 2.82031 14.4388 3.15365 14.4388 4.08698Z" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" stroke="black"/>
-                        </svg>
-                        <span class="tno-vote-count"><?php echo esc_html( $dislikes ); ?></span>
-                    </button>
-                </div>
-            </footer>
+            <?php if ( $images ) : ?>
+            <div class="tno-pdp-photos">
+                <?php foreach ( $images as $image ) : ?>
+                <img src="<?php echo esc_url( $image ); ?>" width="30" height="40" loading="lazy" tabindex="0" role="button" alt="تصویر ارسالی کاربر" class="tno-review-thumb js-open-lightbox">
+                <?php endforeach; ?>
+            </div>
+            <?php endif; ?>
+            <div class="tno-pdp-foot">
+                <button type="button" class="tno-pdp-expand" hidden>ادامه<?php echo tno_pdp_icon( 'left' ); ?></button>
+                <?php echo tno_pdp_votes( $id, (int) get_comment_meta( $id, '_tno_likes', true ), (int) get_comment_meta( $id, '_tno_dislikes', true ) ); ?>
+            </div>
         </article>
         <?php
+        // phpcs:enable
     }
 
     /**
-     * Render Single Question Card + Replies
+     * Render Single Question Card + Replies. A long thread opens with its first answer.
      */
     public static function render_question_card( \WP_Comment $question ): void {
         $replies = get_comments( array(
@@ -819,139 +743,101 @@ class TNO_PDP_Manager {
             'orderby'  => 'comment_date_gmt',
             'order'    => 'ASC',
         ) );
-        $extra_id = 'tno-qa-extra-' . $question->comment_ID;
+        $folded  = count( $replies ) > 2;
+        // phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped -- the tno_pdp_* helpers return escaped markup.
         ?>
-        <article class="tno-qa-card" data-question-id="<?php echo esc_attr( $question->comment_ID ); ?>">
-            <h3 class="tno-question-text"><?php echo esc_html( $question->comment_content ); ?></h3>
-            <?php if ( ! empty( $replies ) ) : ?>
-                <div class="tno-answers-list">
-                    <?php foreach ( $replies as $index => $reply ) :
-                        $r_likes    = (int) get_comment_meta( $reply->comment_ID, '_tno_likes', true );
-                        $r_dislikes = (int) get_comment_meta( $reply->comment_ID, '_tno_dislikes', true );
-                        if ( 2 === $index ) : ?><div id="<?php echo esc_attr( $extra_id ); ?>" class="tno-extra-answers" hidden><?php endif; ?>
-                        <div class="tno-answer-item">
-                            <div class="tno-answer-meta">
-                                <span><?php echo esc_html( $reply->comment_author ); ?></span>
-                                <span class="tno-a-badge"><?php echo $reply->user_id ? 'کاربر ترندینو' : 'کاربر ناشناس'; ?></span>
-                            </div>
-                            <div class="tno-answer-body"><?php echo wpautop( esc_html( $reply->comment_content ) ); ?></div>
-                            <div class="tno-answer-footer">
-                                <time class="tno-answer-date"><?php echo esc_html( get_comment_date( 'Y/m/d', $reply ) ); ?></time>
-                                <div class="tno-helpful-box">
-                                    <button type="button" class="tno-vote-btn js-vote-comment" data-id="<?php echo esc_attr( $reply->comment_ID ); ?>" data-type="like" aria-label="پسندیدن پاسخ">
-                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10v11H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3Zm0 0 4-8a3 3 0 0 1 3 3v4h5.2a2 2 0 0 1 2 2.3l-1.3 8a2 2 0 0 1-2 1.7H7"/></svg><span class="tno-vote-count"><?php echo esc_html( number_format_i18n( $r_likes ) ); ?></span>
-                                    </button>
-                                    <button type="button" class="tno-vote-btn js-vote-comment" data-id="<?php echo esc_attr( $reply->comment_ID ); ?>" data-type="dislike" aria-label="نپسندیدن پاسخ">
-                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 14V3h3a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-3Zm0 0-4 8a3 3 0 0 1-3-3v-4H4.8a2 2 0 0 1-2-2.3l1.3-8a2 2 0 0 1 2-1.7H17"/></svg><span class="tno-vote-count"><?php echo esc_html( number_format_i18n( $r_dislikes ) ); ?></span>
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    <?php endforeach; ?>
-                    <?php if ( count( $replies ) > 2 ) : ?></div><?php endif; ?>
+        <article id="comment-<?php echo (int) $question->comment_ID; ?>" class="tno-pdp-question<?php echo $folded ? ' is-folded' : ''; ?>">
+            <h3><?php echo esc_html( $question->comment_content ); ?></h3>
+            <?php foreach ( $replies as $reply ) : ?>
+            <div class="tno-pdp-answer">
+                <header><b><?php echo esc_html( $reply->comment_author ); ?></b><span class="tno-pdp-role"><?php echo esc_html( tno_pdp_author_role( $reply ) ); ?></span></header>
+                <div class="tno-pdp-answer__text"><?php echo wpautop( esc_html( $reply->comment_content ) ); ?></div>
+                <div class="tno-pdp-foot">
+                    <time datetime="<?php echo esc_attr( mysql2date( 'c', $reply->comment_date ) ); ?>"><?php echo esc_html( tno_pdp_date( strtotime( $reply->comment_date_gmt . ' UTC' ) ) ); ?></time>
+                    <?php echo tno_pdp_votes( (int) $reply->comment_ID, (int) get_comment_meta( $reply->comment_ID, '_tno_likes', true ), (int) get_comment_meta( $reply->comment_ID, '_tno_dislikes', true ) ); ?>
                 </div>
-                <?php if ( count( $replies ) > 2 ) : ?>
-                    <button type="button" class="tno-qa-more js-toggle-answers" aria-expanded="false" aria-controls="<?php echo esc_attr( $extra_id ); ?>"><span>مشاهده پاسخ‌های دیگر</span><span class="tno-qa-chevron" aria-hidden="true">⌄</span></button>
-                <?php endif; ?>
-            <?php endif; ?>
-            <div class="tno-qa-actions">
-                <button type="button" class="tno-reply-q-btn js-open-answer-modal" data-tno-modal="answer" data-question-id="<?php echo esc_attr( (string) $question->comment_ID ); ?>" data-question-text="<?php echo esc_attr( wp_strip_all_tags( $question->comment_content ) ); ?>" data-parent="<?php echo esc_attr( $question->comment_ID ); ?>">
-                    <span aria-hidden="true">＋</span> ثبت پاسخ
-                </button>
             </div>
+            <?php endforeach; ?>
+            <button type="button" class="tno-pdp-reply" data-tno-modal="answer" data-question-id="<?php echo (int) $question->comment_ID; ?>" data-question-text="<?php echo esc_attr( wp_strip_all_tags( $question->comment_content ) ); ?>"><?php echo tno_pdp_icon( 'plus' ); ?>ثبت پاسخ</button>
+            <?php if ( $folded ) : ?>
+            <button type="button" class="tno-pdp-unfold js-toggle-answers">مشاهده پاسخ های دیگر<?php echo tno_pdp_icon( 'down' ); ?></button>
+            <?php endif; ?>
         </article>
         <?php
+        // phpcs:enable
     }
 
     /**
-     * AJAX: Filter / Sort Reviews
+     * Sends a page of review or question cards and the text of the "show more" button.
+     */
+    private static function send_cards( array $items, int $total, int $offset, string $noun, callable $render ): void {
+        ob_start();
+        foreach ( $items as $item ) {
+            call_user_func( $render, $item );
+        }
+        if ( ! $total ) {
+            echo '<p class="tno-pdp-empty">' . esc_html( $noun ) . 'ی با این شرایط پیدا نشد.</p>';
+        }
+        $rest = max( 0, $total - $offset - count( $items ) );
+        wp_send_json_success( array(
+            'html' => ob_get_clean(),
+            'rest' => $rest,
+            'more' => tno_pdp_more_text( $rest, $noun ),
+        ) );
+    }
+
+    /**
+     * Product, sort option and position of a list request. The first page is short, the next ones longer.
+     */
+    private static function list_request(): array {
+        check_ajax_referer( 'tno_pdp_nonce', 'nonce' );
+        $product_id = absint( $_POST['product_id'] ?? 0 );
+        if ( 'product' !== get_post_type( $product_id ) || 'publish' !== get_post_status( $product_id ) ) {
+            wp_send_json_error( array( 'message' => 'محصول مورد نظر معتبر نیست.' ), 404 );
+        }
+        $offset = absint( $_POST['offset'] ?? 0 );
+        return array( $product_id, sanitize_key( $_POST['sort'] ?? 'newest' ), $offset, $offset ? TNO_PDP_REVIEWS_MORE : TNO_PDP_REVIEWS_STEP );
+    }
+
+    /**
+     * AJAX: Filter / Sort / Load More Reviews
      */
     public static function ajax_tno_filter_comments(): void {
-        check_ajax_referer( 'tno_pdp_nonce', 'nonce' );
-
-        $product_id = absint( $_POST['product_id'] ?? 0 );
-        $sort       = sanitize_key( $_POST['sort'] ?? 'newest' );
-
-        $args = array(
-            'post_id' => $product_id,
-            'status'  => 'approve',
-            'type'    => 'review',
-            'orderby' => 'comment_date_gmt',
-            'order'   => 'DESC',
-        );
-
-        if ( $sort === 'buyers' ) {
-            $args['meta_query'] = array(
-                array(
-                    'key'   => 'verified',
-                    'value' => 1,
-                ),
-            );
-        }
-
-        $comments = get_comments( $args );
-        if ( $sort === 'helpful' ) {
-            usort( $comments, static function ( $a, $b ) {
-                $difference = (int) get_comment_meta( $b->comment_ID, '_tno_likes', true ) <=> (int) get_comment_meta( $a->comment_ID, '_tno_likes', true );
-                return $difference ?: strcmp( $b->comment_date_gmt, $a->comment_date_gmt );
-            } );
-        }
-        ob_start();
-        if ( ! empty( $comments ) ) {
-            foreach ( $comments as $comment ) {
-                self::render_review_card( $comment );
-            }
-        } else {
-            echo '<p class="tno-empty-notice">هیچ دیدگاهی با این فیلتر یافت نشد.</p>';
-        }
-        wp_send_json_success( array( 'html' => ob_get_clean() ) );
+        list( $product_id, $sort, $offset, $limit ) = self::list_request();
+        $reviews = tno_pdp_get_reviews( $product_id, $sort, $offset, $limit );
+        self::send_cards( $reviews['items'], $reviews['total'], $offset, 'دیدگاه', array( __CLASS__, 'render_review_card' ) );
     }
 
     /**
-     * AJAX: Filter / Sort Questions
+     * AJAX: Filter / Sort / Load More Questions
      */
     public static function ajax_tno_filter_questions(): void {
-        check_ajax_referer( 'tno_pdp_nonce', 'nonce' );
+        list( $product_id, $sort, $offset, $limit ) = self::list_request();
 
-        $product_id = absint( $_POST['product_id'] ?? 0 );
-        $sort       = sanitize_key( $_POST['sort'] ?? 'newest' );
-
-        $args = array(
-            'post_id' => $product_id,
-            'status'  => 'approve',
+        $questions = get_comments( array(
+            'post_id'  => $product_id,
+            'status'   => 'approve',
             'type__in' => array( 'tno_question', 'tno_qa' ),
-            'parent'  => 0,
-            'orderby' => 'comment_date_gmt',
-            'order'   => 'DESC',
-        );
-
-        $questions = get_comments( $args );
+            'parent'   => 0,
+            'orderby'  => 'comment_date_gmt',
+            'order'    => 'DESC',
+        ) );
         if ( $sort === 'buyers' ) {
             $questions = array_values( array_filter( $questions, static function ( $question ) use ( $product_id ) {
                 return wc_customer_bought_product( $question->comment_author_email, $question->user_id, $product_id );
             } ) );
         } elseif ( $sort === 'answers' ) {
-            $answer_counts = array();
-            foreach ( $questions as $question ) {
-                $answer_counts[ $question->comment_ID ] = (int) get_comments( array(
-                    'post_id' => $product_id, 'parent' => $question->comment_ID,
-                    'status' => 'approve', 'type__in' => array( 'tno_answer', 'tno_qa' ), 'count' => true,
-                ) );
-            }
-            usort( $questions, static function ( $a, $b ) use ( $answer_counts ) {
-                $difference = $answer_counts[ $b->comment_ID ] <=> $answer_counts[ $a->comment_ID ];
-                return $difference ?: strcmp( $b->comment_date_gmt, $a->comment_date_gmt );
+            $answers = array_count_values( array_map( 'intval', wp_list_pluck( get_comments( array(
+                'post_id'  => $product_id,
+                'status'   => 'approve',
+                'type__in' => array( 'tno_answer', 'tno_qa' ),
+            ) ), 'comment_parent' ) ) );
+            usort( $questions, static function ( $a, $b ) use ( $answers ) {
+                return ( $answers[ (int) $b->comment_ID ] ?? 0 ) <=> ( $answers[ (int) $a->comment_ID ] ?? 0 )
+                    ?: strcmp( $b->comment_date_gmt, $a->comment_date_gmt );
             } );
         }
-        ob_start();
-        if ( ! empty( $questions ) ) {
-            foreach ( $questions as $q ) {
-                self::render_question_card( $q );
-            }
-        } else {
-            echo '<p class="tno-empty-notice">هنوز پرسشی ثبت نشده است.</p>';
-        }
-        wp_send_json_success( array( 'html' => ob_get_clean() ) );
+        self::send_cards( array_slice( $questions, $offset, $limit ), count( $questions ), $offset, 'پرسش', array( __CLASS__, 'render_question_card' ) );
     }
 
     /**
@@ -1024,6 +910,83 @@ class TNO_PDP_Manager {
     }
 
     /**
+     * Subjects of the "report product" form.
+     */
+    public static function get_report_types(): array {
+        return array(
+            'specs' => 'مشخصات یا توضیحات نادرست است',
+            'image' => 'تصویر کالا درست نیست',
+            'legal' => 'مورد قانونی یا نقض حقوق دیگران',
+            'other' => 'مورد دیگر',
+        );
+    }
+
+    /**
+     * AJAX: Report a Problem with the Product Page
+     */
+    public static function ajax_tno_product_report(): void {
+        check_ajax_referer( 'tno_pdp_nonce', 'nonce' );
+
+        if ( ! tno_rate_limit_hit( 'pdp_product_report', 5, HOUR_IN_SECONDS ) ) {
+            wp_send_json_error( array( 'message' => 'تعداد گزارش‌های شما بیش از حد مجاز است. لطفاً کمی بعد تلاش کنید.' ), 429 );
+        }
+
+        $product_id = absint( $_POST['product_id'] ?? 0 );
+        $type       = sanitize_key( $_POST['report_type'] ?? '' );
+        $text       = trim( sanitize_textarea_field( wp_unslash( $_POST['report_text'] ?? '' ) ) );
+
+        if ( 'product' !== get_post_type( $product_id ) || 'publish' !== get_post_status( $product_id ) || mb_strlen( $text ) < 5 ) {
+            wp_send_json_error( array( 'message' => 'لطفاً توضیحات گزارش را بنویسید.' ) );
+        }
+
+        $reports   = get_post_meta( $product_id, '_tno_product_reports', true );
+        $reports   = is_array( $reports ) ? $reports : array();
+        $reports[] = array(
+            'type' => isset( self::get_report_types()[ $type ] ) ? $type : 'other',
+            'text' => mb_substr( $text, 0, 1000 ),
+            'date' => current_time( 'mysql' ),
+        );
+        update_post_meta( $product_id, '_tno_product_reports', array_slice( $reports, -50 ) );
+
+        wp_send_json_success( array( 'message' => 'گزارش شما ثبت شد. سپاس از همراهی شما.' ) );
+    }
+
+    /**
+     * Visitors' price and product reports, newest first, in the product edit screen.
+     */
+    private static function render_reports( int $product_id ): void {
+        $rows  = array();
+        $types = self::get_report_types();
+        foreach ( (array) get_post_meta( $product_id, '_tno_price_reports', true ) as $report ) {
+            if ( is_array( $report ) ) {
+                $rows[] = array( $report['date'] ?? '', 'قیمت بهتر', number_format( (float) ( $report['price'] ?? 0 ) ) . ' — ' . ( $report['store'] ?? '' ) );
+            }
+        }
+        foreach ( (array) get_post_meta( $product_id, '_tno_product_reports', true ) as $report ) {
+            if ( is_array( $report ) ) {
+                $rows[] = array( $report['date'] ?? '', $types[ $report['type'] ?? 'other' ] ?? '', $report['text'] ?? '' );
+            }
+        }
+        if ( ! $rows ) {
+            return;
+        }
+        rsort( $rows );
+        ?>
+        <div class="tno-admin-section-title">گزارش‌های بازدیدکنندگان</div>
+        <div style="max-height:260px;overflow:auto;">
+            <table class="widefat striped">
+                <thead><tr><th>تاریخ</th><th>موضوع</th><th>متن گزارش</th></tr></thead>
+                <tbody>
+                <?php foreach ( $rows as $row ) : ?>
+                    <tr><td><?php echo esc_html( $row[0] ? tno_pdp_date( strtotime( get_gmt_from_date( $row[0] ) . ' UTC' ) ) : '' ); ?></td><td><?php echo esc_html( $row[1] ); ?></td><td><?php echo nl2br( esc_html( $row[2] ) ); ?></td></tr>
+                <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+        <?php
+    }
+
+    /**
      * Admin Comment Meta Box for Editing Pros/Cons & Scores
      */
     public static function register_comment_meta_box(): void {
@@ -1082,8 +1045,8 @@ class TNO_PDP_Manager {
     }
 
     /**
-     * Render SEO-friendly Breadcrumb (Microdata + JSON-LD Schema.org BreadcrumbList)
-     * Matches UI: Home Icon > Categories > Current Product Title
+     * Render SEO-friendly Breadcrumb (JSON-LD Schema.org BreadcrumbList)
+     * Phones show home, the first category and the product; the rest folds into dots.
      */
     public static function render_breadcrumb( \WC_Product $product ): void {
         $items    = array();
@@ -1166,41 +1129,21 @@ class TNO_PDP_Manager {
             );
         }
         ?>
-        <nav class="tno-pdp-breadcrumb container" aria-label="Breadcrumb">
-            <ol class="tno-bc-list" itemscope itemtype="https://schema.org/BreadcrumbList">
-                <?php foreach ( $items as $item ) : ?>
-                    <li class="tno-bc-item <?php echo $item['is_last'] ? 'is-current' : ''; ?>"
-                        itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
-
-                        <?php if ( ! $item['is_last'] ) : ?>
-                            <a href="<?php echo esc_url( $item['url'] ); ?>" class="tno-bc-link" itemprop="item" <?php echo $item['is_home'] ? 'aria-label="' . esc_attr( $item['name'] ) . '"' : ''; ?>>
-                                <?php if ( $item['is_home'] ) : ?>
-                                    <!-- Outline Home Icon matching screenshot -->
-                                    <svg width="15" height="16" viewBox="0 0 15 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                        <path d="M14.5961 6.2307L8.34609 0.333828C8.34304 0.331162 8.34017 0.328291 8.3375 0.325234C8.10739 0.115963 7.80752 0 7.49648 0C7.18545 0 6.88558 0.115963 6.65547 0.325234L6.64688 0.333828L0.403906 6.2307C0.276561 6.3478 0.174909 6.49006 0.105384 6.64848C0.0358588 6.80689 -2.62835e-05 6.97801 1.44436e-08 7.15102V14.3737C1.44436e-08 14.7052 0.131696 15.0231 0.366116 15.2576C0.600537 15.492 0.918479 15.6237 1.25 15.6237H5C5.33152 15.6237 5.64946 15.492 5.88388 15.2576C6.1183 15.0231 6.25 14.7052 6.25 14.3737V10.6237H8.75V14.3737C8.75 14.7052 8.8817 15.0231 9.11612 15.2576C9.35054 15.492 9.66848 15.6237 10 15.6237H13.75C14.0815 15.6237 14.3995 15.492 14.6339 15.2576C14.8683 15.0231 15 14.7052 15 14.3737V7.15102C15 6.97801 14.9641 6.80689 14.8946 6.64848C14.8251 6.49006 14.7234 6.3478 14.5961 6.2307ZM13.75 14.3737H10V10.6237C10 10.2922 9.8683 9.97421 9.63388 9.73979C9.39946 9.50537 9.08152 9.37367 8.75 9.37367H6.25C5.91848 9.37367 5.60054 9.50537 5.36612 9.73979C5.1317 9.97421 5 10.2922 5 10.6237V14.3737H1.25V7.15102L1.25859 7.1432L7.5 1.24867L13.7422 7.14164L13.7508 7.14945L13.75 14.3737Z" fill="#212121"/>
-                                    </svg>
-                                    <meta itemprop="name" content="<?php echo esc_attr( $item['name'] ); ?>" />
-                                <?php else : ?>
-                                    <span itemprop="name"><?php echo esc_html( $item['name'] ); ?></span>
-                                <?php endif; ?>
-                            </a>
-
-                            <!-- Left Chevron Divider -->
-                            <span class="tno-bc-sep" aria-hidden="true">
-                                <svg width="8" height="14" viewBox="0 0 8 14" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                    <mask id="stroke0_260_521" fill="white">
-                                        <path d="M6.4332 0.182465L0.183197 6.43246C0.125087 6.49051 0.0789871 6.55944 0.0475345 6.63531C0.0160818 6.71119 -0.000106335 6.79252 -0.000106335 6.87465C-0.000106335 6.95679 0.0160818 7.03812 0.0475345 7.11399C0.0789871 7.18986 0.125087 7.25879 0.183197 7.31684L6.4332 13.5668C6.55047 13.6841 6.70953 13.75 6.87538 13.75C7.04124 13.75 7.2003 13.6841 7.31757 13.5668C7.43485 13.4496 7.50073 13.2905 7.50073 13.1247C7.50073 12.9588 7.43485 12.7997 7.31757 12.6825L1.50898 6.87465L7.31757 1.06684C7.37564 1.00877 7.4217 0.939833 7.45313 0.863962C7.48456 0.788092 7.50073 0.706774 7.50073 0.624652C7.50073 0.54253 7.48456 0.461212 7.45313 0.385342C7.4217 0.309471 7.37564 0.240533 7.31757 0.182465C7.2595 0.124395 7.19057 0.0783329 7.1147 0.0469065C7.03882 0.01548 6.95751 -0.000696182 6.87538 -0.000696182C6.79326 -0.000696182 6.71195 0.01548 6.63607 0.0469065C6.5602 0.0783329 6.49127 0.124395 6.4332 0.182465Z"/>
-                                    </mask>
-                                    <path d="M6.4332 0.182464L0.183197 6.43246C0.125087 6.49051 0.0789873 6.55944 0.0475346 6.63531C0.0160819 6.71119 -0.000106215 6.79252 -0.000106215 6.87465C-0.000106215 6.95679 0.0160819 7.03812 0.0475346 7.11399C0.0789873 7.18986 0.125087 7.25879 0.183197 7.31684L6.4332 13.5668C6.55047 13.6841 6.70953 13.75 6.87538 13.75C7.04124 13.75 7.2003 13.6841 7.31757 13.5668C7.43485 13.4496 7.50073 13.2905 7.50073 13.1247C7.50073 12.9588 7.43485 12.7997 7.31757 12.6825L1.50898 6.87465L7.31757 1.06684C7.37564 1.00877 7.4217 0.939833 7.45313 0.863962C7.48456 0.788092 7.50073 0.706774 7.50073 0.624652C7.50073 0.54253 7.48456 0.461212 7.45313 0.385342C7.4217 0.309471 7.37564 0.240533 7.31757 0.182464C7.2595 0.124395 7.19057 0.0783331 7.1147 0.0469065C7.03882 0.0154798 6.95751 -0.000696182 6.87538 -0.000696182C6.79326 -0.000696182 6.71195 0.0154798 6.63607 0.0469065C6.5602 0.0783331 6.49127 0.124395 6.4332 0.182464Z" stroke-width="1.875" stroke="#707072" mask="url(#stroke0_260_521)"/>
-                                </svg>
-                            </span>
-                        <?php else : ?>
-                            <span class="tno-bc-current" itemprop="name" aria-current="page"><?php echo esc_html( $item['name'] ); ?></span>
-                            <link itemprop="item" href="<?php echo esc_url( $item['url'] ); ?>" />
-                        <?php endif; ?>
-
-                        <meta itemprop="position" content="<?php echo esc_attr( $item['position'] ); ?>" />
-                    </li>
+        <nav class="tno-pdp-crumbs" aria-label="مسیر صفحه">
+            <ol class="container">
+                <?php foreach ( $items as $i => $item ) : ?>
+                    <?php if ( $item['is_last'] && $i > 2 ) : ?>
+                <li class="is-dots" aria-hidden="true"><?php echo tno_pdp_icon( 'left' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>...</li>
+                    <?php endif; ?>
+                <li class="<?php echo $item['is_last'] ? 'is-last' : ( $i > 1 ? 'is-mid' : '' ); ?>">
+                    <?php if ( $item['is_home'] ) : ?>
+                    <a href="<?php echo esc_url( $item['url'] ); ?>" aria-label="خانه"><?php echo tno_pdp_icon( 'home' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
+                    <?php elseif ( $item['is_last'] ) : ?>
+                    <?php echo tno_pdp_icon( 'left' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?><span aria-current="page"><?php echo esc_html( $item['name'] ); ?></span>
+                    <?php else : ?>
+                    <?php echo tno_pdp_icon( 'left' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?><a href="<?php echo esc_url( $item['url'] ); ?>"><?php echo esc_html( $item['name'] ); ?></a>
+                    <?php endif; ?>
+                </li>
                 <?php endforeach; ?>
             </ol>
         </nav>
