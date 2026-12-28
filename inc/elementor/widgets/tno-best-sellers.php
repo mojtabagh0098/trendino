@@ -150,7 +150,7 @@ class Elementor_Trendino_Products_Widget extends \Elementor\Widget_Base {
 													<?php if ( $product->is_on_sale() ) : ?>
 														<del><?php echo wc_price( $regular_price ); ?></del>
 													<?php endif; ?>
-													<ins><?php echo number_format($product->get_price()); ?> <span>تومان</span></ins>
+													<?php if ( '' === $product->get_price() ) : // number_format() stops the page on an empty price. ?><ins>تماس بگیرید</ins><?php else : ?><ins><?php echo esc_html( number_format( (float) $product->get_price() ) ); ?> <span>تومان</span></ins><?php endif; ?>
 												</div>
 											</div>
 										</div>

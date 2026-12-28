@@ -23,15 +23,18 @@ $link  = $terms && ! is_wp_error( $terms ) ? get_term_link( $terms[0] ) : wc_get
 		<button type="button" class="tno-pdp-row__btn is-prev" aria-label="قبلی"><?php echo tno_pdp_icon( 'right' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></button>
 		<ul class="tno-pdp-row__track">
 			<?php foreach ( $items as $item ) : ?>
-				<?php $price = tno_pdp_price_data( $item ); ?>
+				<?php
+				$price = tno_pdp_price_data( $item );
+				$text  = array( 'out' => 'ناموجود', 'call' => 'تماس بگیرید', 'free' => 'رایگان' )[ tno_pdp_state( $item, $price ) ] ?? '';
+				?>
 			<li class="tno-pdp-card">
 				<a href="<?php echo esc_url( $item->get_permalink() ); ?>">
 					<?php echo tno_get_product_labels_html( $item->get_id() ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 					<span class="tno-pdp-card__img"><?php echo $item->get_image( 'woocommerce_thumbnail', array( 'loading' => 'lazy', 'alt' => '', 'sizes' => '210px' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
 					<h3><?php echo esc_html( tno_pdp_keep_model( $item->get_name() ) ); ?></h3>
 					<div class="tno-pdp-card__foot">
-						<?php if ( ! $item->is_in_stock() ) : ?>
-						<span class="tno-pdp-card__out">ناموجود</span>
+						<?php if ( $text ) : ?>
+						<span class="tno-pdp-card__out"><?php echo esc_html( $text ); ?></span>
 						<?php else : ?>
 							<?php if ( $price['off'] ) : ?><span class="tno-pdp-off"><?php echo esc_html( tno_fa_num( $price['off'] ) ); ?>٪</span><?php endif; ?>
 						<div class="tno-pdp-price">

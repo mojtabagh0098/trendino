@@ -750,10 +750,8 @@ function tno_render_plp_products_loop( $query ) {
                 continue;
             }
 
-            $regular_price = (float) $product->get_regular_price();
-            $active_price  = (float) $product->get_price();
-            $is_on_sale    = $product->is_on_sale() && $regular_price > $active_price && $regular_price > 0;
-            $discount_pct  = $is_on_sale ? round( ( ( $regular_price - $active_price ) / $regular_price ) * 100 ) : 0;
+            $price = tno_pdp_price_data( $product );
+            $text  = array( 'out' => 'ناموجود', 'call' => 'تماس بگیرید', 'free' => 'رایگان' )[ tno_pdp_state( $product, $price ) ] ?? '';
             ?>
             <article class="prod-card tno-plp-card">
                 <?php echo tno_get_product_labels_html( get_the_ID() ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
@@ -767,22 +765,21 @@ function tno_render_plp_products_loop( $query ) {
                 </h3>
 
                 <div class="tno-plp-card__footer">
-                    <?php if ( $is_on_sale ) : ?>
-                        <div class="tno-plp-price-wrap">
-                            <del class="tno-plp-old-price"><?php echo esc_html( tno_fa_num( number_format( $regular_price ) ) ); ?></del>
-                            <div class="tno-plp-current-price">
-                                <strong><?php echo esc_html( tno_fa_num( number_format( $active_price ) ) ); ?></strong>
-                                <small>تومان</small>
-                            </div>
-                        </div>
-                        <span class="prod-discount"><?php echo esc_html( tno_fa_num( $discount_pct ) ); ?>٪</span>
+                    <?php if ( $text ) : ?>
+                        <span class="tno-plp-state"><?php echo esc_html( $text ); ?></span>
                     <?php else : ?>
                         <div class="tno-plp-price-wrap">
+                            <?php if ( $price['off'] ) : ?>
+                                <del class="tno-plp-old-price"><?php echo esc_html( tno_pdp_price( $price['regular'] ) ); ?></del>
+                            <?php endif; ?>
                             <div class="tno-plp-current-price">
-                                <strong><?php echo esc_html( tno_fa_num( number_format( $active_price ) ) ); ?></strong>
-                                <small>تومان</small>
+                                <strong><?php echo esc_html( tno_pdp_price( $price['price'] ) ); ?></strong>
+                                <small><?php echo esc_html( tno_pdp_currency() ); ?></small>
                             </div>
                         </div>
+                        <?php if ( $price['off'] ) : ?>
+                            <span class="prod-discount"><?php echo esc_html( tno_fa_num( $price['off'] ) ); ?>٪</span>
+                        <?php endif; ?>
                     <?php endif; ?>
                 </div>
             </article>

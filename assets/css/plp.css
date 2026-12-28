@@ -742,6 +742,8 @@
     line-height: 1.2;
 }
 
+.tno-plp-state { color: #707072; font-size: 13px; font-weight: 700; line-height: 26px; }
+
 .tno-plp-current-price {
     display: flex;
     align-items: center;

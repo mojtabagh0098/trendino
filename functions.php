@@ -272,6 +272,10 @@ require_once get_template_directory() . '/inc/blog-functions.php';
 require_once get_template_directory() . '/inc/blog-sections.php';
 require_once get_template_directory() . '/inc/blog-blocks.php';
 require_once get_template_directory() . '/inc/stories-functions.php';
+// Demo content: only while the WordPress importer runs.
+add_action( 'import_start', static function (): void {
+	require_once get_template_directory() . '/inc/demo-import.php';
+} );
 
 /**
  * 1. Declare Theme & WooCommerce Support.
