@@ -215,6 +215,9 @@ function tno_purchase_steps( string $current ): void {
  * An amount with its currency, as escaped HTML.
  */
 function tno_purchase_money( float $amount, string $class = '' ): string {
+	if ( tno_is_free( $amount ) ) {
+		return '<b class="tno-buy-money ' . esc_attr( $class ) . '">' . tno_free_label() . '</b>';
+	}
 	$decimals = wc_get_price_decimals();
 	$text     = number_format( $amount, $decimals );
 	if ( $decimals > 0 ) {

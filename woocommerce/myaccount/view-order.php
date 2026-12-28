@@ -20,7 +20,7 @@ $city          = $order->get_shipping_city() ?: $order->get_billing_city();
 $addr1         = $order->get_shipping_address_1() ?: $order->get_billing_address_1();
 $full_address  = implode( '، ', array_filter( [ $state_name, $city, $addr1 ] ) );
 
-$order_total   = tno_format_toman( (float) $order->get_total() );
+$order_total   = tno_is_free( $order->get_total() ) ? tno_free_label() : tno_format_toman( (float) $order->get_total() ) . ' تومان';
 $is_paid       = $order->is_paid() || in_array( $order->get_status(), [ 'processing', 'shipped', 'completed' ], true );
 $pay_label     = $is_paid ? 'موفق' : ( $order->has_status( 'failed' ) ? 'ناموفق' : 'در انتظار پرداخت' );
 $pay_tone      = $is_paid ? 'green' : 'red';
@@ -78,7 +78,7 @@ tno_account_page_head( 'جزئیات سفارش', $invoice_btn( 'tno-mobile-only
 		<div class="tno-detail-row">
 			<span class="tno-detail-pair">
 				<span class="tno-muted-lbl">مبلغ کل :</span>
-				<strong><?php echo esc_html( $order_total ); ?> تومان</strong>
+				<strong><?php echo esc_html( $order_total ); ?></strong>
 			</span>
 			<span class="tno-detail-pair">
 				<span class="tno-muted-lbl">وضعیت پرداخت :</span>

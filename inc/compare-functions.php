@@ -199,6 +199,7 @@ function tno_compare_serialize_product( WC_Product $product, bool $include_specs
 		'url'             => $product->get_permalink(),
 		'image'           => (string) $image_url,
 		'price'           => $active_price,
+		'priceText'       => [ 'out' => 'ناموجود', 'call' => 'تماس بگیرید' ][ tno_pdp_state( $product, tno_pdp_price_data( $product ) ) ] ?? tno_free_label(),
 		'regularPrice'    => $regular_price,
 		'onSale'          => $on_sale,
 		'discountPercent' => $discount_percent,

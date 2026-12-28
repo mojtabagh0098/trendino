@@ -39,7 +39,7 @@ $link  = $terms && ! is_wp_error( $terms ) ? get_term_link( $terms[0] ) : wc_get
 							<?php if ( $price['off'] ) : ?><span class="tno-pdp-off"><?php echo esc_html( tno_fa_num( $price['off'] ) ); ?>٪</span><?php endif; ?>
 						<div class="tno-pdp-price">
 							<?php if ( $price['off'] ) : ?><del><?php echo esc_html( tno_pdp_price( $price['regular'] ) ); ?></del><?php endif; ?>
-							<?php if ( null !== $price['price'] ) : ?><ins><b><?php echo esc_html( tno_pdp_price( $price['price'] ) ); ?></b> <small><?php echo esc_html( tno_pdp_currency() ); ?></small></ins><?php endif; ?>
+							<?php if ( null !== $price['price'] ) : ?><ins><?php if ( tno_is_free( $price['price'] ) ) : ?><b><?php echo esc_html( tno_free_label( $price['from'] ) ); ?></b><?php else : ?><b><?php echo esc_html( tno_pdp_price( $price['price'] ) ); ?></b> <small><?php echo esc_html( tno_pdp_currency() ); ?></small><?php endif; ?></ins><?php endif; ?>
 						</div>
 						<?php endif; ?>
 					</div>

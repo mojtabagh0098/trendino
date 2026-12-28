@@ -78,6 +78,13 @@ function tno_invoice_amount( float $amount ): string {
 }
 
 /**
+ * The same for something the buyer pays for, where zero means free.
+ */
+function tno_invoice_price( float $amount ): string {
+	return tno_is_free( $amount ) ? tno_free_label() : tno_invoice_amount( $amount );
+}
+
+/**
  * Province, city and street on one line.
  */
 function tno_invoice_address( string $country, string $state, string $city, string ...$lines ): string {
@@ -164,8 +171,8 @@ function tno_invoice_items( WC_Order $order ): array {
 			'name'  => wp_strip_all_tags( $name ),
 			'image' => (string) ( $image_id ? wp_get_attachment_image_url( $image_id, 'woocommerce_gallery_thumbnail' ) : '' ) ?: wc_placeholder_img_src( 'woocommerce_gallery_thumbnail' ),
 			'qty'   => tno_fa_digits( (string) $item->get_quantity() ),
-			'price' => tno_invoice_amount( (float) $order->get_item_subtotal( $item, $with_tax ) ),
-			'total' => tno_invoice_amount( (float) $order->get_line_subtotal( $item, $with_tax ) ),
+			'price' => tno_invoice_price( (float) $order->get_item_subtotal( $item, $with_tax ) ),
+			'total' => tno_invoice_price( (float) $order->get_line_subtotal( $item, $with_tax ) ),
 		];
 	}
 	return $rows;
@@ -191,7 +198,7 @@ function tno_invoice_totals( WC_Order $order ): array {
 	foreach ( $order->get_items() as $item ) {
 		$subtotal += (float) $order->get_line_subtotal( $item, $with_tax, false );
 	}
-	$rows[] = [ 'label' => 'مجموع', 'value' => tno_invoice_amount( $subtotal ) ];
+	$rows[] = [ 'label' => 'مجموع', 'value' => tno_invoice_price( $subtotal ) ];
 
 	$discount = (float) $order->get_total_discount( ! $with_tax );
 	if ( $discount > 0 ) {
@@ -202,7 +209,7 @@ function tno_invoice_totals( WC_Order $order ): array {
 		$shipping = (float) $order->get_shipping_total() + ( $with_tax ? (float) $order->get_shipping_tax() : 0.0 );
 		$rows[]   = [
 			'label' => 'حمل و نقل : ' . wp_strip_all_tags( $order->get_shipping_method() ),
-			'value' => $shipping > 0 ? tno_invoice_amount( $shipping ) : 'رایگان',
+			'value' => tno_invoice_price( $shipping ),
 			'plain' => true,
 		];
 	}
@@ -229,7 +236,7 @@ function tno_invoice_totals( WC_Order $order ): array {
 	if ( $with_tax && (float) $order->get_total_tax() > 0 ) {
 		$label .= ' ( شامل ' . tno_invoice_amount( (float) $order->get_total_tax() ) . ' مالیات )';
 	}
-	$rows[] = [ 'label' => $label, 'value' => tno_invoice_amount( (float) $order->get_total() - $refunded ) ];
+	$rows[] = [ 'label' => $label, 'value' => $refunded > 0 ? tno_invoice_amount( (float) $order->get_total() - $refunded ) : tno_invoice_price( (float) $order->get_total() ) ];
 
 	/**
 	 * Filters the rows under the products of an invoice.

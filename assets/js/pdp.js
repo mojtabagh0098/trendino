@@ -293,7 +293,9 @@
         const num = (value) => fa(Number(value).toLocaleString('en-US'));
         const paint = (variation) => {
             const sale = variation.display_regular_price > variation.display_price;
-            $$('.tno-pdp-buybox ins b, .tno-pdp-sticky ins b').forEach((el) => { el.textContent = num(variation.display_price); });
+            const free = Number(variation.display_price) === 0;
+            $$('.tno-pdp-buybox ins b, .tno-pdp-sticky ins b').forEach((el) => { el.textContent = free ? 'رایگان' : num(variation.display_price); });
+            $$('.tno-pdp-buybox ins .is-currency, .tno-pdp-sticky ins .is-currency').forEach((el) => { el.hidden = free; });
             const from = $('.is-from', box);
             if (from) from.remove();
             const del = $('del', box);
@@ -307,6 +309,8 @@
                 [box.innerHTML, off.textContent, off.hidden] = first;
                 const bar = $('.tno-pdp-sticky ins b');
                 if (bar && $('ins b', box)) bar.textContent = $('ins b', box).textContent;
+                const unit = $('.tno-pdp-sticky ins .is-currency');
+                if (unit && $('.is-currency', box)) unit.hidden = $('.is-currency', box).hidden;
             });
     }
 

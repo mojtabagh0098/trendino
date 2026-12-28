@@ -144,8 +144,12 @@ function tno_render_mini_cart_inner() {
                                 </div>
                             <?php endif; ?>
                             <div class="tno-cart-item__new-price">
-                                <strong><?php echo esc_html( tno_fa_num( number_format( $active_price ) ) ); ?></strong>
-                                <small>تومان</small>
+                                <?php if ( tno_is_free( $active_price ) ) : ?>
+                                    <strong><?php echo esc_html( tno_free_label() ); ?></strong>
+                                <?php else : ?>
+                                    <strong><?php echo esc_html( tno_fa_num( number_format( $active_price ) ) ); ?></strong>
+                                    <small>تومان</small>
+                                <?php endif; ?>
                             </div>
                         </div>
                     </div>
@@ -157,8 +161,12 @@ function tno_render_mini_cart_inner() {
             <div class="tno-cart-drop__payable">
                 <span class="tno-payable-label">مبلغ قابل پرداخت:</span>
                 <div class="tno-payable-amount">
-                    <strong><?php echo esc_html( tno_fa_num( number_format( (float) $cart->get_cart_contents_total() ) ) ); ?></strong>
-                    <small>تومان</small>
+                    <?php if ( tno_is_free( $cart->get_cart_contents_total() ) ) : ?>
+                        <strong><?php echo esc_html( tno_free_label() ); ?></strong>
+                    <?php else : ?>
+                        <strong><?php echo esc_html( tno_fa_num( number_format( (float) $cart->get_cart_contents_total() ) ) ); ?></strong>
+                        <small>تومان</small>
+                    <?php endif; ?>
                 </div>
             </div>
             <a href="<?php echo esc_url( wc_get_checkout_url() ); ?>" class="tno-cart-drop__submit">ثبت سفارش</a>

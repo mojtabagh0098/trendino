@@ -227,21 +227,22 @@ function tno_club_calculate_order_points( WC_Order $order ): array {
 		default   => $amount_points,
 	};
 
+	$amount_text = tno_is_free( $base_total ) ? tno_free_label() : tno_format_toman( $base_total ) . ' تومان';
 	if ( $first_item_name !== '' ) {
 		$suffix = $item_count > 1
 			? sprintf( ' و %s کالای دیگر', tno_fa_digits( (string) ( $item_count - 1 ) ) )
 			: '';
 		$desc   = sprintf(
-			'خرید %s%s به مبلغ %s تومان',
+			'خرید %s%s به مبلغ %s',
 			$first_item_name,
 			$suffix,
-			tno_format_toman( $base_total )
+			$amount_text
 		);
 	} else {
 		$desc = sprintf(
-			'خرید سفارش #%s به مبلغ %s تومان',
+			'خرید سفارش #%s به مبلغ %s',
 			tno_fa_digits( (string) $order->get_order_number() ),
-			tno_format_toman( $base_total )
+			$amount_text
 		);
 	}
 

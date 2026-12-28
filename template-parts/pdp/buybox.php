@@ -69,7 +69,7 @@ if ( 'options' === $state ) {
 				<ins><b>رایگان</b></ins>
 				<?php elseif ( null !== $price['price'] ) : ?>
 				<del<?php echo $price['off'] ? '' : ' hidden'; ?>><?php echo esc_html( tno_pdp_price( $price['regular'] ) ); ?></del>
-				<ins><?php echo $price['from'] ? '<small class="is-from">از</small> ' : ''; ?><b><?php echo esc_html( tno_pdp_price( $price['price'] ) ); ?></b> <small><?php echo esc_html( tno_pdp_currency() ); ?></small></ins>
+				<ins><?php echo $price['from'] ? '<small class="is-from">از</small> ' : ''; ?><b><?php echo esc_html( tno_is_free( $price['price'] ) ? tno_free_label() : tno_pdp_price( $price['price'] ) ); ?></b> <small class="is-currency"<?php echo tno_is_free( $price['price'] ) ? ' hidden' : ''; ?>><?php echo esc_html( tno_pdp_currency() ); ?></small></ins>
 				<?php endif; ?>
 			</div>
 		</div>

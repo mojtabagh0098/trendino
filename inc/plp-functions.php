@@ -773,8 +773,12 @@ function tno_render_plp_products_loop( $query ) {
                                 <del class="tno-plp-old-price"><?php echo esc_html( tno_pdp_price( $price['regular'] ) ); ?></del>
                             <?php endif; ?>
                             <div class="tno-plp-current-price">
-                                <strong><?php echo esc_html( tno_pdp_price( $price['price'] ) ); ?></strong>
-                                <small><?php echo esc_html( tno_pdp_currency() ); ?></small>
+                                <?php if ( tno_is_free( $price['price'] ) ) : ?>
+                                    <strong><?php echo esc_html( tno_free_label( $price['from'] ) ); ?></strong>
+                                <?php else : ?>
+                                    <strong><?php echo esc_html( tno_pdp_price( $price['price'] ) ); ?></strong>
+                                    <small><?php echo esc_html( tno_pdp_currency() ); ?></small>
+                                <?php endif; ?>
                             </div>
                         </div>
                         <?php if ( $price['off'] ) : ?>

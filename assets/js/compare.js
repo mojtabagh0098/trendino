@@ -151,7 +151,7 @@
 
 		const finalHtml = p.price > 0
 			? `<span class="tno-cmp-final-price"><span>${formatPrice(p.price)}</span><span class="tno-cmp-currency">${escapeHtml(cfg.i18n.currency)}</span></span>`
-			: `<span class="tno-cmp-currency">ناموجود</span>`;
+			: `<span class="tno-cmp-currency">${escapeHtml(p.priceText || 'ناموجود')}</span>`;
 
 		return `
 			<div class="tno-cmp-card-price-row">

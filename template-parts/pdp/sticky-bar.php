@@ -15,7 +15,7 @@ $phone    = 'call' === $state ? tno_pdp_call_phone() : '';
 ?>
 <div class="tno-pdp-sticky">
 	<p><span>قیمت محصول</span><span class="tno-pdp-price"><ins>
-		<?php if ( 'free' === $state ) : ?><b>رایگان</b><?php elseif ( null !== $price['price'] ) : ?><b><?php echo esc_html( tno_pdp_price( $price['price'] ) ); ?></b> <small><?php echo esc_html( tno_pdp_currency() ); ?></small><?php else : ?><small>استعلام از کارشناسان</small><?php endif; ?>
+		<?php if ( 'free' === $state ) : ?><b>رایگان</b><?php elseif ( null !== $price['price'] ) : ?><b><?php echo esc_html( tno_is_free( $price['price'] ) ? tno_free_label() : tno_pdp_price( $price['price'] ) ); ?></b> <small class="is-currency"<?php echo tno_is_free( $price['price'] ) ? ' hidden' : ''; ?>><?php echo esc_html( tno_pdp_currency() ); ?></small><?php else : ?><small>استعلام از کارشناسان</small><?php endif; ?>
 	</ins></span></p>
 	<?php if ( '' !== $phone ) : ?>
 	<a class="tno-pdp-sticky__call" href="<?php echo esc_url( tno_pdp_tel( $phone ), array( 'tel' ) ); ?>">تماس بگیرید</a>

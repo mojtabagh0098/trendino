@@ -456,8 +456,12 @@ function tno_account_render_order_item_row( WC_Order_Item_Product $item, WC_Orde
 					</div>
 				<?php endif; ?>
 				<div class="tno-ord-price-final">
-					<strong><?php echo esc_html( tno_format_toman( $paid_total ) ); ?></strong>
-					<small>تومان</small>
+					<?php if ( tno_is_free( $paid_total ) ) : ?>
+						<strong><?php echo esc_html( tno_free_label() ); ?></strong>
+					<?php else : ?>
+						<strong><?php echo esc_html( tno_format_toman( $paid_total ) ); ?></strong>
+						<small>تومان</small>
+					<?php endif; ?>
 				</div>
 			</div>
 
@@ -1336,7 +1340,7 @@ function tno_account_render_product_card( WC_Product $product, string $context =
 		$active_price  = (float) $product->get_variation_price( 'min', true );
 	}
 
-	$is_on_sale   = $product->is_on_sale() && $regular_price > 0 && $active_price > 0 && $active_price < $regular_price;
+	$is_on_sale   = $product->is_on_sale() && $regular_price > 0 && '' !== $product->get_price() && $active_price < $regular_price;
 	$discount_pct = $is_on_sale ? (int) round( ( ( $regular_price - $active_price ) / $regular_price ) * 100 ) : 0;
 
 	$can_ajax_cart = $product->is_type( 'simple' ) && $product->is_purchasable() && $product->is_in_stock();
@@ -1367,7 +1371,7 @@ function tno_account_render_product_card( WC_Product $product, string $context =
 					</div>
 				<?php else : ?>
 					<div class="tno-acc-prod-cur-price">
-						<strong>ناموجود</strong>
+						<strong><?php echo esc_html( [ 'out' => 'ناموجود', 'call' => 'تماس بگیرید' ][ tno_pdp_state( $product, tno_pdp_price_data( $product ) ) ] ?? tno_free_label() ); ?></strong>
 					</div>
 				<?php endif; ?>
 			</div>

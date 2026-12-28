@@ -130,7 +130,7 @@
         ['regular', 'price'].forEach((key) => {
             const color = key === 'regular' ? '#12aeba' : '#f13d57';
             if (rows.length > 1) make('polyline', { points: rows.map((row, i) => `${x(i)},${y(row[key])}`).join(' '), fill: 'none', stroke: color, 'stroke-width': 4, 'vector-effect': 'non-scaling-stroke' });
-            rows.forEach((row, i) => { const circle = make('circle', { cx: x(i), cy: y(row[key]), r: rows.length === 1 ? 5 : 2.5, fill: color }); const tip = document.createElementNS(ns, 'title'); tip.textContent = `${new Date(Number(row.time) * 1000).toLocaleString('fa-IR')} — ${fmt.format(row[key])} ${data.dataset.currency}`; circle.append(tip); });
+            rows.forEach((row, i) => { const circle = make('circle', { cx: x(i), cy: y(row[key]), r: rows.length === 1 ? 5 : 2.5, fill: color }); const tip = document.createElementNS(ns, 'title'); tip.textContent = `${new Date(Number(row.time) * 1000).toLocaleString('fa-IR')} — ${Number(row[key]) ? `${fmt.format(row[key])} ${data.dataset.currency}` : 'رایگان'}`; circle.append(tip); });
         });
         const step = Math.max(1, Math.ceil(rows.length / 5));
         rows.forEach((row, i) => { if (i % step === 0 || i === rows.length - 1) make('text', { x: x(i), y: 350, 'text-anchor': 'middle', class: 'tno-chart-label' }, new Date(Number(row.time) * 1000).toLocaleDateString('fa-IR')); });

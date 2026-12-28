@@ -275,10 +275,8 @@ function tno_render_checkout_summary_html(): string {
 					</span>
 					<?php if ( $shipping_label === '' ) : ?>
 						<b class="tno-buy-money"><small>پس از انتخاب آدرس</small></b>
-					<?php elseif ( $sum['shipping'] > 0 ) : ?>
-						<?php echo tno_purchase_money( $sum['shipping'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 					<?php else : ?>
-						<b class="tno-buy-money">رایگان</b>
+						<?php echo tno_purchase_money( $sum['shipping'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 					<?php endif; ?>
 				</div>
 			<?php endif; ?>

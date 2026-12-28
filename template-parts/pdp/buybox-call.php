@@ -18,7 +18,7 @@ $last    = $history ? end( $history ) : null;
 	<div class="tno-pdp-buybox__card">
 		<div class="tno-pdp-call__head">
 			<strong>آخرین قیمت ثبت شده<br><?php echo esc_html( tno_fa_num( sprintf( '%d/%02d/%02d', $date['year'], $date['month'], $date['day'] ) ) ); ?></strong>
-			<div class="tno-pdp-price"><ins><b><?php echo esc_html( tno_pdp_price( $last['price'] ) ); ?></b> <small><?php echo esc_html( tno_pdp_currency() ); ?></small></ins></div>
+			<div class="tno-pdp-price"><ins><?php if ( tno_is_free( $last['price'] ) ) : ?><b><?php echo esc_html( tno_free_label() ); ?></b><?php else : ?><b><?php echo esc_html( tno_pdp_price( $last['price'] ) ); ?></b> <small><?php echo esc_html( tno_pdp_currency() ); ?></small><?php endif; ?></ins></div>
 		</div>
 		<?php echo tno_pdp_price_chart( $history ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 	</div>

@@ -266,7 +266,8 @@ class Elementor_Trendino_Products_Widget extends \Elementor\Widget_Base {
 	/** کارت افقی محصول */
 	private function render_card( \WC_Product $product ) {
 		// متن به جای قیمت؛ number_format() با قیمت خالی کل صفحه را متوقف می‌کند.
-		$state         = [ 'out' => 'ناموجود', 'call' => 'تماس بگیرید', 'free' => 'رایگان' ][ tno_pdp_state( $product, tno_pdp_price_data( $product ) ) ] ?? '';
+		$price         = tno_pdp_price_data( $product );
+		$state         = [ 'out' => 'ناموجود', 'call' => 'تماس بگیرید' ][ tno_pdp_state( $product, $price ) ] ?? ( tno_is_free( $price['price'] ) ? tno_free_label( $price['from'] ) : '' );
 		$regular_price = $product->get_regular_price();
 		$sale_price    = $product->get_sale_price();
 		$percentage    = 0;
