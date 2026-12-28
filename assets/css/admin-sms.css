@@ -1,0 +1,324 @@
+.tno-sms-body { padding: 20px 24px 24px; }
+
+.tno-admin .tno-sms-note {
+	margin: 0 0 16px;
+	color: #66758c;
+	font-size: 12px;
+	line-height: 1.9;
+}
+
+.tno-nav-badge.is-error { background: #dc2626; box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.16); }
+
+/* ---- Services ---- */
+.tno-sms-gateways {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+	gap: 12px;
+}
+
+.tno-sms-gateway { position: relative; cursor: pointer; }
+.tno-sms-gateway input { position: absolute; opacity: 0; }
+
+.tno-sms-gateway > span {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 4px;
+	height: 100%;
+	min-height: 92px;
+	padding: 14px 16px;
+	border: 1px solid #dce4ef;
+	border-radius: 14px;
+	background: #fbfcfe;
+	transition: border-color 0.18s ease, background-color 0.18s ease;
+}
+
+.tno-sms-gateway strong { color: #202f49; font-size: 13.5px; }
+.tno-sms-gateway small { color: #6b7a90; font-size: 11.5px; }
+
+.tno-sms-gateway em {
+	margin-top: auto;
+	color: #167a4c;
+	font-size: 11px;
+	font-style: normal;
+	font-weight: 700;
+}
+
+.tno-sms-gateway > span::after {
+	content: '';
+	position: absolute;
+	top: 14px;
+	inset-inline-end: 14px;
+	width: 16px;
+	height: 16px;
+	box-sizing: border-box;
+	border: 1.5px solid #b4c2d6;
+	border-radius: 50%;
+	background: #fff;
+}
+
+.tno-sms-gateway:hover > span { border-color: #9db5da; }
+.tno-sms-gateway input:checked + span { border-color: #2c5fb3; background: #edf3ff; }
+.tno-sms-gateway input:checked + span::after { border: 5px solid #2c5fb3; }
+.tno-sms-gateway input:focus-visible + span { box-shadow: 0 0 0 3px rgba(63, 114, 203, 0.3); }
+
+/* ---- Connection ---- */
+.tno-sms-steps {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 10px 22px;
+	margin: 0;
+	padding: 18px 24px 0;
+	list-style: none;
+	counter-reset: step;
+}
+
+.tno-sms-steps li {
+	display: flex;
+	gap: 9px;
+	margin: 0;
+	color: #4f6078;
+	font-size: 12px;
+	line-height: 1.9;
+	counter-increment: step;
+}
+
+.tno-sms-steps li::before {
+	content: counter(step, persian);
+	flex: none;
+	width: 22px;
+	height: 22px;
+	border-radius: 50%;
+	background: #edf3ff;
+	color: #2c5fb3;
+	font-weight: 700;
+	line-height: 22px;
+	text-align: center;
+}
+
+.tno-field-copy label small { color: #6b7a90; font-weight: 400; }
+.tno-admin .tno-field input:disabled:not([type=checkbox]):not([type=color]) { background: #f1f4f9; color: #4f6078; }
+
+.tno-sms-secret { position: relative; }
+.tno-field .tno-sms-secret input:not([type=checkbox]):not([type=color]) { padding-left: 46px; }
+
+.tno-sms-eye {
+	position: absolute;
+	top: 1px;
+	left: 1px;
+	width: 42px;
+	height: 40px;
+	border: 0;
+	border-radius: 9px;
+	background: none;
+	color: #66758c;
+	cursor: pointer;
+}
+
+.tno-sms-eye:focus-visible,
+.tno-sms-link:focus-visible,
+.tno-sms-button:focus-visible { outline: 2px solid #3f72cb; outline-offset: 2px; }
+
+.tno-secret-meta[hidden] { display: none; }
+.tno-sms-saved { color: #167a4c; }
+
+.tno-sms-button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	min-height: 42px;
+	padding: 9px 18px;
+	border: 1px solid #c9d8ee;
+	border-radius: 11px;
+	background: #f6f9ff;
+	color: #1f4a90;
+	font-size: 12.5px;
+	font-weight: 700;
+	white-space: nowrap;
+	cursor: pointer;
+	transition: background-color 0.18s ease;
+}
+
+.tno-sms-button:hover { background: #e8f0ff; }
+.tno-sms-button.is-primary { border-color: #102b5c; background: #102b5c; color: #fff; }
+.tno-sms-button.is-primary:hover { background: #1c4488; }
+.tno-sms-button:disabled { opacity: 0.7; cursor: wait; }
+.tno-sms-button.is-loading .dashicons { animation: tnoSpin 1s linear infinite; }
+
+.tno-sms-link {
+	padding: 4px 2px;
+	border: 0;
+	background: none;
+	color: #1f4a90;
+	font-size: 12px;
+	font-weight: 700;
+	text-decoration: none;
+	white-space: nowrap;
+	cursor: pointer;
+}
+
+.tno-sms-link:hover { text-decoration: underline; }
+
+.tno-sms-check {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 12px;
+	padding: 0 24px 24px;
+	color: #66758c;
+	font-size: 12px;
+}
+
+.tno-sms-checks {
+	flex-basis: 100%;
+	margin: 4px 0 0;
+	padding: 0;
+	border: 1px solid #e3eaf4;
+	border-radius: 12px;
+	list-style: none;
+}
+
+.tno-sms-checks[hidden] { display: none; }
+
+.tno-sms-checks li {
+	display: flex;
+	gap: 10px;
+	margin: 0;
+	padding: 12px 16px;
+	border-bottom: 1px solid #edf1f7;
+}
+
+.tno-sms-checks li:last-child { border-bottom: 0; }
+.tno-sms-checks strong { color: #202f49; font-size: 12.5px; }
+.tno-sms-checks p { margin: 2px 0 0; color: #4f6078; font-size: 12px; line-height: 1.9; }
+.tno-sms-checks small,
+.tno-sms-result small { display: block; margin-top: 3px; color: #66758c; font-size: 11.5px; overflow-wrap: anywhere; }
+.tno-sms-checks .is-ok .dashicons { color: #12875a; }
+.tno-sms-checks .is-info .dashicons { color: #6b7a90; }
+.tno-sms-checks .is-warn .dashicons { color: #b7791f; }
+.tno-sms-checks .is-fail .dashicons { color: #c81e1e; }
+
+/* ---- Patterns ---- */
+.tno-sms-message { padding: 22px 24px; border-bottom: 1px solid #edf1f7; }
+.tno-sms-message:last-child { border-bottom: 0; }
+
+.tno-sms-message__head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.tno-sms-message__head h4 { margin: 0; color: #202f49; font-size: 13.5px; }
+.tno-sms-message__head p { flex-basis: 100%; margin: 0; color: #66758c; font-size: 12px; line-height: 1.9; }
+
+.tno-sms-message__head em,
+.tno-sms-log em {
+	padding: 1px 9px;
+	border-radius: 999px;
+	background: #eef2f8;
+	color: #55657d;
+	font-size: 11px;
+	font-style: normal;
+}
+
+.tno-sms-message__head em.is-required { background: #fdecee; color: #b3172c; }
+
+.tno-sms-sample {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	gap: 6px 12px;
+	margin: 14px 0;
+	padding: 12px 16px;
+	border-radius: 12px;
+	background: #f4f7fc;
+	color: #66758c;
+	font-size: 12px;
+}
+
+.tno-sms-sample span { align-self: center; }
+
+.tno-sms-sample pre {
+	grid-column: 1 / -1;
+	margin: 0;
+	color: #202f49;
+	font: 600 13px/1.9 tnoAdmin, Tahoma, sans-serif;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+	text-align: right;
+}
+
+.tno-sms-sample .tno-sms-link { grid-column: 2; grid-row: 1; }
+.tno-sms-message__fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 24px; }
+
+/* ---- Test ---- */
+.tno-sms-test { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px; }
+
+.tno-sms-test label { flex: 1 1 190px; color: #2f3e59; font-size: 12.5px; font-weight: 700; }
+.tno-sms-test label[hidden] { display: none; }
+
+.tno-admin .tno-sms-test :is(input, select) {
+	display: block;
+	width: 100%;
+	max-width: none;
+	min-height: 42px;
+	margin-top: 7px;
+	padding: 9px 13px;
+	border: 1px solid #dce4ef;
+	border-radius: 10px;
+	background: #fbfcfe;
+	color: #25334a;
+	font-size: 12.5px;
+	font-weight: 400;
+}
+
+.tno-sms-result {
+	margin-top: 18px;
+	padding: 14px 18px;
+	border: 1px solid #c2edd6;
+	border-radius: 12px;
+	background: #effbf5;
+	color: #12633e;
+}
+
+.tno-sms-result[hidden] { display: none; }
+.tno-sms-result.is-fail { border-color: #fecaca; background: #fef2f2; color: #a11616; }
+.tno-sms-result strong { font-size: 13px; }
+.tno-sms-result p { margin: 4px 0 0; font-size: 12.5px; line-height: 1.9; }
+.tno-sms-result .tno-sms-unsaved { color: #7d530e; font-weight: 700; }
+
+/* ---- Log ---- */
+.tno-sms-log { max-height: 420px; overflow: auto; }
+.tno-sms-log table { width: 100%; border-collapse: collapse; font-size: 12px; }
+
+.tno-sms-log :is(th, td) {
+	padding: 12px 16px;
+	border-bottom: 1px solid #edf1f7;
+	color: #4f6078;
+	line-height: 1.8;
+	text-align: right;
+	vertical-align: top;
+}
+
+.tno-sms-log :is(th, td):first-child { padding-right: 24px; white-space: nowrap; }
+.tno-sms-log th { position: sticky; top: 0; background: #f8fafd; color: #55657d; font-weight: 700; }
+.tno-sms-log td:last-child { min-width: 220px; }
+.tno-sms-log td:nth-child(4) { white-space: nowrap; }
+.tno-sms-log td :is(span, small) { display: block; }
+.tno-sms-log td small { color: #6b7a90; overflow-wrap: anywhere; }
+.tno-sms-log .is-ok strong { color: #167a4c; }
+.tno-sms-log .is-fail strong { color: #c81e1e; }
+.tno-admin .tno-sms-log .tno-sms-empty { padding: 28px; text-align: center; }
+.tno-admin .tno-sms-log-note { margin: 0; padding: 14px 24px; }
+
+@media (max-width: 782px) {
+	.tno-sms-body { padding: 18px; }
+	.tno-sms-steps { grid-template-columns: 1fr; padding: 18px 18px 0; }
+	.tno-sms-message { padding: 18px; }
+	.tno-sms-message__fields { grid-template-columns: 1fr; }
+	.tno-sms-message__fields .tno-field-wide { grid-column: auto; }
+	.tno-sms-check { padding: 0 18px 18px; }
+	.tno-sms-gateways { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	.tno-sms-test > * { flex-basis: 100%; }
+
+	/* One card per message instead of a wide table. */
+	.tno-sms-log thead { display: none; }
+	.tno-sms-log :is(table, tbody, tr, td) { display: block; }
+	.tno-sms-log tr { padding: 12px 18px; border-bottom: 1px solid #edf1f7; }
+	.tno-admin .tno-sms-log td { min-width: 0; padding: 2px 0; border: 0; }
+}

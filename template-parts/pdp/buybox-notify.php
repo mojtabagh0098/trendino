@@ -30,7 +30,7 @@ $channels   = $user_id ? array_intersect_key( $labels, $contacts ) : $labels;
 				<label><input type="radio" name="channel" value="<?php echo esc_attr( $channel ); ?>"<?php checked( $user_id && array_key_first( $channels ) === $channel ); ?>><span><?php echo esc_html( $label ); ?><?php if ( $user_id ) : ?> <bdi><?php echo esc_html( 'sms' === $channel ? tno_fa_num( $contacts['sms'] ) : $contacts['email'] ); ?></bdi><?php endif; ?></span></label>
 				<?php endforeach; ?>
 				<?php if ( $user_id && ! isset( $contacts['sms'] ) && ! tno_stock_sms_ready() && current_user_can( 'manage_options' ) ) : ?>
-				<small>فقط برای مدیر: برای نمایش گزینه پیامک، الگوی آن را در <a href="<?php echo esc_url( admin_url( 'admin.php?page=tno-settings&tab=product' ) ); ?>">تنظیمات قالب</a> وارد کنید.</small>
+				<small>فقط برای مدیر: برای نمایش گزینه پیامک، الگوی آن را در <a href="<?php echo esc_url( admin_url( 'admin.php?page=tno-settings&tab=sms' ) ); ?>">تنظیمات قالب</a> وارد کنید.</small>
 				<?php endif; ?>
 			</div>
 		</fieldset>

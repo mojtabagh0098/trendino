@@ -294,39 +294,8 @@
 
 					showToast(json.data?.message || 'تنظیمات با موفقیت ذخیره شد.', 'success');
 
-					// Update live SMS status banner & nav dot
-					if (typeof json.data?.smsConfigured === 'boolean') {
-						const ok = json.data.smsConfigured;
-						const dot = document.getElementById('tno-sms-nav-dot');
-						if (dot) {
-							dot.className = 'tno-nav-badge ' + (ok ? 'is-ok' : 'is-warn');
-						}
-						if (smsBanner) {
-							smsBanner.className = 'tno-alert ' + (ok ? 'ready' : 'warning');
-							const bIcon = smsBanner.querySelector('.dashicons');
-							const bTitle = document.getElementById('tno-sms-status-title');
-							const bDesc = document.getElementById('tno-sms-status-desc');
-							if (bIcon) bIcon.className = 'dashicons ' + (ok ? 'dashicons-yes-alt' : 'dashicons-info-outline');
-							if (bTitle) bTitle.textContent = ok ? 'تنظیمات اتصال پیامک فعال است' : 'اتصال پیامک نیاز به تنظیم دارد';
-							if (bDesc) {
-								const providerLabel = json.data?.smsProviderLabel || 'سرویس پیامک';
-								bDesc.textContent = ok
-									? `سرویس ${providerLabel} متصل است و ارسال کد تایید آماده استفاده می‌باشد.`
-									: 'برای ثبت‌نام و بازیابی رمز، سرویس‌دهنده را انتخاب کنید و کلید/نام کاربری، الگو و مشخصات ارسال را در تب سامانه پیامکی وارد نمایید.';
-							}
-						}
-					}
-
-					// Reset secret field after saving/clearing
-					const secretInput = form.querySelector('input[type="password"]');
-					const clearCb = form.querySelector('input[name="clear_sms_key"]');
-					if (secretInput && typeof json.data?.hasSmsKey === 'boolean') {
-						secretInput.value = '';
-						secretInput.placeholder = json.data.hasSmsKey
-							? 'مقدار ذخیره شده است؛ برای تغییر، مقدار جدید وارد کنید'
-							: 'کلید API یا رمز وب‌سرویس را وارد کنید';
-						if (clearCb) clearCb.checked = false;
-					}
+					// The SMS tab keeps the banner and its own fields up to date.
+					app.dispatchEvent(new CustomEvent('tno:saved', { detail: { tab: form.dataset.formTab, sms: json.data?.sms } }));
 				} catch (_) {
 					showToast('ارتباط با سرور برقرار نشد.', 'error');
 				} finally {

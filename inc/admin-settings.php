@@ -13,6 +13,8 @@ function tno_auth_settings() {
 		'otp_cooldown'  => 94,
 		'otp_attempts'  => 5,
 		'sms_provider'  => 'kavenegar',
+		'sms_backup'    => '',
+		// Values from before every service had its own account; see tno_sms_accounts().
 		'sms_username'  => '',
 		'sms_template'  => '',
 		'sms_code_param' => 'code',
@@ -50,29 +52,14 @@ function tno_settings_schema() {
 				),
 			),
 		),
+		// Its form has its own page: inc/sms-settings.php.
 		'sms' => array(
 			'title'       => 'سامانه پیامکی',
 			'icon'        => 'dashicons-email-alt',
-			'description' => 'اتصال امن به سرویس پیامک برای ارسال کد تأیید. سرویس‌دهنده را انتخاب کنید و اطلاعات اتصال همان پنل را وارد نمایید.',
-			'groups'      => array(
-				'سرویس‌دهنده پیامک' => array(
-					'sms_provider' => array(
-						'label'       => 'سرویس‌دهنده',
-						'type'        => 'select',
-						'default'     => 'kavenegar',
-						'choices'     => function_exists( 'tno_sms_providers' ) ? tno_sms_providers() : array( 'kavenegar' => 'کاوه‌نگار (Kavenegar)' ),
-						'description' => 'پنل پیامکی خود را انتخاب کنید و اطلاعات اتصال همان پنل را در فیلدهای زیر وارد نمایید.',
-					),
-					'sms_key'      => array( 'label' => 'کلید API یا رمز وب‌سرویس', 'type' => 'secret', 'description' => 'برای حفظ مقدار فعلی این فیلد را خالی بگذارید. در ملی پیامک این فیلد همان رمز عبور پنل است؛ در سایر سرویس‌ها کلید API.' ),
-					'sms_username' => array( 'label' => 'نام کاربری پنل', 'type' => 'text', 'default' => '', 'description' => 'برای ملی پیامک (username پنل). برای سایر سرویس‌دهنده‌ها می‌تواند خالی بماند.' ),
-				),
-				'الگو و مشخصات ارسال' => array(
-					'sms_template'   => array( 'label' => 'نام / کد الگوی ارسال کد', 'type' => 'text', 'default' => '', 'description' => 'کاوه‌نگار: نام الگوی Verify Lookup • ملی پیامک: bodyId الگو • فراز اس‌ام‌اس و IPPanel: کد پترن • SMS.ir: شناسه عددی قالب.' ),
-					'sms_code_param' => array( 'label' => 'نام متغیر کد در الگو', 'type' => 'text', 'default' => 'code', 'description' => 'نام پارامتر کد در الگوی پترن (در فراز اس‌ام‌اس، IPPanel و SMS.ir معمولاً code).' ),
-					'sms_from'       => array( 'label' => 'شماره خط فرستنده', 'type' => 'text', 'default' => '', 'description' => 'برای فراز اس‌ام‌اس و IPPanel الزامی است؛ برای ملی پیامک فقط در حالت ارسال متنی بدون الگو استفاده می‌شود.' ),
-					'sms_text'       => array( 'label' => 'متن پیامک متنی (پشتیبان)', 'type' => 'text', 'default' => 'کد ورود شما: {code}', 'description' => 'فقط برای ملی پیامک وقتی الگو خالی است؛ {code} با کد یکبارمصرف جایگزین می‌شود.' ),
-				),
-			),
+			'description' => 'اتصال پنل پیامک، الگوی پیامک‌ها، ارسال تست و گزارش.',
+			'groups'      => array(),
+			'render'      => 'tno_sms_settings_render',
+			'save'        => 'tno_sms_settings_save',
 		),
 		'header' => array(
 			'title'       => 'هدر و اعلان',
@@ -238,11 +225,8 @@ function tno_settings_tab( $schema ): string {
 }
 
 function tno_settings_value( $tab, $key, $field ) {
-	if ( 'secret' === $field['type'] ) {
-		return '';
-	}
 	$default = $field['default'] ?? '';
-	if ( in_array( $tab, array( 'auth', 'sms' ), true ) ) {
+	if ( 'auth' === $tab ) {
 		$opts = tno_auth_settings();
 		return $opts[ $key ] ?? $default;
 	}
@@ -295,45 +279,34 @@ function tno_settings_clean( $value, $field ) {
  * Shared save handler used by both AJAX and fallback admin_post submissions.
  */
 function tno_process_tab_save( string $tab, array $schema, array $post_data ): array {
-	$values  = isset( $post_data['fields'] ) && is_array( $post_data['fields'] ) ? $post_data['fields'] : array();
-	$options = tno_auth_settings();
+	$values = isset( $post_data['fields'] ) && is_array( $post_data['fields'] ) ? $post_data['fields'] : array();
 
-	foreach ( $schema[ $tab ]['groups'] as $fields ) {
-		foreach ( $fields as $key => $field ) {
-			if ( 'secret' === $field['type'] ) {
-				if ( ! empty( $post_data['clear_sms_key'] ) ) {
-					delete_option( 'tno_sms_api_key' );
-				} elseif ( isset( $values[ $key ] ) && is_string( $values[ $key ] ) && '' !== trim( $values[ $key ] ) ) {
-					update_option( 'tno_sms_api_key', sanitize_text_field( $values[ $key ] ), false );
+	if ( ! empty( $schema[ $tab ]['save'] ) ) {
+		call_user_func( $schema[ $tab ]['save'], $post_data );
+	} else {
+		$options = tno_auth_settings();
+		foreach ( $schema[ $tab ]['groups'] as $fields ) {
+			foreach ( $fields as $key => $field ) {
+				$raw   = isset( $values[ $key ] ) && ( is_scalar( $values[ $key ] ) || 'terms' === $field['type'] ) ? $values[ $key ] : '';
+				$clean = tno_settings_clean( $raw, $field );
+
+				if ( 'auth' === $tab ) {
+					$options[ $key ] = $clean;
+				} else {
+					set_theme_mod( $key, $clean );
 				}
-				continue;
-			}
-
-			$raw   = isset( $values[ $key ] ) && ( is_scalar( $values[ $key ] ) || 'terms' === $field['type'] ) ? $values[ $key ] : '';
-			$clean = tno_settings_clean( $raw, $field );
-
-			if ( in_array( $tab, array( 'auth', 'sms' ), true ) ) {
-				$options[ $key ] = $clean;
-			} else {
-				set_theme_mod( $key, $clean );
 			}
 		}
-	}
-
-	if ( in_array( $tab, array( 'auth', 'sms' ), true ) ) {
-		update_option( 'tno_auth_settings', $options, false );
+		if ( 'auth' === $tab ) {
+			update_option( 'tno_auth_settings', $options, false );
+		}
 	}
 
 	do_action( 'tno_settings_saved', $tab, $values );
 
-	$sms_ready = function_exists( 'tno_sms_is_configured' ) ? tno_sms_is_configured() : false;
-	$sms_label = function_exists( 'tno_sms_settings' ) ? tno_sms_settings()['label'] : '';
-
 	return array(
-		'tabTitle'         => $schema[ $tab ]['title'] ?? '',
-		'smsConfigured'    => (bool) $sms_ready,
-		'smsProviderLabel' => $sms_label,
-		'hasSmsKey'        => (bool) get_option( 'tno_sms_api_key' ),
+		'tabTitle' => $schema[ $tab ]['title'] ?? '',
+		'sms'      => tno_sms_status() + array( 'ready' => tno_sms_ready_gateways() ),
 	);
 }
 
@@ -364,17 +337,15 @@ add_action( 'wp_ajax_tno_save_settings_ajax', function (): void {
 	$schema = tno_settings_schema();
 	$tab    = tno_settings_tab( $schema );
 
-	if ( ! isset( $schema[ $tab ] ) || empty( $schema[ $tab ]['groups'] ) ) {
+	if ( empty( $schema[ $tab ]['groups'] ) && empty( $schema[ $tab ]['save'] ) ) {
 		wp_send_json_error( array( 'message' => 'بخش انتخاب‌شده معتبر نیست.' ), 400 );
 	}
 
 	$meta = tno_process_tab_save( $tab, $schema, wp_unslash( $_POST ) );
 
 	wp_send_json_success( array(
-		'message'          => sprintf( 'تنظیمات بخش «%s» با موفقیت ذخیره شد.', $meta['tabTitle'] ),
-		'smsConfigured'    => $meta['smsConfigured'],
-		'smsProviderLabel' => $meta['smsProviderLabel'],
-		'hasSmsKey'        => $meta['hasSmsKey'],
+		'message' => sprintf( 'تنظیمات بخش «%s» با موفقیت ذخیره شد.', $meta['tabTitle'] ),
+		'sms'     => $meta['sms'],
 	) );
 } );
 
@@ -386,8 +357,8 @@ function tno_settings_page(): void {
 	$schema           = tno_settings_schema();
 	$active_tab       = tno_settings_tab( $schema );
 	$section          = $schema[ $active_tab ];
-	$sms_ready        = function_exists( 'tno_sms_is_configured' ) ? tno_sms_is_configured() : false;
-	$sms_provider_lbl = function_exists( 'tno_sms_settings' ) ? tno_sms_settings()['label'] : 'کاوه‌نگار';
+	$sms_status       = tno_sms_status();
+	$sms_look         = tno_sms_state_look( $sms_status['state'] );
 	$theme_ver        = (string) wp_get_theme( get_template() )->get( 'Version' );
 	?>
 	<div class="tno-admin" dir="rtl" id="tno-settings-app">
@@ -422,7 +393,7 @@ function tno_settings_page(): void {
 							<span class="dashicons <?php echo esc_attr( $item['icon'] ?? 'dashicons-admin-generic' ); ?>"></span>
 							<span><?php echo esc_html( $item['title'] ); ?></span>
 							<?php if ( 'sms' === $id ) : ?>
-								<span class="tno-nav-badge <?php echo $sms_ready ? 'is-ok' : 'is-warn'; ?>" id="tno-sms-nav-dot" title="<?php echo $sms_ready ? 'متصل' : 'نیاز به تنظیم'; ?>"></span>
+								<span class="tno-nav-badge <?php echo esc_attr( $sms_look[2] ); ?>" id="tno-sms-nav-dot" title="<?php echo esc_attr( $sms_status['title'] ); ?>"></span>
 							<?php endif; ?>
 							<span class="tno-arrow">‹</span>
 						</button>
@@ -450,16 +421,16 @@ function tno_settings_page(): void {
 					<div class="tno-alert success" role="status"><span class="dashicons dashicons-yes-alt"></span> تنظیمات این بخش با موفقیت ذخیره شد.</div>
 				<?php endif; ?>
 
-				<!-- Dynamic SMS Alert (shown on auth & sms tabs) -->
+				<!-- State of the SMS service (on the auth and sms tabs) -->
 				<div
 					id="tno-sms-status-banner"
-					class="tno-alert <?php echo $sms_ready ? 'ready' : 'warning'; ?>"
+					class="tno-alert <?php echo esc_attr( $sms_look[0] ); ?>"
 					<?php echo in_array( $active_tab, array( 'auth', 'sms' ), true ) ? '' : 'hidden'; ?>
 				>
-					<span class="dashicons <?php echo $sms_ready ? 'dashicons-yes-alt' : 'dashicons-info-outline'; ?>"></span>
+					<span class="dashicons dashicons-<?php echo esc_attr( $sms_look[1] ); ?>"></span>
 					<div>
-						<strong id="tno-sms-status-title"><?php echo $sms_ready ? 'تنظیمات اتصال پیامک فعال است' : 'اتصال پیامک نیاز به تنظیم دارد'; ?></strong>
-						<p id="tno-sms-status-desc"><?php echo $sms_ready ? esc_html( sprintf( 'سرویس %s متصل است و ارسال کد تایید آماده استفاده می‌باشد.', $sms_provider_lbl ) ) : 'برای ثبت‌نام و بازیابی رمز، سرویس‌دهنده را انتخاب کنید و کلید/نام کاربری، الگو و مشخصات ارسال را در تب سامانه پیامکی وارد نمایید.'; ?></p>
+						<strong id="tno-sms-status-title"><?php echo esc_html( $sms_status['title'] ); ?></strong>
+						<p id="tno-sms-status-desc"><?php echo esc_html( $sms_status['text'] ); ?></p>
 					</div>
 					<button
 						type="button"
@@ -467,7 +438,7 @@ function tno_settings_page(): void {
 						id="tno-jump-sms-btn"
 						data-jump-tab="sms"
 						<?php echo 'auth' === $active_tab ? '' : 'hidden'; ?>
-					>تنظیم اتصال ←</button>
+					>سامانه پیامکی ←</button>
 				</div>
 
 				<?php foreach ( $schema as $id => $tab_sec ) : ?>
@@ -485,6 +456,7 @@ function tno_settings_page(): void {
 								<input type="hidden" name="tab" value="<?php echo esc_attr( $id ); ?>">
 								<?php wp_nonce_field( 'tno_save_settings' ); ?>
 
+								<?php if ( ! empty( $tab_sec['render'] ) ) { call_user_func( $tab_sec['render'] ); } ?>
 								<?php foreach ( $tab_sec['groups'] as $group => $fields ) : ?>
 									<section class="tno-card">
 										<div class="tno-card-head">
@@ -530,7 +502,7 @@ function tno_settings_field( $tab, $key, $field ): void {
 	$value = tno_settings_value( $tab, $key, $field );
 	$id    = 'tno-field-' . $key;
 	?>
-	<div class="tno-field <?php echo 'checkbox' === $type ? 'tno-field-toggle' : ''; ?> <?php echo in_array( $type, array( 'textarea', 'html', 'image', 'secret', 'posts' ), true ) ? 'tno-field-wide' : ''; ?>"<?php echo empty( $field['when'] ) ? '' : ' data-when="' . esc_attr( (string) wp_json_encode( $field['when'] ) ) . '"'; ?>>
+	<div class="tno-field <?php echo 'checkbox' === $type ? 'tno-field-toggle' : ''; ?> <?php echo in_array( $type, array( 'textarea', 'html', 'image', 'posts' ), true ) ? 'tno-field-wide' : ''; ?>"<?php echo empty( $field['when'] ) ? '' : ' data-when="' . esc_attr( (string) wp_json_encode( $field['when'] ) ) . '"'; ?>>
 		<div class="tno-field-copy">
 			<label for="<?php echo esc_attr( $id ); ?>"><?php echo esc_html( $field['label'] ); ?></label>
 			<?php if ( ! empty( $field['description'] ) ) : ?>
@@ -592,22 +564,6 @@ function tno_settings_field( $tab, $key, $field ): void {
 					<img alt="پیش‌نمایش تصویر" hidden>
 				<?php endif; ?>
 			</div>
-		<?php elseif ( 'secret' === $type ) : ?>
-			<input
-				id="<?php echo esc_attr( $id ); ?>"
-				type="password"
-				name="fields[<?php echo esc_attr( $key ); ?>]"
-				value=""
-				autocomplete="new-password"
-				placeholder="<?php echo get_option( 'tno_sms_api_key' ) ? 'مقدار ذخیره شده است؛ برای تغییر، مقدار جدید وارد کنید' : 'کلید API یا رمز وب‌سرویس را وارد کنید'; ?>"
-				dir="ltr"
-			>
-			<div class="tno-secret-meta">
-				<label><input type="checkbox" name="clear_sms_key" value="1"> حذف مقدار ذخیره‌شده</label>
-				<?php if ( defined( 'TNO_KAVENEGAR_API_KEY' ) ) : ?>
-					<span>اگر کاوه‌نگار انتخاب شده باشد، کلید تعریف‌شده در wp-config.php اولویت دارد.</span>
-				<?php endif; ?>
-			</div>
 		<?php elseif ( 'color' === $type ) : ?>
 			<div class="tno-color-wrap">
 				<input id="<?php echo esc_attr( $id ); ?>" type="color" name="fields[<?php echo esc_attr( $key ); ?>]" value="<?php echo esc_attr( $value ); ?>">
@@ -616,15 +572,13 @@ function tno_settings_field( $tab, $key, $field ): void {
 		<?php else : ?>
 			<input
 				id="<?php echo esc_attr( $id ); ?>"
-				type="<?php echo esc_attr( in_array( $type, array( 'number', 'email', 'url', 'datetime-local' ), true ) ? $type : 'text' ); ?>"
+				type="<?php echo esc_attr( in_array( $type, array( 'number', 'email', 'datetime-local' ), true ) ? $type : 'text' ); ?>"
+				<?php echo 'url' === $type ? 'inputmode="url" dir="ltr"' : ''; // «#» and /shop are allowed, but type="url" would block saving. ?>
 				name="fields[<?php echo esc_attr( $key ); ?>]"
 				value="<?php echo esc_attr( $value ); ?>"
 				<?php if ( isset( $field['min'] ) ) echo 'min="' . esc_attr( $field['min'] ) . '"'; ?>
 				<?php if ( isset( $field['max'] ) ) echo 'max="' . esc_attr( $field['max'] ) . '"'; ?>
 			>
-			<?php if ( 'sms_template' === $key && defined( 'TNO_KAVENEGAR_TEMPLATE' ) ) : ?>
-				<p class="tno-override">اگر کاوه‌نگار انتخاب شده باشد، الگوی تعریف‌شده در wp-config.php اولویت دارد.</p>
-			<?php endif; ?>
 		<?php endif; ?>
 	</div>
 	<?php

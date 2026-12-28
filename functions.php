@@ -248,6 +248,7 @@ add_action( 'shutdown', function() {
 require_once get_template_directory() . '/inc/plp-functions.php';
 require_once get_template_directory() . '/inc/product-labels.php';
 require_once get_template_directory() . '/inc/sms-providers.php';
+require_once get_template_directory() . '/inc/sms.php';
 require_once get_template_directory() . '/inc/login.php';
 require_once get_template_directory() . '/inc/admin-settings.php';
 require_once get_template_directory() . '/inc/theme-updater.php';
@@ -267,6 +268,7 @@ require_once get_template_directory() . '/inc/signups.php';
 require_once get_template_directory() . '/inc/signup-services.php';
 require_once get_template_directory() . '/inc/stock-alerts.php';
 if ( is_admin() ) {
+	require_once get_template_directory() . '/inc/sms-settings.php';
 	require_once get_template_directory() . '/inc/signups-admin.php';
 }
 require_once get_template_directory() . '/inc/blog-functions.php';

@@ -53,31 +53,19 @@ add_filter( 'tno_settings_schema', function ( array $sections ): array {
 	$sections['product'] = array(
 		'title'       => 'صفحه محصول',
 		'icon'        => 'dashicons-products',
-		'description' => 'جعبه خرید در حالت‌های «ناموجود» و «تماس بگیرید».',
+		'description' => 'جعبه خرید در حالت «تماس بگیرید». پیامک «خبرم کن» در بخش «سامانه پیامکی» تنظیم می‌شود.',
 		'groups'      => array(
 			'محصول بدون قیمت (تماس بگیرید)' => array(
 				'tno_pdp_call_phone' => array( 'label' => 'شماره تماس با کارشناسان', 'type' => 'text', 'default' => '', 'description' => 'اگر خالی باشد، شماره تماس اول فوتر نمایش داده می‌شود.' ),
-			),
-			'محصول ناموجود (خبرم کن)' => array(
-				'tno_stock_sms_template' => array( 'label' => 'نام / کد الگوی پیامک «موجود شد»', 'type' => 'text', 'default' => '', 'description' => 'یک الگوی جدا در پنل پیامک خود بسازید که نام محصول را به عنوان متغیر بگیرد. تا وقتی خالی است، مشتری فقط گزینه ایمیل را می‌بیند. اتصال پنل در بخش «سامانه پیامکی» است. در ملی پیامک بدون الگو هم با خط فرستنده ارسال می‌شود.' ),
-				'tno_stock_sms_param'    => array( 'label' => 'نام متغیر محصول در الگو', 'type' => 'text', 'default' => 'product', 'description' => 'برای فراز اس‌ام‌اس، IPPanel و SMS.ir. در کاوه‌نگار نام محصول در token20 (با فاصله) و token (با نیم‌فاصله) فرستاده می‌شود.' ),
 			),
 		),
 	);
 	return $sections;
 } );
 
-/** The shop's SMS service with the pattern of this message. */
-function tno_stock_sms_config(): array {
-	return array(
-		'template'   => trim( (string) get_theme_mod( 'tno_stock_sms_template', '' ) ),
-		'code_param' => trim( (string) get_theme_mod( 'tno_stock_sms_param', 'product' ) ) ?: 'product',
-		'text'       => "«{code}» موجود شد.\n" . wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ),
-	);
-}
-
+/** Whether «back in stock» messages can go out by SMS. */
 function tno_stock_sms_ready(): bool {
-	return has_filter( 'tno_stock_alert_send_sms' ) || tno_sms_is_configured( array_merge( tno_sms_settings(), tno_stock_sms_config() ) );
+	return has_filter( 'tno_stock_alert_send_sms' ) || tno_sms_ready( 'stock' );
 }
 
 /* ==========================================================================
@@ -249,13 +237,7 @@ function tno_stock_alert_sms( string $phone, WC_Product $product ): bool {
 	if ( null !== $result ) {
 		return true === $result;
 	}
-	$config = tno_stock_sms_config();
-	if ( 'kavenegar' === tno_sms_provider() ) {
-		// `token` takes no spaces, `token20` does.
-		$config['extra'] = array( 'token20' => $name );
-		$name            = str_replace( ' ', "\u{200C}", $name );
-	}
-	return true === tno_sms_send( $phone, $name, $config );
+	return true === tno_sms_send( $phone, $name, array( 'message' => 'stock' ) );
 }
 
 /* ==========================================================================
@@ -347,7 +329,7 @@ function tno_stock_alerts_page(): void {
 	$states = array( 'waiting' => 'در انتظار موجودی', 'sending' => 'در حال ارسال', 'sent' => 'ارسال شد', 'failed' => 'ناموفق' );
 	?>
 	<div class="tno-admin tno-signups" dir="rtl">
-		<?php tno_signups_hero( 'موجود شد خبرم کن', 'مشتری‌هایی که منتظر موجود شدن یک محصول هستند. پیام هر نفر با موجود شدن محصول خودکار فرستاده می‌شود.', admin_url( 'admin.php?page=tno-settings&tab=product' ), 'تنظیمات پیامک' ); ?>
+		<?php tno_signups_hero( 'موجود شد خبرم کن', 'مشتری‌هایی که منتظر موجود شدن یک محصول هستند. پیام هر نفر با موجود شدن محصول خودکار فرستاده می‌شود.', admin_url( 'admin.php?page=tno-settings&tab=sms' ), 'تنظیمات پیامک' ); ?>
 		<?php if ( isset( $_GET['deleted'] ) ) { tno_signups_notice( 'success', 'درخواست‌های انتخاب‌شده حذف شدند.' ); } // phpcs:ignore WordPress.Security.NonceVerification.Recommended ?>
 		<?php if ( ! tno_stock_sms_ready() ) { tno_signups_notice( 'warning', 'الگوی پیامک «موجود شد» تنظیم نشده است؛ مشتری فعلاً فقط گزینه ایمیل را می‌بیند.' ); } ?>
 		<form method="post">

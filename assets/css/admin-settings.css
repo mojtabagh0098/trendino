@@ -324,7 +324,12 @@
 	color: #167a4c;
 }
 
-.tno-alert.error {
+.tno-admin .tno-alert.error {
+	/* «error» is a notice of WordPress too, with its own spacing. */
+	margin: 0 0 18px;
+	padding: 15px 18px;
+	border-width: 1px;
+	box-shadow: none;
 	background: #fef2f2;
 	border-color: #fecaca;
 	color: #b91c1c;
@@ -408,8 +413,7 @@
 	margin: 0 0 7px;
 }
 
-.tno-field-copy p,
-.tno-override {
+.tno-field-copy p {
 	font-size: 11.5px;
 	color: #8898ad;
 	margin: 0 0 9px;
@@ -444,6 +448,14 @@
 	background: #ffffff;
 	box-shadow: 0 0 0 3px rgba(63, 114, 203, 0.12);
 	outline: none;
+}
+
+/* WordPress puts its own arrow on the side of the admin language; this panel is always right-to-left. */
+.tno-admin :is(.tno-field, .tno-sms-test) select:not([multiple]) {
+	height: 42px;
+	padding: 0 13px 0 34px;
+	background: #fbfcfe url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%2355657d' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1.5 1.5 4.5 4.5 4.5-4.5'/%3E%3C/svg%3E") no-repeat left 13px center;
+	line-height: 40px;
 }
 
 /* ---- Term lists and article picker ---- */
@@ -862,7 +874,7 @@
 
 @media (max-width: 960px) {
 	.tno-workspace {
-		grid-template-columns: 1fr;
+		grid-template-columns: minmax(0, 1fr);
 	}
 
 	.tno-sidebar {
