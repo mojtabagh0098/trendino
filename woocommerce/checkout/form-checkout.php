@@ -55,6 +55,12 @@ if ( $picked === '' && $saved && $value( 'billing_address_1' ) === '' ) {
 	$picked = end( $saved )['id'];
 }
 
+// Cities of the province already chosen, with the customer's own town when the list lacks it.
+$cities = $value( 'billing_state' ) !== '' ? ( tno_iran_cities()[ $value( 'billing_state' ) ] ?? [] ) : [];
+if ( $value( 'billing_city' ) !== '' && ! in_array( $value( 'billing_city' ), $cities, true ) ) {
+	$cities[] = $value( 'billing_city' );
+}
+
 $heading = static function ( string $text ): void {
 	echo '<h2 class="tno-buy-subtitle"><i></i>' . esc_html( $text ) . '</h2>';
 };
@@ -117,7 +123,7 @@ $heading = static function ( string $text ): void {
 							<p class="tno-buy-field address-field update_totals_on_change" id="billing_state_field">
 								<label for="billing_state">استان</label>
 								<span class="tno-buy-select">
-									<select id="billing_state" name="billing_state" autocomplete="address-level1"<?php echo $required( 'billing_state' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
+									<select id="billing_state" name="billing_state" data-placeholder="انتخاب کنید" autocomplete="address-level1"<?php echo $required( 'billing_state' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
 										<option value="">انتخاب کنید</option>
 										<?php foreach ( $states as $code => $name ) : ?>
 											<option value="<?php echo esc_attr( (string) $code ); ?>" <?php selected( $value( 'billing_state' ), (string) $code ); ?>><?php echo esc_html( (string) $name ); ?></option>
@@ -129,10 +135,14 @@ $heading = static function ( string $text ): void {
 							<p class="tno-buy-field address-field update_totals_on_change" id="billing_city_field">
 								<label for="billing_city">شهر</label>
 								<span class="tno-buy-select">
-									<input type="text" id="billing_city" name="billing_city" class="input-text" value="<?php echo esc_attr( $value( 'billing_city' ) ); ?>" placeholder="انتخاب کنید" list="tno-chk-cities" autocomplete="off"<?php echo $required( 'billing_city' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
+									<select id="billing_city" name="billing_city" data-placeholder="انتخاب کنید" autocomplete="address-level2"<?php echo $required( 'billing_city' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
+										<option value="">انتخاب کنید</option>
+										<?php foreach ( $cities as $name ) : ?>
+											<option value="<?php echo esc_attr( $name ); ?>" <?php selected( $value( 'billing_city' ), $name ); ?>><?php echo esc_html( $name ); ?></option>
+										<?php endforeach; ?>
+									</select>
 									<?php echo tno_purchase_icon( 'caret', 20 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 								</span>
-								<datalist id="tno-chk-cities"></datalist>
 							</p>
 							<p class="tno-buy-field address-field update_totals_on_change" id="billing_postcode_field">
 								<label for="billing_postcode">کدپستی</label>

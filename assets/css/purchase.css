@@ -346,8 +346,60 @@
 .tno-buy-select { position: relative; display: block; }
 .tno-buy-select svg { position: absolute; top: 50%; left: 16px; transform: translateY(-50%); pointer-events: none; }
 .tno-buy .tno-buy-select :is(input, select) { padding-left: 44px; }
-.tno-buy-select input::-webkit-calendar-picker-indicator { opacity: 0; }
 .tno-buy-select select:has(option[value=""]:checked) { color: #737376; }
+
+/* Province and city lists (select2) */
+.tno-buy .tno-buy-select .select2-hidden-accessible { position: absolute !important; bottom: 0; width: 1px !important; height: 1px !important; min-width: 0; padding: 0 !important; border: 0 !important; overflow: hidden; clip-path: inset(50%); }
+.tno-buy-select .select2-container { display: block; width: 100% !important; }
+
+.tno-buy-select .select2-selection {
+	display: flex;
+	align-items: center;
+	height: 48px;
+	padding: 0 16px 0 44px;
+	border: 1px solid var(--line);
+	border-radius: 999px;
+	background: #fff;
+	cursor: pointer;
+	user-select: none;
+	transition: border-color .2s;
+}
+
+.tno-buy-select .select2-selection__rendered { min-width: 0; overflow: hidden; line-height: 28px; text-overflow: ellipsis; white-space: nowrap; }
+.tno-buy-select .select2-selection__placeholder { color: #737376; }
+.tno-buy-select .select2-selection__arrow, .tno-buy-view .select2-dropdown .select2-hidden-accessible { display: none; }
+.tno-buy-select .select2-selection:focus-visible, .tno-buy-select .select2-container--open .select2-selection { border-color: var(--navy); outline: 0; }
+.is-invalid .tno-buy-select .select2-selection { border-color: var(--red); }
+.tno-buy-select svg { z-index: 1; transition: transform .2s; }
+.tno-buy-select:has(.select2-container--open) svg { transform: translateY(-50%) rotate(180deg); }
+
+.tno-buy-view > .select2-container { position: absolute; z-index: 99999; }
+
+.tno-buy-drop {
+	display: block;
+	box-sizing: border-box;
+	margin: 8px 0;
+	padding: 8px;
+	border: 1px solid var(--line);
+	border-radius: 20px;
+	background: #fff;
+	box-shadow: 0 12px 32px rgb(15 23 42 / 12%);
+	color: var(--text);
+	font: 500 14px/28px tno-latin, "Yekan Bakh", sans-serif;
+	text-align: right;
+}
+
+.tno-buy-drop.select2-dropdown--above { margin: -8px 0; }
+.tno-buy-drop .select2-search { display: block; padding-bottom: 8px; }
+.tno-buy-drop .select2-search__field { width: 100%; height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: 999px; background: var(--soft); color: inherit; font: inherit; outline: 0; }
+.tno-buy-drop .select2-search__field:focus { border-color: var(--navy); background: #fff; }
+.tno-buy-drop .select2-search__field::placeholder { color: #737376; opacity: 1; }
+.tno-buy-drop .select2-results__options { max-height: 240px; margin: 0; padding: 0; overflow-y: auto; overscroll-behavior: contain; list-style: none; scrollbar-width: thin; outline: 0; }
+.tno-buy-drop .select2-results__option { padding: 6px 12px; border-radius: 10px; cursor: pointer; }
+.tno-buy-drop .select2-results__option--highlighted { background: var(--soft); }
+.tno-buy-drop .select2-results__option[data-selected="true"] { background: #eef3fb; color: var(--navy); font-weight: 700; }
+.tno-buy-drop .select2-results__message { color: var(--muted); cursor: default; }
+.tno-buy-drop .select2-results__option:empty { display: none; }
 
 .tno-buy-options { display: grid; gap: 16px; }
 .tno-buy-options--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -600,6 +652,10 @@
 	.tno-buy-fields--2 { gap: 17px; }
 	/* 16px text keeps iOS from zooming into the field. */
 	.tno-buy :is(.tno-buy-field, .form-row) :is(input:not([type="radio"], [type="checkbox"]), select, textarea) { height: 44px; padding-block: 7px; font-size: 16px; }
+	.tno-buy-select .select2-selection { height: 44px; font-size: 16px; }
+	.tno-buy-select .select2-selection__placeholder { font-size: 14px; }
+	.tno-buy-drop .select2-search__field { font-size: 16px; }
+	.tno-buy-drop .select2-results__option { padding-block: 8px; }
 	.tno-buy .tno-buy-field #order_comments { font-size: 16px; }
 	.tno-buy ::placeholder { font-size: 14px; }
 	.tno-buy .tno-buy-field #billing_address_1 { height: 124px; padding-block: 15px; border-radius: 16px; line-height: 24px; overflow: auto; }

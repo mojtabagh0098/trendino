@@ -80,8 +80,10 @@
 		if (step === 'payment') {
 			const wrong = fields().filter((field) => !mark(field));
 			if (wrong.length) {
-				wrong[0].focus({ preventScroll: true });
-				wrong[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+				// A select2 field is hidden; its visible box takes the focus.
+				const shown = wrong[0].parentElement.querySelector('.select2-selection') || wrong[0];
+				shown.focus({ preventScroll: true });
+				shown.scrollIntoView({ behavior: 'smooth', block: 'center' });
 				return false;
 			}
 		}
@@ -110,17 +112,54 @@
 	});
 
 	/* ---- Address ---- */
-	function listCities() {
-		const list = byId('tno-chk-cities');
-		list.replaceChildren(...(cfg.cities[byId('billing_state').value] || []).map((name) => new Option(name, name)));
+	const repaint = (field) => $ && $(field).trigger('change.select2');
+
+	/* Fill the city list for the chosen province and pick one; a town outside the list is added to it. */
+	function listCities(chosen) {
+		const city = byId('billing_city');
+		const names = [...(cfg.cities[byId('billing_state').value] || [])];
+		if (chosen && !names.includes(chosen)) names.push(chosen);
+		city.replaceChildren(new Option(city.dataset.placeholder, ''), ...names.map((name) => new Option(name, name)));
+		city.value = chosen;
+		repaint(city);
+	}
+
+	/* One spelling for the letters and spaces people type differently. */
+	const plain = (text) => text.replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/[آأإ]/g, 'ا').replace(/[\s\u200c]/g, '').toLowerCase();
+
+	function enhance(field, options) {
+		const box = $(field);
+		box.selectWoo({
+			width: '100%',
+			dir: 'rtl',
+			placeholder: field.dataset.placeholder,
+			dropdownCssClass: 'tno-buy-drop',
+			matcher: (query, item) => (!query.term || (item.id && plain(item.text).includes(plain(query.term))) ? item : null),
+			...options,
+		});
+		field.parentElement.querySelector('.select2-selection__rendered').setAttribute('aria-label', field.closest('.tno-buy-field').querySelector('label').textContent);
+		box.on('change', (event) => {
+			// select2 reports a choice through jQuery only; plain listeners need a real event.
+			if (event.originalEvent) return;
+			field.dispatchEvent(new Event('input', { bubbles: true }));
+			field.dispatchEvent(new Event('change', { bubbles: true }));
+		});
+		box.on('select2:open', () => {
+			const search = document.querySelector('.tno-buy-drop .select2-search__field');
+			if (!search) return;
+			search.placeholder = options.search;
+			search.setAttribute('aria-label', options.search);
+			// On a phone the keyboard would cover the list, so it opens only when the search is tapped.
+			if (window.matchMedia('(pointer: fine)').matches) search.focus();
+		});
 	}
 
 	function useSavedAddress(radio) {
 		byId('billing_state').value = radio.dataset.state;
-		byId('billing_city').value = radio.dataset.city;
 		byId('billing_postcode').value = radio.dataset.postcode;
 		byId('billing_address_1').value = radio.dataset.address;
-		listCities();
+		repaint(byId('billing_state'));
+		listCities(radio.dataset.city);
 		fields().filter((field) => field.getAttribute('aria-invalid')).forEach(mark);
 		syncButton();
 		refresh();
@@ -143,8 +182,7 @@
 		if (field.name === 'tno_saved_address') {
 			useSavedAddress(field);
 		} else if (field.id === 'billing_state') {
-			byId('billing_city').value = '';
-			listCities();
+			listCities('');
 			mark(field);
 			syncButton();
 		} else if (field.id === 'billing_phone' && field.value) {
@@ -249,6 +287,24 @@
 	if (picked && !byId('billing_address_1').value.trim()) useSavedAddress(picked);
 	if (window.history.state && window.history.state.tnoStep) window.history.replaceState(null, '');
 
-	listCities();
+	if ($ && $.fn.selectWoo) {
+		enhance(byId('billing_state'), {
+			search: 'جستجوی استان',
+			language: { noResults: () => 'استانی با این نام پیدا نشد.' },
+		});
+		enhance(byId('billing_city'), {
+			search: 'جستجو یا نوشتن نام شهر',
+			tags: true,
+			// A town outside the list can still be chosen by typing its name.
+			createTag: ({ term }) => {
+				const name = term.trim();
+				const known = [...byId('billing_city').options].some((option) => option.value && plain(option.value) === plain(name));
+				return name.length < 2 || known ? null : { id: name, text: name, isNew: true };
+			},
+			insertTag: (list, tag) => list.push(tag),
+			templateResult: (item) => (item.isNew ? `ثبت «${item.text}»` : item.text),
+			language: { noResults: () => (byId('billing_state').value ? 'نام شهر را بنویسید.' : 'اول استان را انتخاب کنید.') },
+		});
+	}
 	syncButton();
 })();

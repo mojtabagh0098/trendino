@@ -100,11 +100,11 @@ add_action( 'wp_enqueue_scripts', function (): void {
 		return;
 	}
 
-	wp_enqueue_script( 'tno-checkout', $uri . '/assets/js/checkout.js', $view === 'checkout' ? [ 'wc-checkout' ] : [], $ver( '/assets/js/checkout.js' ), true );
+	wp_enqueue_script( 'tno-checkout', $uri . '/assets/js/checkout.js', $view === 'checkout' ? [ 'wc-checkout', 'selectWoo' ] : [], $ver( '/assets/js/checkout.js' ), true );
 	wp_localize_script( 'tno-checkout', 'tnoCheckoutConfig', [
 		'ajaxUrl' => admin_url( 'admin-ajax.php' ),
 		'nonce'   => wp_create_nonce( 'tno_checkout_nonce' ),
-		'cities'  => $view === 'checkout' ? apply_filters( 'tno_iran_cities', require $path . '/inc/iran-cities.php' ) : [],
+		'cities'  => $view === 'checkout' ? tno_iran_cities() : [],
 		'i18n'    => [
 			'required'     => 'این فیلد را پر کنید.',
 			'phone'        => 'شماره تماس را کامل وارد کنید. مثال: ۰۹۱۲۳۴۵۶۷۸۹',
@@ -114,6 +114,19 @@ add_action( 'wp_enqueue_scripts', function (): void {
 		],
 	] );
 }, 20 );
+
+/**
+ * City names by province code.
+ *
+ * @return array<string, string[]>
+ */
+function tno_iran_cities(): array {
+	static $cities = null;
+	/**
+	 * Filters the city names offered in the checkout.
+	 */
+	return $cities ??= (array) apply_filters( 'tno_iran_cities', require get_template_directory() . '/inc/iran-cities.php' );
+}
 
 /**
  * The cart shows its quantities in Persian digits; WooCommerce reads Latin ones.
@@ -142,7 +155,7 @@ add_action( 'wp_enqueue_scripts', function (): void {
 	wp_dequeue_style( 'tno-plp-style' );
 	wp_dequeue_script( 'tno-plp-script' );
 	wp_dequeue_style( 'select2' );
-	foreach ( $view === 'cart' ? [ 'wc-cart', 'selectWoo', 'wc-add-to-cart' ] : [ 'selectWoo', 'wc-add-to-cart' ] as $handle ) {
+	foreach ( $view === 'checkout' ? [ 'wc-add-to-cart' ] : [ 'wc-cart', 'selectWoo', 'wc-add-to-cart' ] as $handle ) {
 		wp_dequeue_script( $handle );
 	}
 }, 100 );
