@@ -32,7 +32,6 @@
 
 /* 1. Reel: tall cards passing behind faded edges */
 .tno-ticker.is-reel.has-layout .prod-card { padding: 12px; }
-.is-reel .tno-ticker__view { -webkit-mask: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); mask: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); }
 .tno-ticker.is-reel.has-layout .prod-thumb { width: auto; height: auto; aspect-ratio: 4 / 5; min-height: 0; margin: -12px -12px 0; border-radius: inherit; background: #f7f7f7; overflow: hidden; }
 .tno-ticker.is-reel.has-layout .prod-thumb a { height: 100%; }
 .tno-ticker.is-reel.has-layout .prod-thumb img { height: 100%; max-height: none; padding: 12%; mix-blend-mode: multiply; }
