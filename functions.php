@@ -257,6 +257,7 @@ require_once get_template_directory() . '/inc/purchase-view.php';
 require_once get_template_directory() . '/inc/club-settings.php';
 require_once get_template_directory() . '/inc/club-functions.php';
 require_once get_template_directory() . '/inc/myaccount-functions.php';
+require_once get_template_directory() . '/inc/invoice.php';
 require_once get_template_directory() . '/inc/signups.php';
 require_once get_template_directory() . '/inc/signup-services.php';
 if ( is_admin() ) {

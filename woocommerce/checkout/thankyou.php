@@ -56,11 +56,9 @@ if ( ! $failed && tno_get_checkout_option( 'social_section_enabled', 1 ) ) {
 }
 
 $invoice_url = trim( (string) tno_get_checkout_option( 'invoice_btn_url', '' ) );
-if ( $invoice_url !== '' ) {
-	$invoice_url = str_replace( '{order_id}', (string) $order->get_id(), $invoice_url );
-} elseif ( is_user_logged_in() && (int) $order->get_user_id() === get_current_user_id() ) {
-	$invoice_url = $order->get_view_order_url();
-}
+$invoice_url = $invoice_url !== ''
+	? str_replace( '{order_id}', (string) $order->get_id(), $invoice_url )
+	: tno_invoice_url( $order );
 
 // Bank details, tracking codes and the like that payment gateways and plugins print here.
 remove_action( 'woocommerce_thankyou', 'woocommerce_order_details_table', 10 );
@@ -104,11 +102,7 @@ $plugins = trim( (string) ob_get_clean() );
 
 		<div class="tno-done__actions">
 			<?php if ( ! $failed && tno_get_checkout_option( 'invoice_btn_enabled', 1 ) ) : ?>
-				<?php if ( $invoice_url !== '' ) : ?>
-					<a class="tno-buy-btn" href="<?php echo esc_url( $invoice_url ); ?>"><?php echo esc_html( (string) tno_get_checkout_option( 'invoice_btn_label', 'دریافت فاکتور' ) ); ?></a>
-				<?php else : ?>
-					<button type="button" class="tno-buy-btn" data-print><?php echo esc_html( (string) tno_get_checkout_option( 'invoice_btn_label', 'دریافت فاکتور' ) ); ?></button>
-				<?php endif; ?>
+				<a class="tno-buy-btn" href="<?php echo esc_url( $invoice_url ); ?>" target="_blank" rel="noopener"><?php echo esc_html( (string) tno_get_checkout_option( 'invoice_btn_label', 'دریافت فاکتور' ) ); ?></a>
 			<?php endif; ?>
 			<a class="tno-buy-btn<?php echo $failed ? '' : ' tno-buy-btn--line'; ?>" href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php echo esc_html( $home_label ); ?></a>
 			<?php if ( $failed && $order->needs_payment() && tno_get_checkout_option( 'retry_link_enabled', 1 ) ) : ?>

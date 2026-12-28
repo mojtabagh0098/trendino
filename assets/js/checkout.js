@@ -24,9 +24,6 @@
 		});
 	}
 
-	const print = document.querySelector('[data-print]');
-	if (print) print.addEventListener('click', () => window.print());
-
 	/* ---- Checkout ---- */
 	const app = document.getElementById('tno-checkout-app');
 	if (!app) return;

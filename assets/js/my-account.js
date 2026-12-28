@@ -75,17 +75,6 @@
 	}
 
 	/* ----------------------------------------------------------------------
-	   Invoice Print Fallback
-	   ---------------------------------------------------------------------- */
-	document.addEventListener('click', (e) => {
-		const printBtn = e.target.closest('[data-action="print-invoice"]');
-		if (printBtn) {
-			e.preventDefault();
-			window.print();
-		}
-	});
-
-	/* ----------------------------------------------------------------------
 	   Shared Modal Close Helpers
 	   ---------------------------------------------------------------------- */
 	function openModal(el) {

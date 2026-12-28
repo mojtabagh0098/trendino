@@ -142,6 +142,27 @@ function tno_settings_schema() {
 				'اجزای صفحه' => array(),
 			),
 		),
+		'invoice' => array(
+			'title'       => 'فاکتور',
+			'icon'        => 'dashicons-media-text',
+			'description' => 'مشخصاتی که در فاکتور چاپی سفارش‌ها دیده می‌شود. فیلدهای خالی در فاکتور چاپ نمی‌شوند.',
+			'groups'      => array(
+				'سربرگ و متن پایانی' => array(
+					'tno_invoice_logo'   => array( 'label' => 'لوگوی فاکتور', 'type' => 'image', 'default' => '', 'description' => 'در صورت خالی بودن، لوگوی پیش‌فرض قالب چاپ می‌شود.' ),
+					'tno_invoice_title'  => array( 'label' => 'عنوان فاکتور', 'type' => 'text', 'default' => '', 'description' => 'خالی = «صورتحساب فروشگاه» و نام سایت.' ),
+					'tno_invoice_thanks' => array( 'label' => 'متن پایان فاکتور', 'type' => 'text', 'default' => 'از خرید شما سپاسگزاریم' ),
+				),
+				'مشخصات فروشنده' => array(
+					'tno_invoice_seller'      => array( 'label' => 'نام فروشنده یا شرکت', 'type' => 'text', 'default' => '', 'description' => 'خالی = نام سایت.' ),
+					'tno_invoice_economic_no' => array( 'label' => 'شماره اقتصادی', 'type' => 'text', 'default' => '' ),
+					'tno_invoice_national_id' => array( 'label' => 'شناسه ملی', 'type' => 'text', 'default' => '' ),
+					'tno_invoice_register_no' => array( 'label' => 'شماره ثبت', 'type' => 'text', 'default' => '' ),
+					'tno_invoice_phone'       => array( 'label' => 'تلفن و فکس', 'type' => 'text', 'default' => '' ),
+					'tno_invoice_postcode'    => array( 'label' => 'کد پستی', 'type' => 'text', 'default' => '', 'description' => 'خالی = کد پستی فروشگاه در تنظیمات ووکامرس.' ),
+					'tno_invoice_address'     => array( 'label' => 'نشانی', 'type' => 'text', 'default' => '', 'description' => 'خالی = نشانی فروشگاه در تنظیمات ووکامرس.' ),
+				),
+			),
+		),
 		'update' => array(
 			'title'       => 'بروزرسانی قالب',
 			'icon'        => 'dashicons-update',

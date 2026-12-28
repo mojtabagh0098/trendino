@@ -33,7 +33,7 @@ function tno_checkout_default_settings(): array {
 		'success_subtitle'         => 'جهت دریافت جزئیات بیشتر لطفاً ایمیل یا پیامک خود را بررسی کنید',
 		'invoice_btn_enabled'      => 1,
 		'invoice_btn_label'        => 'دریافت فاکتور',
-		'invoice_btn_url'          => '', // Empty = view-order / print fallback
+		'invoice_btn_url'          => '', // Empty = the invoice of the theme
 		'home_btn_label'           => 'بازگشت به صفحه اصلی',
 
 		// Next-purchase coupon ticket
@@ -365,7 +365,7 @@ function tno_render_checkout_settings_page(): void {
 						<br><br>
 						<input type="text" name="<?php echo esc_attr( TNO_CHECKOUT_OPTION_KEY ); ?>[invoice_btn_label]" value="<?php echo esc_attr( (string) $opts['invoice_btn_label'] ); ?>" class="regular-text" placeholder="عنوان دکمه">
 						<input type="text" name="<?php echo esc_attr( TNO_CHECKOUT_OPTION_KEY ); ?>[invoice_btn_url]" value="<?php echo esc_attr( (string) $opts['invoice_btn_url'] ); ?>" class="regular-text" dir="ltr" placeholder="لینک سفارشی با {order_id} (اختیاری)">
-						<p class="description">اگر لینک خالی باشد، به صفحه جزئیات سفارش در حساب کاربری (یا چاپ فاکتور) هدایت می‌شود. می‌توانید از متغیر <code>{order_id}</code> برای افزونه‌های فاکتور PDF استفاده کنید.</p>
+						<p class="description">اگر لینک خالی باشد، فاکتور آماده چاپ قالب باز می‌شود (تنظیمات قالب > فاکتور). می‌توانید از متغیر <code>{order_id}</code> برای افزونه‌های فاکتور PDF استفاده کنید.</p>
 					</td>
 				</tr>
 				<tr>

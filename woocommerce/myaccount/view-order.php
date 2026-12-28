@@ -36,7 +36,7 @@ $invoice_url_tpl = function_exists( 'tno_get_checkout_option' )
 	: '';
 $invoice_url     = $invoice_url_tpl !== ''
 	? str_replace( '{order_id}', (string) $order->get_id(), $invoice_url_tpl )
-	: '#print-invoice';
+	: tno_invoice_url( $order );
 
 $terms_url  = function_exists( 'wc_get_page_id' ) && wc_get_page_id( 'terms' ) > 0
 	? get_permalink( wc_get_page_id( 'terms' ) )
@@ -46,8 +46,7 @@ $brand_name = get_bloginfo( 'name' ) ?: 'ترندینو';
 
 <?php
 $invoice_btn = static function ( string $visibility ) use ( $invoice_url ): string {
-	return '<a href="' . esc_url( $invoice_url ) . '" class="tno-ord-detail-btn ' . $visibility . '"'
-		. ( $invoice_url === '#print-invoice' ? ' data-action="print-invoice"' : '' ) . '>دریافت فاکتور سفارش</a>';
+	return '<a href="' . esc_url( $invoice_url ) . '" class="tno-ord-detail-btn ' . $visibility . '" target="_blank" rel="noopener">دریافت فاکتور سفارش</a>';
 };
 
 tno_account_page_head( 'جزئیات سفارش', $invoice_btn( 'tno-mobile-only' ), $orders_url, true );

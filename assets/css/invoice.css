@@ -1,0 +1,125 @@
+/*
+ * Printable invoice (design frame "A4 - 3", 595 units wide). A4 paper is 595pt wide, so 1 unit of the design is 1pt
+ * here and the paper gets the exact sizes of the design. Borders are 1px (0.75pt), because browsers round them down to
+ * whole pixels anyway; the sizes around them make up for the rest.
+ */
+@font-face { font-family: "Yekan Bakh"; font-weight: 400; src: url(../fonts/yekanbakh/webfonts/YekanBakhFa-400.woff2) format("woff2"); }
+@font-face { font-family: "Yekan Bakh"; font-weight: 500; src: url(../fonts/yekanbakh/webfonts/YekanBakhFa-500.woff2) format("woff2"); }
+@font-face { font-family: "Yekan Bakh"; font-weight: 700; src: url(../fonts/yekanbakh/webfonts/YekanBakhFa-700.woff2) format("woff2"); }
+@font-face { font-family: "Yekan Bakh"; font-weight: 800; src: url(../fonts/yekanbakh/webfonts/YekanBakhFa-800.woff2) format("woff2"); }
+
+/* The design font has no Latin letters; this file completes it. */
+@font-face {
+	font-family: tno-latin;
+	font-weight: 400 900;
+	src: url(../fonts/yekanbakh/webfonts/YekanBakhFa-Latin.woff2) format("woff2");
+	unicode-range: U+24-26, U+2C, U+3B, U+3F-5A, U+5E, U+60-7A, U+7E, U+2212;
+}
+
+/* The sheet brings its own margins, which also keeps the date and address of the browser off the paper. */
+@page { size: A4 portrait; margin: 0; }
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html {
+	background: #fbfbfb;
+	-webkit-print-color-adjust: exact;
+	print-color-adjust: exact;
+	-webkit-text-size-adjust: 100%;
+	text-size-adjust: 100%;
+}
+
+body {
+	color: #000;
+	font: 400 12pt/20pt tno-latin, "Yekan Bakh", Tahoma, sans-serif;
+}
+
+.sheet { width: 595pt; margin: 0 auto; padding: 12pt 20pt 22pt; background: #fbfbfb; }
+
+/* Logo, title, number and date */
+.top { display: grid; grid-template-columns: 135pt 1fr 135pt; height: 57pt; margin-bottom: 12pt; }
+.logo { width: 60pt; max-width: 100%; height: 57pt; margin-top: 1pt; object-fit: contain; }
+.top h1 { padding-top: 19.5pt; color: #212121; font-size: 16pt; font-weight: 700; line-height: 20pt; text-align: center; }
+.meta { padding: 11pt 5pt 0 0; font-size: 10pt; font-weight: 500; white-space: nowrap; }
+.meta p + p { margin-top: 6pt; }
+
+/* Seller and buyer */
+.party { overflow: hidden; margin-bottom: 16pt; border: 1px solid #ececec; border-radius: 12pt; background: #fff; break-inside: avoid; }
+.party h2 {
+	position: relative;
+	margin: -1px -1px 0;
+	padding-right: 232pt;
+	background: #d2e3ff;
+	color: #212121;
+	font-size: 14pt;
+	font-weight: 400;
+	line-height: 38pt;
+}
+.party h2::before { position: absolute; top: 15pt; right: 222pt; width: 6pt; height: 6pt; border-radius: 50%; background: #012561; content: ""; }
+.party__body { display: grid; grid-template-columns: 212pt 198pt 1fr; row-gap: 12pt; padding: 16.5pt 11.25pt 14.75pt; }
+.party__body p { padding-left: 8pt; overflow-wrap: anywhere; }
+.party__body p:nth-child(3n) { padding-left: 0; }
+.party__body .address { grid-column: 1 / -1; padding-left: 0; font-weight: 500; }
+
+/* Products */
+.party:has(+ table) { margin-bottom: 0; }
+table { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; color: #212121; font-size: 10pt; }
+.col-no { width: 52pt; }
+.col-qty { width: 50pt; }
+.col-price { width: 78pt; }
+.col-sum { width: 83pt; }
+tr { break-inside: avoid; }
+/* Repeated with the headings at the top and bottom of every page, as the margin of the paper. */
+.gap td { height: 16pt; }
+
+thead th { height: 38pt; padding-top: 2.5pt; border-left: 1px solid #ececec; background: #d2e3ff; font-size: 11pt; font-weight: 500; }
+thead .no { padding-right: 12pt; border-radius: 0 12pt 0 0; text-align: right; }
+thead .item { padding-left: 18pt; }
+thead :is(.qty, .price, .sum) { padding-left: 2pt; }
+thead .sum { border-left: 0; border-radius: 12pt 0 0; }
+.price, thead .price { border-left-color: #717171; }
+
+tbody td, tbody th { border-bottom: 1px solid #ececec; background: #fff; }
+tbody td { border-left: 1px solid #ececec; }
+tbody tr > :first-child { border-right: 1px solid #ececec; }
+tbody .no, tbody .qty { color: #000; font-size: 12pt; text-align: center; }
+tbody .price { border-left-color: #717171; }
+.item div { display: flex; align-items: center; gap: 10pt; min-height: 43.25pt; padding: 8.6pt 11pt 6.6pt 14pt; }
+.item img { flex: none; width: 23pt; height: 24pt; object-fit: contain; }
+.item span { min-width: 0; font-weight: 500; overflow-wrap: anywhere; }
+tbody .no { padding-top: 2pt; }
+tbody .qty { padding: 0 0 1pt 5pt; }
+tbody:not(.totals) .num { padding-bottom: 1pt; }
+
+/* Amounts line up on the left; a long one takes the free space before it. */
+.num { display: flex; direction: ltr; color: #28292c; white-space: nowrap; }
+.num::before { flex: 0 1 24.8pt; content: ""; }
+.sum .num::before { flex-basis: 23.8pt; }
+.num b { font-weight: 800; }
+
+/* Totals */
+.totals { break-inside: avoid; }
+.totals th { height: 37.5pt; padding: 0 11.25pt; font-weight: 500; text-align: right; }
+.totals td { border-left: 1px solid #ececec; }
+.totals .final > * { height: 33pt; padding-top: 1.5pt; border: 0; background: #d2e3ff; }
+.totals .final th { padding-right: 12pt; border-radius: 0 0 12pt; }
+.totals .final td { border-radius: 0 0 0 12pt; }
+.totals .final .num::before { flex-basis: 24.8pt; }
+
+.thanks { display: flex; align-items: center; justify-content: center; gap: 9.5pt; margin-top: 3pt; color: #212121; font-size: 14pt; font-weight: 700; break-inside: avoid; }
+.thanks svg { width: 18.124pt; height: 15.625pt; }
+
+/* Buttons above the sheet, on screens only */
+.bar { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 16px; border-bottom: 1px solid #ececec; background: #fff; font-size: 14px; line-height: 24px; }
+.bar button, .bar a { padding: 9px 24px; border: 1px solid #012561; border-radius: 100px; background: #fff; color: #012561; font: inherit; font-weight: 500; text-decoration: none; cursor: pointer; }
+.bar button { background: #012561; color: #fff; }
+.bar :is(button, a):focus-visible { outline: 2px solid #e81327; outline-offset: 2px; }
+
+@media screen and (pointer: coarse) {
+	.bar { gap: 20px; padding: 28px; font-size: 26px; line-height: 40px; }
+	.bar button, .bar a { padding: 18px 36px; }
+}
+
+@media print {
+	.bar { display: none; }
+}
