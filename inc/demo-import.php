@@ -4,7 +4,8 @@
  *
  * Loaded on `import_start` only. The importer gives every item a new ID and does not follow the IDs inside product
  * galleries, category pictures, article blocks and links, so those are connected here. Everything is marked with
- * `_tno_demo*` meta: other import files stay untouched, and importing the demo again repairs an unfinished import.
+ * `_tno_demo*` meta: other import files stay untouched, and importing the demo again repairs an unfinished import, or
+ * one that was done before this file was part of the theme.
  */
 declare(strict_types=1);
 
@@ -19,19 +20,12 @@ final class TNO_Demo_Import {
 	/** @var array<int, int> ID in the file => ID on this site */
 	private array $ids = [];
 
-	/** @var int[] Shop answers, which get the user who runs the import. */
-	private array $answers = [];
-
-	/** @var array<int, int[]> Review => pictures, as IDs in the file. */
-	private array $photos = [];
-
 	public function register(): void {
 		add_filter( 'wp_import_terms', [ $this, 'create_attributes' ] );
 		add_filter( 'wp_import_term_meta', [ $this, 'term_meta' ], 10, 2 );
 		add_filter( 'wp_import_existing_post', [ $this, 'existing_post' ], 10, 2 );
 		add_filter( 'wp_import_post_data_processed', [ $this, 'post_data' ], 10, 2 );
 		add_filter( 'wp_import_post_meta', [ $this, 'post_meta' ], 10, 3 );
-		add_action( 'wp_import_insert_comment', [ $this, 'comment' ], 10, 2 );
 		add_filter( 'pre_http_request', [ $this, 'local_image' ], 10, 3 );
 		add_action( 'import_end', [ $this, 'finish' ] );
 	}
@@ -47,10 +41,14 @@ final class TNO_Demo_Import {
 		}
 		foreach ( (array) $terms as $term ) {
 			$label = $this->meta_value( $term['termmeta'] ?? [], '_tno_demo_attribute' );
-			if ( $label === null || taxonomy_exists( $term['term_taxonomy'] ) ) {
+			$taxonomy = (string) $term['term_taxonomy'];
+			if ( taxonomy_exists( $taxonomy ) ) {
+				$this->repair_term( $taxonomy, $term, $label );
 				continue;
 			}
-			$taxonomy = (string) $term['term_taxonomy'];
+			if ( $label === null ) {
+				continue;
+			}
 			wc_create_attribute( [
 				'name'         => (string) $label,
 				'slug'         => substr( $taxonomy, 3 ),
@@ -61,6 +59,22 @@ final class TNO_Demo_Import {
 			register_taxonomy( $taxonomy, [ 'product' ], [ 'hierarchical' => false, 'show_ui' => false, 'query_var' => true, 'rewrite' => false ] );
 		}
 		return $terms;
+	}
+
+	/**
+	 * Without this file the importer creates attributes that are named after their slug and terms without their colour.
+	 *
+	 * @param array<string, mixed> $term
+	 */
+	private function repair_term( string $taxonomy, array $term, ?string $label ): void {
+		$attribute = $label !== null ? wc_get_attribute( wc_attribute_taxonomy_id_by_name( $taxonomy ) ) : null;
+		if ( $attribute && $attribute->name === substr( $taxonomy, 3 ) ) {
+			wc_update_attribute( $attribute->id, [ 'name' => $label ] );
+		}
+		$existing = get_term_by( 'slug', $term['slug'], $taxonomy );
+		foreach ( $existing ? $this->term_meta( $term['termmeta'] ?? [], $existing->term_id ) : [] as $row ) {
+			add_term_meta( $existing->term_id, $row['key'], wp_slash( $row['value'] ), true );
+		}
 	}
 
 	/** The attribute name has done its work, and a second import must not add the same meta twice. */
@@ -103,6 +117,14 @@ final class TNO_Demo_Import {
 		}
 		$this->ids[ (int) $post['post_id'] ] = (int) $post_id;
 
+		// The importer adds all meta again to items that exist already. Prices of variable products are rebuilt later.
+		foreach ( get_post_meta( (int) $post_id ) as $key => $values ) {
+			if ( $key !== '_price' && count( $values ) > 1 && count( array_unique( $values ) ) === 1 ) {
+				delete_post_meta( (int) $post_id, $key );
+				add_post_meta( (int) $post_id, $key, wp_slash( maybe_unserialize( $values[0] ) ), true );
+			}
+		}
+
 		// Meta of an earlier import stays as it is.
 		$meta = array_values( array_filter( (array) $meta, static fn( $row ): bool => ! metadata_exists( 'post', (int) $post_id, $row['key'] ) ) );
 		if ( ! function_exists( 'get_woocommerce_currency' ) || ! in_array( $post['post_type'], [ 'product', 'product_variation' ], true ) ) {
@@ -130,17 +152,6 @@ final class TNO_Demo_Import {
 		}
 		unset( $row );
 		return $meta;
-	}
-
-	public function comment( $comment_id, $comment ): void {
-		$meta = $comment['commentmeta'] ?? [];
-		if ( $this->meta_value( $meta, '_tno_demo_shop' ) !== null ) {
-			$this->answers[] = (int) $comment_id;
-		}
-		$photos = $this->meta_value( $meta, '_tno_demo_photos' );
-		if ( $photos !== null ) {
-			$this->photos[ (int) $comment_id ] = wp_parse_id_list( $photos );
-		}
 	}
 
 	/** Reads a demo picture from the theme folder instead of downloading it. */
@@ -203,15 +214,21 @@ final class TNO_Demo_Import {
 
 	private function connect_comments(): void {
 		$user_id = current_user_can( 'edit_products' ) ? get_current_user_id() : 0;
-		foreach ( $user_id ? $this->answers : [] as $comment_id ) {
-			wp_update_comment( [ 'comment_ID' => $comment_id, 'user_id' => $user_id ] );
-		}
-		foreach ( $this->photos as $comment_id => $photos ) {
-			$urls = array_filter( array_map( fn( int $id ) => wp_get_attachment_image_url( $this->ids[ $id ] ?? 0, 'large' ), $photos ) );
-			if ( $urls ) {
-				update_comment_meta( $comment_id, '_tno_review_images', array_values( $urls ) );
+		$find    = static fn( string $key ): array => get_comments( [ 'meta_key' => $key, 'type' => 'all', 'status' => 'all', 'fields' => 'ids' ] ); // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+
+		// Answers of the shop get the user who runs the import, which shows them as «فروشگاه».
+		foreach ( $user_id ? $find( '_tno_demo_shop' ) : [] as $comment_id ) {
+			if ( ! (int) get_comment( $comment_id )->user_id ) {
+				wp_update_comment( [ 'comment_ID' => $comment_id, 'user_id' => $user_id ] );
 			}
-			delete_comment_meta( $comment_id, '_tno_demo_photos' );
+		}
+		foreach ( $find( '_tno_demo_photos' ) as $comment_id ) {
+			$photos = wp_parse_id_list( get_comment_meta( (int) $comment_id, '_tno_demo_photos', true ) );
+			$urls   = array_filter( array_map( fn( int $id ) => wp_get_attachment_image_url( $this->ids[ $id ] ?? 0, 'large' ), $photos ) );
+			if ( $urls ) {
+				update_comment_meta( (int) $comment_id, '_tno_review_images', array_values( $urls ) );
+				delete_comment_meta( (int) $comment_id, '_tno_demo_photos' );
+			}
 		}
 	}
 

@@ -280,7 +280,7 @@ class Elementor_TNO_Taste_Box_Widget extends \Elementor\Widget_Base {
 						<?php if ( $percent > 0 ) : ?>
 							<span class="tno-tb-pop__badge"><?php echo esc_html( $percent_txt . '٪' ); ?></span>
 						<?php endif; ?>
-						<span class="tno-tb-pop__now"><?php echo esc_html( $this->format_price_amount( $price ) ); ?><span class="tno-tb-pop__currency">تومان</span></span>
+						<span class="tno-tb-pop__now"><?php if ( '' === $product->get_price() ) : ?>تماس بگیرید<?php else : ?><?php echo esc_html( $this->format_price_amount( $price ) ); ?><span class="tno-tb-pop__currency">تومان</span><?php endif; ?></span>
 					</div>
 				</div>
 			</div>

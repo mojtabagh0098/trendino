@@ -265,6 +265,8 @@ class Elementor_Trendino_Products_Widget extends \Elementor\Widget_Base {
 
 	/** کارت افقی محصول */
 	private function render_card( \WC_Product $product ) {
+		// متن به جای قیمت؛ number_format() با قیمت خالی کل صفحه را متوقف می‌کند.
+		$state         = [ 'out' => 'ناموجود', 'call' => 'تماس بگیرید', 'free' => 'رایگان' ][ tno_pdp_state( $product, tno_pdp_price_data( $product ) ) ] ?? '';
 		$regular_price = $product->get_regular_price();
 		$sale_price    = $product->get_sale_price();
 		$percentage    = 0;
@@ -289,10 +291,10 @@ class Elementor_Trendino_Products_Widget extends \Elementor\Widget_Base {
 						<?php endif; ?>
 					</div>
 					<div class="tno-hz-price">
-						<?php if ( $product->is_on_sale() && $regular_price ) : ?>
+						<?php if ( ! $state && $product->is_on_sale() && $regular_price ) : ?>
 							<del><?php echo wc_price( $regular_price ); ?></del>
 						<?php endif; ?>
-						<?php if ( '' === $product->get_price() ) : // number_format() stops the page on an empty price. ?><ins>تماس بگیرید</ins><?php else : ?><ins><?php echo esc_html( number_format( (float) $product->get_price() ) ); ?> <span>تومان</span></ins><?php endif; ?>
+						<ins><?php if ( $state ) : echo esc_html( $state ); else : echo esc_html( number_format( (float) $product->get_price() ) ); ?> <span>تومان</span><?php endif; ?></ins>
 					</div>
 				</div>
 			</div>
