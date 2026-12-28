@@ -195,28 +195,15 @@ function tno_blog_reading_time( int $post_id ): string {
 function tno_ajax_blog_newsletter(): void {
 	check_ajax_referer( 'tno_blog_nonce', 'nonce' );
 
-	if ( ! tno_rate_limit_hit( 'blog_newsletter', 3, HOUR_IN_SECONDS ) ) {
-		wp_send_json_error( array( 'message' => 'تعداد درخواست‌ها بیش از حد مجاز است. لطفاً کمی بعد تلاش کنید.' ), 429 );
-	}
-
 	$email = sanitize_email( wp_unslash( $_POST['email'] ?? '' ) );
 	if ( ! is_email( $email ) ) {
 		wp_send_json_error( array( 'message' => 'لطفاً یک ایمیل معتبر وارد کنید.' ), 400 );
 	}
-
-	$subscribers = get_option( 'tno_blog_newsletter_subscribers', array() );
-	if ( ! is_array( $subscribers ) ) {
-		$subscribers = array();
+	if ( ! tno_rate_limit_hit( 'blog_newsletter', 5, HOUR_IN_SECONDS ) ) {
+		wp_send_json_error( array( 'message' => 'تعداد درخواست‌ها بیش از حد مجاز است. لطفاً کمی بعد تلاش کنید.' ), 429 );
 	}
-
-	$email_lc = strtolower( $email );
-	if ( ! in_array( $email_lc, $subscribers, true ) ) {
-		// Hard cap protects the options table from unlimited submissions.
-		if ( count( $subscribers ) >= 10000 ) {
-			wp_send_json_error( array( 'message' => 'ظرفیت خبرنامه تکمیل شده است.' ), 429 );
-		}
-		$subscribers[] = $email_lc;
-		update_option( 'tno_blog_newsletter_subscribers', $subscribers, false );
+	if ( ! tno_signup_add( 'blog', array( 'email' => $email, 'page' => tno_signup_page() ) ) ) {
+		wp_send_json_error( array( 'message' => 'ثبت انجام نشد. لطفاً دوباره تلاش کنید.' ), 500 );
 	}
 
 	wp_send_json_success( array( 'message' => 'ایمیل شما با موفقیت در خبرنامه بلاگ ثبت شد.' ) );

@@ -229,15 +229,9 @@ function tf_footer_newsletter_submit() {
             ? sanitize_email(wp_unslash($_POST['subscriber_email']))
             : '';
 
-        if ( function_exists( 'tno_rate_limit_hit' ) && ! tno_rate_limit_hit( 'footer_newsletter', 2, HOUR_IN_SECONDS ) ) {
-            $status = 'error';
-        } elseif (is_email($email)) {
-            $sent = wp_mail(
-                get_option('admin_email'),
-                'عضویت جدید در خبرنامه ' . get_bloginfo('name'),
-                "ایمیل ثبت‌شده: " . $email
-            );
-            $status = $sent ? 'success' : 'error';
+        // Saved in the list first: a site without working mail used to lose the address.
+        if ( is_email( $email ) && tno_rate_limit_hit( 'footer_newsletter', 5, HOUR_IN_SECONDS ) && tno_signup_add( 'footer', array( 'email' => $email, 'page' => tno_signup_page() ) ) ) {
+            $status = 'success';
         }
     }
 
