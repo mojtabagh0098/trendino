@@ -479,6 +479,7 @@ function tno_header_interactive_js() {
                         if (cartDrop) cartDrop.innerHTML = res.data.html;
                         const badge = document.querySelector('.c-header__cart-qty');
                         if (badge) badge.textContent = res.data.count;
+                        document.dispatchEvent(new CustomEvent('tno:cart-updated'));
                     }
                 })
                 .finally(() => {

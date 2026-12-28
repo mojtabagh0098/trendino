@@ -1,211 +1,147 @@
 <?php
 /**
- * The Template for displaying cart page
- * Path: woocommerce/cart/cart.php
+ * Cart page.
+ *
+ * Quantities and removals are sent by assets/js/cart.js; without JavaScript the form and the links still work.
+ *
+ * @version 10.1.0
  */
+declare(strict_types=1);
 
-// به‌روزرسانی سبد خرید در صورت ارسال فرم
-if ( isset( $_POST['update_cart'] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['_wpnonce'] ?? '' ) ), 'woocommerce-cart' ) ) {
-    // handled via WC
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
 }
+
+$sum   = tno_calculate_cart_totals_breakdown();
+$count = tno_fa_digits( (string) $sum['item_count'] );
+$is_1  = true;
 ?>
+<main class="tno-buy tno-cart" id="tno-cart" dir="rtl">
+	<?php tno_purchase_steps( 'cart' ); ?>
 
-<main class="container tno-cart-page-container" dir="rtl">
+	<div class="tno-buy-container">
+		<div class="tno-buy-notices" aria-live="polite"><?php do_action( 'woocommerce_before_cart' ); ?></div>
 
-    <!-- بخش بالایی: استپ‌بار مراحل خرید (سبد خرید -> آدرس و زمان ارسال -> پرداخت) -->
-    <div class="tno-checkout-steps">
-        <div class="tno-step-item is-active">
-            <span class="tno-step-dot"></span>
-            <span>سبد خرید</span>
-        </div>
-        <div class="tno-step-line"></div>
-        <div class="tno-step-item">
-            <span>آدرس و زمان ارسال</span>
-        </div>
-        <div class="tno-step-line"></div>
-        <div class="tno-step-item">
-            <span>پرداخت</span>
-        </div>
-    </div>
+		<form class="woocommerce-cart-form tno-buy-layout" action="<?php echo esc_url( wc_get_cart_url() ); ?>" method="post">
+			<section class="tno-buy-main">
+				<?php do_action( 'woocommerce_before_cart_table' ); ?>
 
-    <?php do_action( 'woocommerce_before_cart' ); ?>
+				<div class="tno-cart-head">
+					<h1 class="tno-buy-title"><i></i>کالاهای سبد خرید</h1>
+					<b><?php echo esc_html( $count ); ?></b>
+					<span>تعداد</span>
+					<span>قیمت نهایی</span>
+				</div>
 
-    <?php if ( WC()->cart->is_empty() ) : ?>
-        <div class="tno-cart-empty-box">
-            <p>سبد خرید شما در حال حاضر خالی است.</p>
-            <a href="<?php echo esc_url( apply_filters( 'woocommerce_return_to_shop_redirect', wc_get_page_permalink( 'shop' ) ) ); ?>" class="tno-return-shop-btn">
-                بازگشت به فروشگاه
-            </a>
-        </div>
-    <?php else : ?>
+				<ul class="tno-cart-rows">
+					<?php
+					do_action( 'woocommerce_before_cart_contents' );
 
-        <form class="woocommerce-cart-form" action="<?php echo esc_url( wc_get_cart_url() ); ?>" method="post">
-            <?php do_action( 'woocommerce_before_cart_table' ); ?>
+					foreach ( WC()->cart->get_cart() as $cart_item_key => $cart_item ) :
+						$product = apply_filters( 'woocommerce_cart_item_product', $cart_item['data'], $cart_item, $cart_item_key );
 
-            <div class="tno-cart-layout">
-                
-                <!-- ستون راست: لیست اقلام سبد خرید -->
-                <div class="tno-cart-items-col">
-                    <div class="tno-cart-box-header">
-                        <span class="tno-red-dot"></span>
-                        <h2 class="tno-cart-box-title">کالاهای سبد خرید</h2>
-                        <span class="tno-cart-count-badge"><?php echo esc_html( tno_fa_num( WC()->cart->get_cart_contents_count() ) ); ?></span>
-                    </div>
+						if ( ! $product instanceof WC_Product || ! $product->exists() || $cart_item['quantity'] <= 0
+							|| ! apply_filters( 'woocommerce_cart_item_visible', true, $cart_item, $cart_item_key ) ) {
+							continue;
+						}
 
-                    <div class="tno-cart-items-list">
-                        <?php
-                        foreach ( WC()->cart->get_cart() as $cart_item_key => $cart_item ) {
-                            $_product   = apply_filters( 'woocommerce_cart_item_product', $cart_item['data'], $cart_item, $cart_item_key );
-                            $product_id = apply_filters( 'woocommerce_cart_item_product_id', $cart_item['product_id'], $cart_item, $cart_item_key );
+						$qty    = (int) $cart_item['quantity'];
+						$single = $product->is_sold_individually();
+						$max    = $single ? 1 : (int) $product->get_max_purchase_quantity();
+						$url    = (string) apply_filters( 'woocommerce_cart_item_permalink', $product->is_visible() ? $product->get_permalink( $cart_item ) : '', $cart_item, $cart_item_key );
+						$name   = wp_strip_all_tags( (string) apply_filters( 'woocommerce_cart_item_name', $product->get_title(), $cart_item, $cart_item_key ) );
+						$prices = tno_purchase_item_prices( $cart_item );
+						$image  = apply_filters(
+							'woocommerce_cart_item_thumbnail',
+							$product->get_image( 'woocommerce_thumbnail', $is_1 ? [ 'loading' => 'eager', 'sizes' => '112px' ] : [ 'loading' => 'lazy', 'sizes' => '112px' ] ),
+							$cart_item,
+							$cart_item_key
+						);
+						$is_1   = false;
+						?>
+						<li class="tno-cart-row <?php echo esc_attr( apply_filters( 'woocommerce_cart_item_class', 'cart_item', $cart_item, $cart_item_key ) ); ?>">
+							<div class="tno-cart-item__image">
+								<?php echo $url === '' ? $image : '<a href="' . esc_url( $url ) . '" tabindex="-1" aria-hidden="true">' . $image . '</a>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+							</div>
 
-                            if ( $_product && $_product->exists() && $cart_item['quantity'] > 0 && apply_filters( 'woocommerce_cart_item_visible', true, $cart_item, $cart_item_key ) ) {
-                                $product_permalink = apply_filters( 'woocommerce_cart_item_permalink', $_product->is_visible() ? $_product->get_permalink( $cart_item ) : '', $cart_item, $cart_item_key );
-                                
-                                // قیمت‌ها و تخفیف
-                                $regular_price = (float) $_product->get_regular_price();
-                                $active_price  = (float) $_product->get_price();
-                                $discount_pct  = 0;
-                                if ( $_product->is_on_sale() && $regular_price > $active_price && $regular_price > 0 ) {
-                                    $discount_pct = round( ( ( $regular_price - $active_price ) / $regular_price ) * 100 );
-                                }
+							<div class="tno-cart-item__text">
+								<h2><?php echo $url === '' ? esc_html( $name ) : '<a href="' . esc_url( $url ) . '">' . esc_html( $name ) . '</a>'; ?></h2>
+								<?php do_action( 'woocommerce_after_cart_item_name', $cart_item, $cart_item_key ); ?>
+								<?php foreach ( tno_purchase_item_attributes( $cart_item ) as $row ) : ?>
+									<p>
+										<?php echo esc_html( $row['label'] ); ?> :
+										<?php if ( $row['color'] !== '' ) : ?><i style="background:<?php echo esc_attr( $row['color'] ); ?>"></i><?php endif; ?>
+										<span><?php echo esc_html( $row['value'] ); ?></span>
+									</p>
+								<?php endforeach; ?>
+								<?php if ( $product->backorders_require_notification() && $product->is_on_backorder( $qty ) ) : ?>
+									<p>ارسال پس از تأمین موجودی</p>
+								<?php endif; ?>
+							</div>
 
-                                // ویژگی‌های رنگ یا حافظه (در صورت وجود در سبد یا محصول)
-                                $item_data = wc_get_formatted_cart_item_data( $cart_item, true );
-                                ?>
-                                <div class="tno-cart-item-card" data-cart-item-key="<?php echo esc_attr( $cart_item_key ); ?>">
-                                    <div class="tno-cart-item-thumb">
-                                        <?php
-                                        $thumbnail = apply_filters( 'woocommerce_cart_item_thumbnail', $_product->get_image( 'woocommerce_thumbnail' ), $cart_item, $cart_item_key );
-                                        if ( ! $product_permalink ) {
-                                            echo $thumbnail;
-                                        } else {
-                                            printf( '<a href="%s">%s</a>', esc_url( $product_permalink ), $thumbnail );
-                                        }
-                                        ?>
-                                    </div>
+							<div class="tno-cart-qty">
+								<button type="button" data-qty-step="1" aria-label="افزایش تعداد"<?php disabled( $max > 0 && $qty >= $max ); ?>><?php echo tno_purchase_icon( 'plus', 20 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></button>
+								<input type="text" inputmode="numeric" autocomplete="off" maxlength="4" name="cart[<?php echo esc_attr( $cart_item_key ); ?>][qty]" value="<?php echo esc_attr( tno_fa_digits( (string) $qty ) ); ?>" data-max="<?php echo esc_attr( (string) max( 0, $max ) ); ?>" aria-label="<?php echo esc_attr( 'تعداد ' . $name ); ?>"<?php echo $single ? ' readonly' : ''; ?>>
+								<?php if ( $qty > 1 ) : ?>
+									<button type="button" data-qty-step="-1" aria-label="کاهش تعداد"><?php echo tno_purchase_icon( 'minus', 20 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></button>
+								<?php else : ?>
+									<?php
+									echo apply_filters( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+										'woocommerce_cart_item_remove_link',
+										sprintf(
+											'<a href="%s" class="remove" data-cart-remove aria-label="%s">%s</a>',
+											esc_url( wc_get_cart_remove_url( $cart_item_key ) ),
+											esc_attr( 'حذف ' . $name . ' از سبد خرید' ),
+											tno_purchase_icon( 'trash', 20 )
+										),
+										$cart_item_key
+									);
+									?>
+								<?php endif; ?>
+							</div>
 
-                                    <div class="tno-cart-item-info">
-                                        <h3 class="tno-cart-item-title">
-                                            <?php
-                                            if ( ! $product_permalink ) {
-                                                echo wp_kses_post( $_product->get_name() );
-                                            } else {
-                                                printf( '<a href="%s">%s</a>', esc_url( $product_permalink ), wp_kses_post( $_product->get_name() ) );
-                                            }
-                                            ?>
-                                        </h3>
+							<div class="tno-cart-price">
+								<?php if ( $prices['off'] > 0 ) : ?>
+									<del><?php echo esc_html( tno_format_toman( $prices['regular'] ) ); ?></del>
+									<span class="tno-cart-price__off"><?php echo esc_html( tno_fa_digits( (string) $prices['off'] ) ); ?>٪</span>
+								<?php endif; ?>
+								<?php echo tno_purchase_money( $prices['price'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+							</div>
+						</li>
+					<?php endforeach; ?>
 
-                                        <?php if ( ! empty( $item_data ) ) : ?>
-                                            <div class="tno-cart-item-attributes">
-                                                <?php echo $item_data; ?>
-                                            </div>
-                                        <?php endif; ?>
+					<?php do_action( 'woocommerce_cart_contents' ); ?>
+					<?php do_action( 'woocommerce_after_cart_contents' ); ?>
+				</ul>
 
-                                        <div class="tno-cart-item-qty-row">
-                                            <span>تعداد : </span>
-                                            <div class="tno-qty-box-inline">
-                                                <?php
-                                                if ( $_product->is_sold_individually() ) {
-                                                    $min_quantity = 1;
-                                                    $max_quantity = 1;
-                                                } else {
-                                                    $min_quantity = 0;
-                                                    $max_quantity = $_product->get_max_purchase_quantity();
-                                                }
+				<?php do_action( 'woocommerce_cart_actions' ); ?>
+				<?php wp_nonce_field( 'woocommerce-cart', 'woocommerce-cart-nonce' ); ?>
+				<input type="hidden" name="update_cart" value="1">
+				<noscript><button type="submit" class="tno-buy-btn">به‌روزرسانی سبد خرید</button></noscript>
+				<?php do_action( 'woocommerce_after_cart_table' ); ?>
+			</section>
 
-                                                $product_quantity = woocommerce_quantity_input( array(
-                                                    'input_name'   => "cart[{$cart_item_key}]si[qty]",
-                                                    'input_value'  => $cart_item['quantity'],
-                                                    'max_value'    => $max_quantity,
-                                                    'min_value'    => $min_quantity,
-                                                    'product_name' => $_product->get_name(),
-                                                ), $_product, false );
+			<aside class="tno-buy-side">
+				<?php do_action( 'woocommerce_before_cart_totals' ); ?>
+				<h2 class="tno-buy-side__title">مجموع قابل پرداخت</h2>
+				<div class="tno-buy-sum">
+					<div class="tno-buy-rows">
+						<div class="tno-buy-row">
+							<span>قیمت کالاها (<?php echo esc_html( $count ); ?>)</span>
+							<?php echo tno_purchase_money( $sum['regular_total'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+						</div>
+						<?php tno_purchase_extra_rows( $sum ); ?>
+					</div>
+					<div class="tno-buy-total">
+						<span>قابل پرداخت</span>
+						<?php echo tno_purchase_money( $sum['payable_goods'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+					</div>
+				</div>
+				<a href="<?php echo esc_url( wc_get_checkout_url() ); ?>" class="tno-buy-btn checkout-button">ادامه فرایند خرید</a>
+				<?php do_action( 'woocommerce_after_cart_totals' ); ?>
+			</aside>
+		</form>
 
-                                                echo $product_quantity;
-                                                ?>
-                                            </div>
-
-                                            <!-- دکمه حذف سطل زباله -->
-                                            <?php
-                                            echo apply_filters(
-                                                'woocommerce_cart_item_remove_link',
-                                                sprintf(
-                                                    '<a href="%s" class="tno-remove-item-btn" aria-label="%s" data-product_id="%s" data-cart_item_key="%s"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg></a>',
-                                                    esc_url( wc_get_cart_remove_url( $cart_item_key ) ),
-                                                    esc_html__( 'حذف این آیتم', 'woocommerce' ),
-                                                    esc_attr( $product_id ),
-                                                    esc_attr( $cart_item_key )
-                                                ),
-                                                $cart_item_key
-                                            );
-                                            ?>
-                                        </div>
-                                    </div>
-
-                                    <div class="tno-cart-item-pricing-col">
-                                        <?php if ( $discount_pct > 0 ) : ?>
-                                            <div class="tno-cart-badge-row">
-                                                <span class="tno-item-disc-badge"><?php echo esc_html( tno_fa_num( $discount_pct ) ); ?>٪</span>
-                                                <del class="tno-item-old-price"><?php echo esc_html( tno_fa_num( number_format( $regular_price * $cart_item['quantity'] ) ) ); ?></del>
-                                            </div>
-                                        <?php endif; ?>
-                                        <div class="tno-item-final-price">
-                                            <strong><?php echo esc_html( tno_fa_num( number_format( floatval( $regular_price * $cart_item['quantity'] ) ) ) ); ?></strong>
-                                            <small>تومان</small>
-                                        </div>
-                                    </div>
-                                </div>
-                                <?php
-                            }
-                        }
-                        ?>
-                    </div>
-                </div>
-
-                <!-- ستون چپ: باکس مجموع قابل پرداخت -->
-                <div class="tno-cart-summary-col">
-                    <div class="tno-summary-box">
-                        <div class="tno-summary-title">مجموع قابل پرداخت</div>
-                        
-                        <div class="tno-summary-row">
-                            <span>قیمت کالاها (<?php echo esc_html( tno_fa_num( WC()->cart->get_cart_contents_count() ) ); ?> کالا)</span>
-                            <span><strong><?php echo esc_html( tno_fa_num( number_format( WC()->cart->get_subtotal() ) ) ); ?></strong> <small>تومان</small></span>
-                        </div>
-
-                        <?php if ( WC()->cart->get_discount_total() > 0 ) : ?>
-                            <div class="tno-summary-row tno-discount-row">
-                               <span>مجموع تخفیف کالاها</span>
-                               <span><strong><?php echo esc_html( tno_fa_num( number_format( WC()->cart->get_discount_total() ) ) ); ?></strong> <small>تومان</small></span>
-                            </div>
-                        <?php endif; ?>
-
-                        <div class="tno-summary-divider"></div>
-
-                        <div class="tno-summary-row tno-payable-row">
-                            <span>قابل پرداخت</span>
-                            <div class="tno-payable-final-val">
-                                <strong><?php echo esc_html( tno_fa_num( number_format( WC()->cart->get_total( 'raw' ) ) ) ); ?></strong>
-                                <small>تومان</small>
-                            </div>
-                        </div>
-
-                        <a href="<?php echo esc_url( wc_get_checkout_url() ); ?>" class="tno-proceed-checkout-btn">
-                            ادامه فرایند خرید
-                        </a>
-                    </div>
-                </div>
-
-            </div>
-
-            <?php do_action( 'woocommerce_cart_actions' ); ?>
-            <?php wp_nonce_field( 'woocommerce-cart', 'woocommerce-cart-nonce' ); ?>
-            
-            <button type="submit" class="button" name="update_cart" value="به‌روزرسانی سبد خرید" style="display:none;"><?php esc_html_e( 'Update cart', 'woocommerce' ); ?></button>
-
-            <?php do_action( 'woocommerce_after_cart_table' ); ?>
-        </form>
-
-    <?php endif; ?>
-
-    <?php do_action( 'woocommerce_after_cart' ); ?>
+		<?php do_action( 'woocommerce_after_cart' ); ?>
+	</div>
 </main>

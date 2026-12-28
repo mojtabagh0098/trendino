@@ -1,303 +1,254 @@
+/* Checkout steps, saved addresses, coupon box and the order result page. */
 (() => {
 	'use strict';
 
-	const cfg = window.tnoCheckoutConfig || { ajaxUrl: '', nonce: '', i18n: {} };
+	const cfg = window.tnoCheckoutConfig || { ajaxUrl: '', nonce: '', cities: {}, i18n: {} };
+	const $ = window.jQuery;
 
-	const escapeHtml = (value) =>
-		String(value == null ? '' : value).replace(/[&<>"']/g, (ch) => ({
-			'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
-		}[ch]));
-
-	/* ----------------------------------------------------------------------
-	   Thank-You Page Interactions (Coupon Copy & Invoice Print Fallback)
-	   ---------------------------------------------------------------------- */
-	const ticketBtn = document.querySelector('[data-copy-coupon]');
-	if (ticketBtn) {
-		const statusEl = document.getElementById('tno-ty-copy-status');
-		ticketBtn.addEventListener('click', async () => {
-			const code = ticketBtn.getAttribute('data-copy-coupon') || '';
-			if (!code) {
-				return;
-			}
+	/* ---- Order result ---- */
+	const ticket = document.querySelector('[data-copy-coupon]');
+	if (ticket) {
+		ticket.addEventListener('click', async () => {
+			const code = ticket.dataset.copyCoupon;
 			try {
 				await navigator.clipboard.writeText(code);
-				if (statusEl) {
-					statusEl.textContent = cfg.i18n.copied || 'کد تخفیف کپی شد!';
-					setTimeout(() => {
-						statusEl.textContent = '';
-					}, 3000);
-				}
 			} catch (_) {
-				const temp = document.createElement('input');
-				temp.value = code;
-				document.body.appendChild(temp);
-				temp.select();
+				const field = document.createElement('textarea');
+				field.value = code;
+				document.body.appendChild(field);
+				field.select();
 				document.execCommand('copy');
-				document.body.removeChild(temp);
-				if (statusEl) {
-					statusEl.textContent = cfg.i18n.copied || 'کد تخفیف کپی شد!';
-				}
+				field.remove();
 			}
+			document.getElementById('tno-ticket-status').textContent = cfg.i18n.copied;
 		});
 	}
 
-	const printBtn = document.querySelector('[data-action="print-invoice"]');
-	if (printBtn) {
-		printBtn.addEventListener('click', (e) => {
-			e.preventDefault();
-			window.print();
-		});
-	}
+	const print = document.querySelector('[data-print]');
+	if (print) print.addEventListener('click', () => window.print());
 
-	/* ----------------------------------------------------------------------
-	   Multi-Step Checkout Logic
-	   ---------------------------------------------------------------------- */
+	/* ---- Checkout ---- */
 	const app = document.getElementById('tno-checkout-app');
-	if (!app) {
-		return;
-	}
+	if (!app) return;
 
-	const stepInput = document.getElementById('tno_active_step');
-	const noticesBox = document.getElementById('tno-chk-notices');
+	const form = app.querySelector('form.checkout');
+	const byId = (id) => document.getElementById(id);
+	const addressPane = app.querySelector('[data-pane="address"]');
+	const refresh = () => $ && $(document.body).trigger('update_checkout');
+	const latin = (text) => text.replace(/[۰-۹٠-٩]/g, (d) => String(d.charCodeAt(0) & 15));
 
-	const requiredFieldIds = [
-		'billing_first_name',
-		'billing_last_name',
-		'billing_phone',
-		'billing_state',
-		'billing_city',
-		'billing_address_1',
-	];
-
-	function triggerWcUpdate() {
-		if (window.jQuery) {
-			window.jQuery(document.body).trigger('update_checkout');
+	/* Text of the problem with a field, or an empty string. */
+	function problem(field) {
+		const value = field.value.trim();
+		if (!value) return field.required ? cfg.i18n.required : '';
+		if (field.id === 'billing_phone') {
+			const digits = latin(value).replace(/\D/g, '').length;
+			return digits < 10 || digits > 15 ? cfg.i18n.phone : '';
 		}
+		return '';
 	}
 
-	function isAddressStepValid() {
-		return requiredFieldIds.every((id) => {
-			const el = document.getElementById(id);
-			return el && el.value.trim() !== '';
-		});
-	}
-
-	function syncNextButtonState() {
-		const nextBtn = document.getElementById('tno-chk-go-payment');
-		if (!nextBtn) {
-			return;
+	function mark(field) {
+		const text = problem(field);
+		const box = field.closest('.tno-buy-field, .form-row') || field.parentElement;
+		let note = box.querySelector('.tno-buy-field__error');
+		box.classList.toggle('is-invalid', text !== '');
+		if (text === '') {
+			if (note) note.remove();
+			field.removeAttribute('aria-invalid');
+			return true;
 		}
-		nextBtn.classList.toggle('is-ready', isAddressStepValid());
+		if (!note) {
+			note = document.createElement('span');
+			note.className = 'tno-buy-field__error';
+			note.id = `${field.id}-error`;
+			box.appendChild(note);
+			field.setAttribute('aria-describedby', note.id);
+		}
+		note.textContent = text;
+		field.setAttribute('aria-invalid', 'true');
+		return false;
 	}
 
-	function showStepError(message) {
-		if (!noticesBox) {
-			return;
-		}
-		noticesBox.innerHTML = `<div class="woocommerce-error" role="alert">${escapeHtml(message)}</div>`;
-		noticesBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+	const fields = () => [...addressPane.querySelectorAll('input:not([type="radio"], [type="checkbox"], [type="hidden"]), select, textarea')];
+
+	function syncButton() {
+		byId('tno-chk-go-payment').classList.toggle('is-waiting', fields().some((field) => problem(field) !== ''));
 	}
 
-	function clearStepError() {
-		if (noticesBox) {
-			noticesBox.innerHTML = '';
+	function setStep(step, remember = true) {
+		if (step === 'payment') {
+			const wrong = fields().filter((field) => !mark(field));
+			if (wrong.length) {
+				wrong[0].focus({ preventScroll: true });
+				wrong[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+				return false;
+			}
 		}
-	}
+		if (app.dataset.step === step) return true;
 
-	function setActiveStep(step) {
-		if (step === 'payment' && !isAddressStepValid()) {
-			showStepError(cfg.i18n.fillRequired || 'لطفاً فیلدهای الزامی را تکمیل کنید.');
-			return;
-		}
-
-		clearStepError();
 		app.dataset.step = step;
-		if (stepInput) {
-			stepInput.value = step;
-		}
-
-		app.querySelectorAll('[data-pane]').forEach((pane) => {
-			const active = pane.dataset.pane === step;
-			pane.hidden = !active;
-			pane.classList.toggle('is-active', active);
+		app.querySelectorAll('[data-pane]').forEach((pane) => { pane.hidden = pane.dataset.pane !== step; });
+		app.querySelectorAll('[data-step-nav]').forEach((item) => {
+			if (item.dataset.stepNav === step) item.setAttribute('aria-current', 'step');
+			else item.removeAttribute('aria-current');
 		});
-
-		app.querySelectorAll('[data-step-nav]').forEach((nav) => {
-			nav.classList.toggle('is-active', nav.dataset.stepNav === step);
-		});
-
-		window.scrollTo({ top: 0, behavior: 'smooth' });
+		// The phone's back button leads from the payment to the address, not out of the checkout.
+		if (remember && step === 'payment') window.history.pushState({ tnoStep: step }, '');
+		window.scrollTo(0, 0);
+		if (step === 'payment') app.querySelector('[data-pane="payment"] .tno-buy-title').focus({ preventScroll: true });
+		return true;
 	}
 
-	/* ----------------------------------------------------------------------
-	   Sync Saved Address Selection into Billing Inputs
-	   ---------------------------------------------------------------------- */
-	function applySavedAddressRadio(radio) {
-		if (!radio) {
-			return;
-		}
-		const stateEl = document.getElementById('billing_state');
-		const cityEl = document.getElementById('billing_city');
-		const postEl = document.getElementById('billing_postcode');
-		const addrEl = document.getElementById('billing_address_1');
-
-		if (stateEl && radio.dataset.state) stateEl.value = radio.dataset.state;
-		if (cityEl && radio.dataset.city) cityEl.value = radio.dataset.city;
-		if (postEl && radio.dataset.postcode) postEl.value = radio.dataset.postcode;
-		if (addrEl && radio.dataset.address) addrEl.value = radio.dataset.address;
-
-		syncNextButtonState();
-		triggerWcUpdate();
+	function backToAddress() {
+		if (window.history.state && window.history.state.tnoStep === 'payment') window.history.back();
+		else setStep('address', false);
 	}
 
-	/* ----------------------------------------------------------------------
-	   Delegated Event Handlers (Fragment-Safe)
-	   ---------------------------------------------------------------------- */
-	app.addEventListener('click', (e) => {
-		const gotoBtn = e.target.closest('[data-goto-step]');
-		if (gotoBtn) {
-			setActiveStep(gotoBtn.dataset.gotoStep);
-			return;
-		}
+	window.addEventListener('popstate', (event) => {
+		setStep(event.state && event.state.tnoStep === 'payment' ? 'payment' : 'address', false);
+	});
 
-		if (e.target.closest('#tno-chk-go-payment')) {
-			setActiveStep('payment');
-			return;
-		}
+	/* ---- Address ---- */
+	function listCities() {
+		const list = byId('tno-chk-cities');
+		list.replaceChildren(...(cfg.cities[byId('billing_state').value] || []).map((name) => new Option(name, name)));
+	}
 
-		const removeCouponBtn = e.target.closest('[data-remove-coupon]');
-		if (removeCouponBtn) {
-			handleCouponRequest('remove', removeCouponBtn.dataset.removeCoupon);
-			return;
-		}
+	function useSavedAddress(radio) {
+		byId('billing_state').value = radio.dataset.state;
+		byId('billing_city').value = radio.dataset.city;
+		byId('billing_postcode').value = radio.dataset.postcode;
+		byId('billing_address_1').value = radio.dataset.address;
+		listCities();
+		fields().filter((field) => field.getAttribute('aria-invalid')).forEach(mark);
+		syncButton();
+		refresh();
+	}
 
-		if (e.target.closest('#tno-chk-coupon-apply')) {
-			const input = document.getElementById('tno-chk-coupon-input');
-			handleCouponRequest('apply', input ? input.value.trim() : '');
+	const addressIds = ['billing_state', 'billing_city', 'billing_postcode', 'billing_address_1'];
+
+	app.addEventListener('input', (event) => {
+		const field = event.target;
+		if (field.getAttribute('aria-invalid')) mark(field);
+		if (addressIds.includes(field.id)) {
+			const picked = app.querySelector('input[name="tno_saved_address"]:checked');
+			if (picked) picked.checked = false;
+		}
+		if (addressPane.contains(field)) syncButton();
+	}, true); // Capture: WooCommerce stops these events at the form.
+
+	app.addEventListener('change', (event) => {
+		const field = event.target;
+		if (field.name === 'tno_saved_address') {
+			useSavedAddress(field);
+		} else if (field.id === 'billing_state') {
+			byId('billing_city').value = '';
+			listCities();
+			mark(field);
+			syncButton();
+		} else if (field.id === 'billing_phone' && field.value) {
+			mark(field);
+		}
+	}, true);
+
+	app.addEventListener('click', (event) => {
+		const target = event.target;
+		const goto = target.closest('[data-goto-step]');
+		if (goto) {
+			if (goto.dataset.gotoStep === 'payment') setStep('payment');
+			else if (app.dataset.step === 'payment') backToAddress();
+		} else if (target.closest('#tno-chk-go-payment')) {
+			setStep('payment');
+		} else if (target.closest('[data-step-back]') && app.dataset.step === 'payment') {
+			event.preventDefault();
+			backToAddress();
+		} else if (target.closest('[data-remove-coupon]')) {
+			coupon('remove', target.closest('[data-remove-coupon]').dataset.removeCoupon);
+		} else if (target.closest('#tno-chk-coupon-apply')) {
+			coupon('apply', byId('tno-chk-coupon-input').value.trim());
 		}
 	});
 
-	app.addEventListener('change', (e) => {
-		const target = e.target;
-
-		if (target.matches('input[type="radio"]')) {
-			const groupName = target.name;
-			app.querySelectorAll(`input[type="radio"][name="${CSS.escape(groupName)}"]`).forEach((input) => {
-				const wrapper = input.closest('.tno-chk-pill-radio, .tno-chk-payment-item');
-				if (wrapper) {
-					wrapper.classList.toggle('is-selected', input.checked);
-				}
-			});
-
-			if (groupName === 'tno_saved_address') {
-				applySavedAddressRadio(target);
-			} else if (groupName.startsWith('shipping_method')) {
-				triggerWcUpdate();
-			}
-		}
-
-		if (requiredFieldIds.includes(target.id)) {
-			// Clear saved-address highlight when user manually edits address fields
-			if (['billing_state', 'billing_city', 'billing_postcode', 'billing_address_1'].includes(target.id)) {
-				app.querySelectorAll('input[name="tno_saved_address"]').forEach((r) => {
-					r.checked = false;
-					const w = r.closest('.tno-chk-pill-radio');
-					if (w) w.classList.remove('is-selected');
-				});
-			}
-			syncNextButtonState();
+	app.addEventListener('keydown', (event) => {
+		if (event.key === 'Enter' && event.target.id === 'tno-chk-coupon-input') {
+			event.preventDefault();
+			coupon('apply', event.target.value.trim());
 		}
 	});
 
-	app.addEventListener('input', (e) => {
-		if (requiredFieldIds.includes(e.target.id)) {
-			syncNextButtonState();
-		}
-	});
-
-	/* ----------------------------------------------------------------------
-	   AJAX Coupon Apply / Remove
-	   ---------------------------------------------------------------------- */
-	async function handleCouponRequest(mode, code) {
-		const feedbackEl = document.getElementById('tno-chk-coupon-feedback');
-		const applyBtn = document.getElementById('tno-chk-coupon-apply');
-		const inputEl = document.getElementById('tno-chk-coupon-input');
-		const chipsWrap = document.getElementById('tno-chk-applied-coupons');
-
+	/* ---- Coupon ---- */
+	async function coupon(mode, code) {
+		const note = byId('tno-chk-coupon-feedback');
+		const button = byId('tno-chk-coupon-apply');
+		const say = (ok, text) => {
+			note.className = ok ? 'is-success' : 'is-error';
+			note.textContent = text;
+		};
 		if (!code) {
-			if (feedbackEl) {
-				feedbackEl.className = 'tno-chk-coupon-feedback is-error';
-				feedbackEl.textContent = cfg.i18n.couponEmpty || 'لطفاً کد تخفیف را وارد کنید.';
-			}
+			say(false, cfg.i18n.couponEmpty);
 			return;
 		}
 
-		if (applyBtn) applyBtn.disabled = true;
-
+		button.disabled = true;
 		try {
-			const body = new URLSearchParams({
-				action: 'tno_checkout_coupon',
-				nonce: cfg.nonce,
-				mode,
-				coupon_code: code,
-			});
-
-			const res = await fetch(cfg.ajaxUrl, {
+			const response = await fetch(cfg.ajaxUrl, {
 				method: 'POST',
 				credentials: 'same-origin',
-				headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
-				body: body.toString(),
+				body: new URLSearchParams({ action: 'tno_checkout_coupon', nonce: cfg.nonce, mode, coupon_code: code }),
 			});
-			const json = await res.json();
+			const answer = await response.json();
+			say(Boolean(answer.success), (answer.data && answer.data.message) || cfg.i18n.errorGeneric);
+			if (!answer.success) return;
 
-			if (!json.success) {
-				if (feedbackEl) {
-					feedbackEl.className = 'tno-chk-coupon-feedback is-error';
-					feedbackEl.textContent = json.data?.message || cfg.i18n.errorGeneric;
-				}
-				return;
-			}
-
-			if (feedbackEl) {
-				feedbackEl.className = 'tno-chk-coupon-feedback is-success';
-				feedbackEl.textContent = json.data?.message || '';
-			}
-
-			if (mode === 'apply' && inputEl) {
-				inputEl.value = '';
-			}
-
-			if (chipsWrap && Array.isArray(json.data?.coupons)) {
-				chipsWrap.innerHTML = json.data.coupons
-					.map(
-						(c) => `<span class="tno-chk-coupon-chip"><span>${escapeHtml(c)}</span><button type="button" data-remove-coupon="${escapeHtml(c)}" aria-label="حذف کد تخفیف">×</button></span>`
-					)
-					.join('');
-			}
-
-			triggerWcUpdate();
+			if (mode === 'apply') byId('tno-chk-coupon-input').value = '';
+			byId('tno-chk-applied-coupons').replaceChildren(...Object.values(answer.data.coupons).map((name) => {
+				const chip = document.createElement('span');
+				const remove = document.createElement('button');
+				remove.type = 'button';
+				remove.dataset.removeCoupon = name;
+				remove.setAttribute('aria-label', 'حذف کد تخفیف');
+				remove.textContent = '×';
+				chip.append(name, remove);
+				return chip;
+			}));
+			refresh();
 		} catch (_) {
-			if (feedbackEl) {
-				feedbackEl.className = 'tno-chk-coupon-feedback is-error';
-				feedbackEl.textContent = cfg.i18n.errorGeneric;
-			}
+			say(false, cfg.i18n.errorGeneric);
 		} finally {
-			if (applyBtn) applyBtn.disabled = false;
+			button.disabled = false;
 		}
 	}
 
-	// Re-sync CTA ready state after WooCommerce replaces `#tno-chk-summary` fragment
-	if (window.jQuery) {
-		window.jQuery(document.body).on('updated_checkout', () => {
-			syncNextButtonState();
+	/* ---- WooCommerce ---- */
+	if ($) {
+		const busy = (on) => {
+			const box = byId('tno-chk-summary');
+			if (box) box.setAttribute('aria-busy', String(on));
+		};
+		$(document.body)
+			.on('update_checkout', () => busy(true))
+			.on('updated_checkout', () => busy(false))
+			// The shop refused an address field: show that field again.
+			.on('checkout_error', () => {
+				const ids = [...form.querySelectorAll('.woocommerce-NoticeGroup [data-id]')].map((el) => el.dataset.id);
+				if (app.dataset.step === 'payment' && ids.some((id) => byId(id) && addressPane.contains(byId(id)))) backToAddress();
+			});
+		// Enter in an address field goes to the payment step instead of placing the order.
+		$(form).on('checkout_place_order', () => {
+			if (app.dataset.step === 'payment') return true;
+			setStep('payment');
+			return false;
 		});
 	}
 
-	// Hydrate initial saved address if pre-selected
-	const preselectedAddr = app.querySelector('input[name="tno_saved_address"]:checked');
-	if (preselectedAddr && !document.getElementById('billing_address_1').value.trim()) {
-		applySavedAddressRadio(preselectedAddr);
-	}
+	// The basket in the header changed the cart.
+	document.addEventListener('tno:cart-updated', refresh);
 
-	syncNextButtonState();
+	const picked = app.querySelector('input[name="tno_saved_address"]:checked');
+	if (picked && !byId('billing_address_1').value.trim()) useSavedAddress(picked);
+	if (window.history.state && window.history.state.tnoStep) window.history.replaceState(null, '');
+
+	listCities();
+	syncButton();
 })();

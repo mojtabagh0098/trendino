@@ -6,43 +6,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Enqueue checkout & thankyou assets exclusively on checkout endpoints.
- */
-add_action( 'wp_enqueue_scripts', function (): void {
-	if ( ! function_exists( 'is_checkout' ) || ! is_checkout() ) {
-		return;
-	}
-
-	$theme_uri  = get_template_directory_uri();
-	$theme_path = get_template_directory();
-
-	$css_ver = file_exists( $theme_path . '/assets/css/checkout.css' )
-		? (string) filemtime( $theme_path . '/assets/css/checkout.css' )
-		: '1.0.0';
-
-	$js_ver = file_exists( $theme_path . '/assets/js/checkout.js' )
-		? (string) filemtime( $theme_path . '/assets/js/checkout.js' )
-		: '1.0.0';
-
-	wp_enqueue_style( 'tno-checkout', $theme_uri . '/assets/css/checkout.css', [], $css_ver );
-	wp_enqueue_script( 'tno-checkout', $theme_uri . '/assets/js/checkout.js', [ 'wc-checkout' ], $js_ver, true );
-
-	wp_localize_script( 'tno-checkout', 'tnoCheckoutConfig', [
-		'ajaxUrl' => admin_url( 'admin-ajax.php' ),
-		'nonce'   => wp_create_nonce( 'tno_checkout_nonce' ),
-		'i18n'    => [
-			'fillRequired'  => 'لطفاً نام، نام خانوادگی، شماره تماس و آدرس را کامل وارد کنید.',
-			'selectSlot'    => 'لطفاً روز و بازه زمانی ارسال را انتخاب کنید.',
-			'couponEmpty'   => 'لطفاً کد تخفیف را وارد کنید.',
-			'couponApplied' => 'کد تخفیف با موفقیت اعمال شد.',
-			'couponRemoved' => 'کد تخفیف حذف شد.',
-			'copied'        => 'کد تخفیف کپی شد!',
-			'errorGeneric'  => 'خطایی رخ داد، لطفاً مجدداً تلاش کنید.',
-		],
-	] );
-} );
-
-/**
  * Make billing email optional on custom checkout form (matches design without email field)
  * while keeping logged-in user email automatically populated.
  */
@@ -52,6 +15,13 @@ add_filter( 'woocommerce_checkout_fields', function ( array $fields ): array {
 	}
 	return $fields;
 } );
+
+/**
+ * Accept a phone number and a postcode typed with Persian or Arabic digits.
+ */
+foreach ( [ 'billing_phone', 'billing_postcode' ] as $tno_field ) {
+	add_filter( 'woocommerce_process_checkout_field_' . $tno_field, static fn( $value ) => is_string( $value ) ? tno_account_to_latin_digits( trim( $value ) ) : $value );
+}
 
 /**
  * Convert Latin digits to Persian digits.
@@ -95,6 +65,18 @@ function tno_get_delivery_days(): array {
 }
 
 /**
+ * Provinces with their Persian name only; WooCommerce names them like "Tehran (تهران)".
+ *
+ * @return array<string, string>
+ */
+function tno_iran_states(): array {
+	return array_map(
+		static fn( $name ): string => preg_match( '/\(([^)]*\p{Arabic}[^)]*)\)\s*$/u', (string) $name, $m ) ? trim( $m[1] ) : (string) $name,
+		WC()->countries->get_states( 'IR' ) ?: []
+	);
+}
+
+/**
  * Parse configured delivery time slots from settings.
  *
  * @return string[]
@@ -125,7 +107,7 @@ function tno_get_user_saved_addresses( int $user_id ): array {
 		$post  = (string) get_user_meta( $user_id, 'billing_postcode', true );
 
 		if ( $addr1 !== '' ) {
-			$states     = WC()->countries->get_states( 'IR' ) ?: [];
+			$states     = tno_iran_states();
 			$state_name = $states[ $state ] ?? $state;
 			$parts      = array_filter( [ $state_name, $city, $addr1 ] );
 			$list[]     = [
@@ -143,288 +125,281 @@ function tno_get_user_saved_addresses( int $user_id ): array {
 }
 
 /**
- * Calculate total cart savings (regular vs sale price + applied coupons) and discount percentage.
+ * Amounts printed in the cart, the checkout and the pay page.
  *
- * @return array{regular_total: float, discount_total: float, discount_percent: int, item_count: int}
+ * Prices follow the shop's "display prices in the cart" tax setting.
+ *
+ * @return array{regular_total: float, discount_total: float, discount_percent: int, item_count: int, fees: array<int, array{name: string, amount: float}>, tax: float, shipping: float, total: float, payable_goods: float}
  */
 function tno_calculate_cart_totals_breakdown(): array {
+	$data = [
+		'regular_total'    => 0.0,
+		'discount_total'   => 0.0,
+		'discount_percent' => 0,
+		'item_count'       => 0,
+		'fees'             => [],
+		'tax'              => 0.0,
+		'shipping'         => 0.0,
+		'total'            => 0.0,
+		'payable_goods'    => 0.0,
+	];
+
 	$cart = WC()->cart;
 	if ( ! $cart ) {
-		return [
-			'regular_total'    => 0.0,
-			'discount_total'   => 0.0,
-			'discount_percent' => 0,
-			'item_count'       => 0,
-		];
+		return $data;
 	}
 
-	$regular_total = 0.0;
-	$sale_savings  = 0.0;
-	$item_count    = 0;
+	$with_tax = $cart->display_prices_including_tax();
+	$sold_at  = 0.0;
 
 	foreach ( $cart->get_cart() as $item ) {
 		$product = $item['data'] ?? null;
-		$qty     = (int) ( $item['quantity'] ?? 1 );
 		if ( ! $product instanceof WC_Product ) {
 			continue;
 		}
-		$item_count += $qty;
+		$prices = tno_purchase_item_prices( $item );
 
-		$reg   = (float) $product->get_regular_price();
-		$price = (float) $product->get_price();
-		if ( $reg <= 0 ) {
-			$reg = $price;
-		}
-
-		$regular_total += ( $reg * $qty );
-		if ( $reg > $price ) {
-			$sale_savings += ( ( $reg - $price ) * $qty );
-		}
+		$data['item_count']    += (int) $item['quantity'];
+		$data['regular_total'] += $prices['regular'];
+		$sold_at               += $prices['price'];
 	}
 
-	$coupon_discount  = (float) $cart->get_discount_total() + (float) $cart->get_discount_tax();
-	$discount_total   = $sale_savings + $coupon_discount;
-	$discount_percent = $regular_total > 0 ? (int) round( ( $discount_total / $regular_total ) * 100 ) : 0;
+	foreach ( $cart->get_fees() as $fee ) {
+		$data['fees'][] = [
+			'name'   => (string) $fee->name,
+			'amount' => (float) $fee->total + ( $with_tax ? (float) $fee->tax : 0.0 ),
+		];
+	}
+
+	$coupons                = (float) $cart->get_discount_total() + ( $with_tax ? (float) $cart->get_discount_tax() : 0.0 );
+	$data['discount_total'] = max( 0.0, $data['regular_total'] - $sold_at ) + $coupons;
+	$data['tax']            = $with_tax ? 0.0 : (float) $cart->get_total_tax();
+	$data['shipping']       = (float) $cart->get_shipping_total() + ( $with_tax ? (float) $cart->get_shipping_tax() : 0.0 );
+	$data['total']          = (float) $cart->get_total( 'edit' );
+	$data['payable_goods']  = max( 0.0, $data['total'] - (float) $cart->get_shipping_total() - (float) $cart->get_shipping_tax() );
+
+	if ( $data['regular_total'] > 0 ) {
+		$data['discount_percent'] = min( 100, max( 0, (int) round( $data['discount_total'] / $data['regular_total'] * 100 ) ) );
+	}
+
+	return $data;
+}
+
+/**
+ * Price of one cart line before and after its sale discount.
+ *
+ * @param array<string, mixed> $item Cart item.
+ * @return array{price: float, regular: float, off: int}
+ */
+function tno_purchase_item_prices( array $item ): array {
+	$product  = $item['data'];
+	$qty      = (float) $item['quantity'];
+	$with_tax = WC()->cart->display_prices_including_tax();
+	$price    = (float) $item['line_subtotal'] + ( $with_tax ? (float) $item['line_subtotal_tax'] : 0.0 );
+	$regular  = $price;
+
+	if ( (float) $product->get_regular_price() > (float) $product->get_price() ) {
+		$args    = [ 'price' => $product->get_regular_price(), 'qty' => $qty ];
+		$regular = (float) ( $with_tax ? wc_get_price_including_tax( $product, $args ) : wc_get_price_excluding_tax( $product, $args ) );
+	}
 
 	return [
-		'regular_total'    => $regular_total,
-		'discount_total'   => $discount_total,
-		'discount_percent' => min( 100, max( 0, $discount_percent ) ),
-		'item_count'       => $item_count,
+		'price'   => $price,
+		'regular' => max( $regular, $price ),
+		'off'     => $regular > $price ? max( 1, (int) round( ( 1 - $price / $regular ) * 100 ) ) : 0,
 	];
 }
 
 /**
- * Render the left sticky order summary card (used both on initial render and WC AJAX fragment refresh).
+ * Whether the choice of a day and an hour of delivery belongs to this order.
  */
-function tno_render_checkout_summary_html( string $active_step = 'address' ): string {
+function tno_checkout_has_schedule(): bool {
+	return (bool) tno_get_checkout_option( 'enable_delivery_schedule', 1 ) && WC()->cart && WC()->cart->needs_shipping();
+}
+
+/**
+ * Render the order summary column of the checkout (also refreshed by WooCommerce over AJAX).
+ */
+function tno_render_checkout_summary_html(): string {
 	$cart = WC()->cart;
 	if ( ! $cart ) {
 		return '';
 	}
 
-	$breakdown      = tno_calculate_cart_totals_breakdown();
-	$shipping_total = (float) $cart->get_shipping_total() + (float) $cart->get_shipping_tax();
-	$final_total    = (float) $cart->get_total( 'edit' );
-
-	// Active shipping method label
+	$sum            = tno_calculate_cart_totals_breakdown();
+	$needs_shipping = $cart->needs_shipping();
 	$shipping_label = '';
-	$chosen_methods = WC()->session ? (array) WC()->session->get( 'chosen_shipping_methods', [] ) : [];
-	$packages       = WC()->shipping()->get_packages();
-	if ( ! empty( $packages[0]['rates'] ) && ! empty( $chosen_methods[0] ) && isset( $packages[0]['rates'][ $chosen_methods[0] ] ) ) {
-		$shipping_label = (string) $packages[0]['rates'][ $chosen_methods[0] ]->get_label();
+	if ( $needs_shipping && WC()->session ) {
+		$chosen = (array) WC()->session->get( 'chosen_shipping_methods', [] );
+		foreach ( WC()->shipping()->get_packages() as $i => $package ) {
+			if ( isset( $chosen[ $i ], $package['rates'][ $chosen[ $i ] ] ) ) {
+				$shipping_label = (string) $package['rates'][ $chosen[ $i ] ]->get_label();
+				break;
+			}
+		}
 	}
 
-	$show_invoice_notice = (bool) tno_get_checkout_option( 'invoice_notice_enabled', 1 );
-	$invoice_notice_text = (string) tno_get_checkout_option( 'invoice_notice_text', 'برای دریافت فاکتور به حساب کاربری بروید.' );
+	$notice = tno_get_checkout_option( 'invoice_notice_enabled', 1 ) ? (string) tno_get_checkout_option( 'invoice_notice_text', '' ) : '';
 
 	ob_start();
 	?>
-	<aside class="tno-chk-summary" id="tno-chk-summary" data-active-step="<?php echo esc_attr( $active_step ); ?>">
-		<h2 class="tno-chk-summary-title">مجموع قابل پرداخت</h2>
-
-		<div class="tno-chk-summary-items">
-			<?php foreach ( $cart->get_cart() as $cart_item ) :
-				$product = $cart_item['data'] ?? null;
+	<div class="tno-buy-sum" id="tno-chk-summary">
+		<div class="tno-buy-lines">
+			<?php foreach ( $cart->get_cart() as $cart_item_key => $cart_item ) :
+				$product = apply_filters( 'woocommerce_cart_item_product', $cart_item['data'], $cart_item, $cart_item_key );
 				if ( ! $product instanceof WC_Product ) {
 					continue;
 				}
-				$qty        = (int) $cart_item['quantity'];
-				$line_total = (float) $cart_item['line_subtotal'] + (float) $cart_item['line_subtotal_tax'];
+				$qty = (int) $cart_item['quantity'];
 				?>
-				<div class="tno-chk-summary-item">
-					<span class="tno-chk-summary-item-name">
-						<?php echo esc_html( $product->get_name() ); ?>
-						<?php if ( $qty > 1 ) : ?>
-							<em class="tno-chk-qty">×<?php echo esc_html( tno_fa_digits( (string) $qty ) ); ?></em>
-						<?php endif; ?>
-					</span>
-					<span class="tno-chk-summary-item-price">
-						<strong><?php echo esc_html( tno_format_toman( $line_total ) ); ?></strong>
-						<small>تومان</small>
-					</span>
+				<div class="tno-buy-line">
+					<span class="tno-buy-line__name"><?php echo esc_html( wp_strip_all_tags( $product->get_name() ) ); ?><?php if ( $qty > 1 ) : ?> <em>×<?php echo esc_html( tno_fa_digits( (string) $qty ) ); ?></em><?php endif; ?></span>
+					<?php echo tno_purchase_money( tno_purchase_item_prices( $cart_item )['price'], 'tno-buy-line__price' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 				</div>
 			<?php endforeach; ?>
 		</div>
 
-		<div class="tno-chk-summary-breakdown">
-			<div class="tno-chk-summary-row">
-				<span class="tno-chk-row-label">قیمت کالاها (<?php echo esc_html( tno_fa_digits( (string) $breakdown['item_count'] ) ); ?>)</span>
-				<span class="tno-chk-row-val">
-					<strong><?php echo esc_html( tno_format_toman( $breakdown['regular_total'] ) ); ?></strong>
-					<small>تومان</small>
-				</span>
+		<div class="tno-buy-rows tno-buy-rows--checkout">
+			<div class="tno-buy-row">
+				<span>قیمت کالاها (<?php echo esc_html( tno_fa_digits( (string) $sum['item_count'] ) ); ?>)</span>
+				<?php echo tno_purchase_money( $sum['regular_total'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 			</div>
 
-			<div class="tno-chk-summary-row">
-				<span class="tno-chk-row-label">
-					<span class="tno-chk-ship-label-step1">نحوه ارسال</span>
-					<span class="tno-chk-ship-label-step2">هزینه ارسال</span>
-					<?php if ( $shipping_label !== '' ) : ?>
-						<em class="tno-chk-ship-method-name"><?php echo esc_html( $shipping_label ); ?></em>
-					<?php endif; ?>
-				</span>
-				<span class="tno-chk-row-val">
-					<?php if ( $shipping_total > 0 ) : ?>
-						<strong><?php echo esc_html( tno_format_toman( $shipping_total ) ); ?></strong>
-						<small>تومان</small>
-					<?php else : ?>
-						<strong>رایگان</strong>
-					<?php endif; ?>
-				</span>
-			</div>
-
-			<?php if ( $breakdown['discount_total'] > 0 ) : ?>
-				<div class="tno-chk-summary-row tno-chk-summary-row--discount">
-					<span class="tno-chk-row-label">مجموع تخفیف کالاها (<?php echo esc_html( tno_fa_digits( (string) $breakdown['discount_percent'] ) ); ?>%)</span>
-					<span class="tno-chk-row-val">
-						<strong><?php echo esc_html( tno_format_toman( $breakdown['discount_total'] ) ); ?></strong>
-						<small>تومان</small>
+			<?php if ( $needs_shipping ) : ?>
+				<div class="tno-buy-row">
+					<span>
+						<span class="tno-buy-on-address">نحوه ارسال</span><span class="tno-buy-on-payment">هزینه ارسال</span>
+						<?php if ( $shipping_label !== '' ) : ?>
+							<small class="tno-buy-row__note"><?php echo esc_html( $shipping_label ); ?></small>
+						<?php endif; ?>
 					</span>
+					<?php if ( $shipping_label === '' ) : ?>
+						<b class="tno-buy-money"><small>پس از انتخاب آدرس</small></b>
+					<?php elseif ( $sum['shipping'] > 0 ) : ?>
+						<?php echo tno_purchase_money( $sum['shipping'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+					<?php else : ?>
+						<b class="tno-buy-money">رایگان</b>
+					<?php endif; ?>
 				</div>
 			<?php endif; ?>
+			<?php tno_purchase_extra_rows( $sum ); ?>
 		</div>
 
-		<div class="tno-chk-summary-total">
-			<span class="tno-chk-total-label">مبلغ قابل پرداخت</span>
-			<span class="tno-chk-total-val">
-				<strong><?php echo esc_html( tno_format_toman( $final_total ) ); ?></strong>
-				<small>تومان</small>
-			</span>
+		<div class="tno-buy-total">
+			<span>مبلغ قابل پرداخت</span>
+			<?php echo tno_purchase_money( $sum['total'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 		</div>
 
-		<?php if ( $show_invoice_notice && $invoice_notice_text !== '' ) : ?>
-			<div class="tno-chk-invoice-notice">
-				<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
-				<span><?php echo esc_html( $invoice_notice_text ); ?></span>
-			</div>
+		<?php if ( $notice !== '' ) : ?>
+			<p class="tno-buy-notice tno-buy-on-payment"><?php echo tno_purchase_icon( 'info', 24 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?><span><?php echo esc_html( $notice ); ?></span></p>
 		<?php endif; ?>
-
-		<div class="tno-chk-summary-actions">
-			<button type="button" class="tno-chk-cta-btn tno-chk-next-step-btn" id="tno-chk-go-payment">
-				پرداخت و خرید محصول
-			</button>
-
-			<button type="submit" class="tno-chk-cta-btn tno-chk-cta-btn--dark tno-chk-place-order-btn" name="woocommerce_checkout_place_order" id="place_order" value="پرداخت و خرید محصول">
-				پرداخت و خرید محصول
-			</button>
-		</div>
-	</aside>
-	<?php
-	return (string) ob_get_clean();
-}
-
-/**
- * Render shipping methods pill selector HTML (also refreshed via fragments).
- */
-function tno_render_shipping_methods_html(): string {
-	WC()->cart->calculate_shipping();
-	$packages       = WC()->shipping()->get_packages();
-	$chosen_methods = WC()->session ? (array) WC()->session->get( 'chosen_shipping_methods', [] ) : [];
-
-	ob_start();
-	?>
-	<div class="tno-chk-shipping-grid" id="tno-chk-shipping-methods">
-		<?php
-		if ( ! empty( $packages ) ) {
-			foreach ( $packages as $i => $package ) {
-				$rates  = $package['rates'] ?? [];
-				$chosen = $chosen_methods[ $i ] ?? '';
-				if ( $chosen === '' && ! empty( $rates ) ) {
-					$first  = reset( $rates );
-					$chosen = $first ? $first->get_id() : '';
-				}
-				foreach ( $rates as $rate ) {
-					$rate_id  = $rate->get_id();
-					$checked  = ( $chosen === $rate_id );
-					?>
-					<label class="tno-chk-pill-radio <?php echo $checked ? 'is-selected' : ''; ?>">
-						<input
-							type="radio"
-							name="shipping_method[<?php echo esc_attr( (string) $i ); ?>]"
-							data-index="<?php echo esc_attr( (string) $i ); ?>"
-							value="<?php echo esc_attr( $rate_id ); ?>"
-							class="shipping_method"
-							<?php checked( $checked ); ?>
-						>
-						<span class="tno-chk-radio-dot"></span>
-						<span class="tno-chk-pill-text"><?php echo esc_html( $rate->get_label() ); ?></span>
-					</label>
-					<?php
-				}
-			}
-		} else {
-			echo '<p class="tno-chk-muted-note">روش ارسالی برای این آدرس تعریف نشده است.</p>';
-		}
-		?>
 	</div>
 	<?php
 	return (string) ob_get_clean();
 }
 
 /**
- * Render payment gateways list HTML (also refreshed via fragments for live installment amount).
+ * Print the fee, tax and discount rows shared by the cart and the checkout.
+ *
+ * @param array<string, mixed> $sum Result of tno_calculate_cart_totals_breakdown().
  */
-function tno_render_payment_gateways_html(): string {
-	$gateways        = WC()->payment_gateways()->get_available_payment_gateways();
-	$chosen_gateway  = WC()->session ? (string) WC()->session->get( 'chosen_payment_method', '' ) : '';
-	$installment_key = strtolower( trim( (string) tno_get_checkout_option( 'installment_gateway_id', 'snapppay' ) ) );
-	$installment_cnt = max( 2, (int) tno_get_checkout_option( 'installment_count', 4 ) );
-	$cart_total      = WC()->cart ? (float) WC()->cart->get_total( 'edit' ) : 0.0;
-	$per_installment = $cart_total > 0 ? ( $cart_total / $installment_cnt ) : 0.0;
+function tno_purchase_extra_rows( array $sum ): void {
+	foreach ( $sum['fees'] as $fee ) {
+		echo '<div class="tno-buy-row"><span>' . esc_html( $fee['name'] ) . '</span>' . tno_purchase_money( $fee['amount'] ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+	}
+	if ( $sum['tax'] > 0 ) {
+		echo '<div class="tno-buy-row"><span>مالیات</span>' . tno_purchase_money( $sum['tax'] ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+	}
+	if ( $sum['discount_total'] > 0 ) {
+		echo '<div class="tno-buy-row tno-buy-row--off"><span>مجموع تخفیف کالاها (' . esc_html( tno_fa_digits( (string) $sum['discount_percent'] ) ) . '٪)</span>' . tno_purchase_money( $sum['discount_total'] ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+	}
+}
 
-	if ( $chosen_gateway === '' && ! empty( $gateways ) ) {
-		$first          = reset( $gateways );
-		$chosen_gateway = $first ? $first->id : '';
+/**
+ * Render the shipping method options (also refreshed by WooCommerce over AJAX).
+ */
+function tno_render_shipping_methods_html(): string {
+	$packages = WC()->shipping()->get_packages();
+	if ( ! $packages ) {
+		WC()->cart->calculate_shipping();
+		$packages = WC()->shipping()->get_packages();
+	}
+	$chosen_methods = WC()->session ? (array) WC()->session->get( 'chosen_shipping_methods', [] ) : [];
+	$printed        = 0;
+
+	ob_start();
+	?>
+	<div id="tno-chk-shipping-methods">
+		<?php foreach ( $packages as $i => $package ) :
+			$rates = $package['rates'] ?? [];
+			if ( ! $rates ) {
+				continue;
+			}
+			$printed++;
+			$chosen = isset( $chosen_methods[ $i ], $rates[ $chosen_methods[ $i ] ] ) ? $chosen_methods[ $i ] : array_key_first( $rates );
+			?>
+			<div class="tno-buy-options tno-buy-options--3" role="radiogroup" aria-label="روش ارسال">
+				<?php foreach ( $rates as $rate ) : ?>
+					<label class="tno-buy-option">
+						<input type="radio" name="shipping_method[<?php echo esc_attr( (string) $i ); ?>]" data-index="<?php echo esc_attr( (string) $i ); ?>" value="<?php echo esc_attr( $rate->get_id() ); ?>" class="shipping_method" <?php checked( $chosen, $rate->get_id() ); ?>>
+						<span><?php echo esc_html( $rate->get_label() ); ?></span>
+					</label>
+				<?php endforeach; ?>
+			</div>
+		<?php endforeach; ?>
+		<?php if ( ! $printed ) : ?>
+			<p class="tno-buy-muted"><?php echo WC()->customer && WC()->customer->has_calculated_shipping() ? 'برای این آدرس روش ارسالی تعریف نشده است.' : 'پس از انتخاب استان و شهر، روش‌های ارسال نمایش داده می‌شود.'; ?></p>
+		<?php endif; ?>
+	</div>
+	<?php
+	return (string) ob_get_clean();
+}
+
+/**
+ * Render the payment gateways (also refreshed by WooCommerce over AJAX, for the instalment amount).
+ */
+function tno_render_payment_gateways_html( ?WC_Order $order = null ): string {
+	$total        = $order ? (float) $order->get_total() : (float) WC()->cart->get_total( 'edit' );
+	$needs_paying = $order ? $order->needs_payment() : WC()->cart->needs_payment();
+	$gateways     = $needs_paying ? WC()->payment_gateways()->get_available_payment_gateways() : [];
+	$installment  = strtolower( trim( (string) tno_get_checkout_option( 'installment_gateway_id', 'snapppay' ) ) );
+	$parts        = max( 2, (int) tno_get_checkout_option( 'installment_count', 4 ) );
+
+	$chosen = WC()->session ? (string) WC()->session->get( 'chosen_payment_method', '' ) : '';
+	if ( ! isset( $gateways[ $chosen ] ) ) {
+		$chosen = (string) array_key_first( $gateways );
 	}
 
 	ob_start();
 	?>
-	<div class="tno-chk-payment-list" id="tno-chk-payment-methods">
-		<?php if ( ! empty( $gateways ) ) : ?>
-			<?php foreach ( $gateways as $gateway ) :
-				$is_selected    = ( $chosen_gateway === $gateway->id );
-				$is_installment = $installment_key !== '' && stripos( $gateway->id . ' ' . $gateway->get_title(), $installment_key ) !== false;
-				$icon_html      = $gateway->get_icon();
-				?>
-				<label class="tno-chk-payment-item <?php echo $is_selected ? 'is-selected' : ''; ?>">
-					<input
-						type="radio"
-						class="input-radio"
-						name="payment_method"
-						value="<?php echo esc_attr( $gateway->id ); ?>"
-						<?php checked( $is_selected ); ?>
-					>
-					<span class="tno-chk-radio-dot tno-chk-radio-dot--lg"></span>
-
-					<span class="tno-chk-payment-icon <?php echo $is_installment ? 'tno-chk-payment-icon--blue' : 'tno-chk-payment-icon--pink'; ?>">
-						<?php if ( trim( $icon_html ) !== '' ) : ?>
-							<?php echo wp_kses_post( $icon_html ); ?>
-						<?php elseif ( $is_installment ) : ?>
-							<span class="tno-chk-snapp-fallback">Snapp!<br>Pay</span>
-						<?php else : ?>
-							<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2L4 6v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V6l-8-4z"/><path d="M9 12l2 2 4-4"/></svg>
-						<?php endif; ?>
+	<div class="tno-buy-gateways" id="tno-chk-payment-methods">
+		<?php foreach ( $gateways as $gateway ) :
+			$is_split = $installment !== '' && stripos( $gateway->id . ' ' . $gateway->get_title(), $installment ) !== false;
+			$icon     = trim( (string) $gateway->get_icon() );
+			$text     = trim( wp_strip_all_tags( (string) $gateway->get_description() ) );
+			?>
+			<div class="tno-buy-gateway-wrap">
+				<label class="tno-buy-gateway wc_payment_method payment_method_<?php echo esc_attr( $gateway->id ); ?>">
+					<input type="radio" class="input-radio" id="payment_method_<?php echo esc_attr( $gateway->id ); ?>" name="payment_method" value="<?php echo esc_attr( $gateway->id ); ?>" <?php checked( $chosen, $gateway->id ); ?> data-order_button_text="<?php echo esc_attr( (string) $gateway->order_button_text ); ?>">
+					<span class="tno-buy-gateway__icon<?php echo $is_split ? ' is-split' : ''; ?>">
+						<?php echo $icon !== '' ? wp_kses_post( $icon ) : tno_purchase_icon( $is_split ? 'card' : 'bank', 32 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 					</span>
-
-					<span class="tno-chk-payment-meta">
-						<strong class="tno-chk-payment-title"><?php echo esc_html( $gateway->get_title() ); ?></strong>
-						<?php if ( $is_installment && $per_installment > 0 ) : ?>
-							<span class="tno-chk-payment-sub">
-								پرداخت در <?php echo esc_html( tno_fa_digits( (string) $installment_cnt ) ); ?> قسط
-								<span class="tno-chk-installment-pill">
-									<strong><?php echo esc_html( tno_format_toman( $per_installment ) ); ?></strong>
-									<small>تومان</small>
-								</span>
-							</span>
-						<?php elseif ( $gateway->get_description() ) : ?>
-							<span class="tno-chk-payment-sub"><?php echo wp_kses_post( wp_strip_all_tags( $gateway->get_description() ) ); ?></span>
+					<span class="tno-buy-gateway__text">
+						<strong><?php echo esc_html( wp_strip_all_tags( $gateway->get_title() ) ); ?></strong>
+						<?php if ( $is_split && $total > 0 ) : ?>
+							<span>پرداخت در <?php echo esc_html( tno_fa_digits( (string) $parts ) ); ?> قسط <?php echo tno_purchase_money( $total / $parts, 'tno-buy-pill' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
+						<?php elseif ( $text !== '' && ! $gateway->has_fields() ) : ?>
+							<span><?php echo esc_html( $text ); ?></span>
 						<?php endif; ?>
 					</span>
 				</label>
-			<?php endforeach; ?>
-		<?php else : ?>
-			<p class="tno-chk-muted-note">درگاه پرداختی فعال نیست. لطفاً از تنظیمات ووکامرس درگاه پرداخت را فعال کنید.</p>
+				<?php if ( $gateway->has_fields() ) : ?>
+					<div class="payment_box payment_method_<?php echo esc_attr( $gateway->id ); ?>"<?php echo $chosen === $gateway->id ? '' : ' style="display:none"'; ?>><?php $gateway->payment_fields(); ?></div>
+				<?php endif; ?>
+			</div>
+		<?php endforeach; ?>
+		<?php if ( ! $gateways ) : ?>
+			<p class="tno-buy-muted"><?php echo $needs_paying ? 'در حال حاضر درگاه پرداختی فعال نیست. لطفاً با پشتیبانی فروشگاه تماس بگیرید.' : 'این سفارش به پرداخت نیاز ندارد.'; ?></p>
 		<?php endif; ?>
 	</div>
 	<?php
@@ -435,8 +410,7 @@ function tno_render_payment_gateways_html(): string {
  * Hook custom checkout blocks into WooCommerce native `update_order_review` fragments.
  */
 add_filter( 'woocommerce_update_order_review_fragments', function ( array $fragments ): array {
-	$step = isset( $_POST['tno_active_step'] ) ? sanitize_key( wp_unslash( $_POST['tno_active_step'] ) ) : 'address';
-	$fragments['#tno-chk-summary']          = tno_render_checkout_summary_html( $step );
+	$fragments['#tno-chk-summary']          = tno_render_checkout_summary_html();
 	$fragments['#tno-chk-shipping-methods'] = tno_render_shipping_methods_html();
 	$fragments['#tno-chk-payment-methods']  = tno_render_payment_gateways_html();
 	return $fragments;
@@ -471,7 +445,7 @@ function tno_ajax_checkout_coupon(): void {
 
 	if ( ! $applied ) {
 		$errors  = wc_get_notices( 'error' );
-		$message = ! empty( $errors[0]['notice'] ) ? wp_strip_all_tags( (string) $errors[0]['notice'] ) : 'کد تخفیف نامعتبر است.';
+		$message = ! empty( $errors[0]['notice'] ) ? html_entity_decode( wp_strip_all_tags( (string) $errors[0]['notice'] ), ENT_QUOTES, 'UTF-8' ) : 'کد تخفیف نامعتبر است.';
 		wc_clear_notices();
 		wp_send_json_error( [ 'message' => $message ], 400 );
 	}
@@ -489,7 +463,8 @@ add_action( 'wp_ajax_nopriv_tno_checkout_coupon', 'tno_ajax_checkout_coupon' );
  * Persist delivery schedule meta (HPOS-compatible) and save newly added address to user profile.
  */
 add_action( 'woocommerce_checkout_create_order', function ( WC_Order $order ): void {
-	if ( isset( $_POST['tno_delivery_date'] ) ) {
+	$has_schedule = tno_checkout_has_schedule();
+	if ( $has_schedule && isset( $_POST['tno_delivery_date'] ) ) {
 		$raw_date = sanitize_text_field( wp_unslash( $_POST['tno_delivery_date'] ) );
 		if ( $raw_date !== '' ) {
 			$parts = explode( '|', $raw_date );
@@ -497,7 +472,7 @@ add_action( 'woocommerce_checkout_create_order', function ( WC_Order $order ): v
 		}
 	}
 
-	if ( isset( $_POST['tno_delivery_slot'] ) ) {
+	if ( $has_schedule && isset( $_POST['tno_delivery_slot'] ) ) {
 		$slot = sanitize_text_field( wp_unslash( $_POST['tno_delivery_slot'] ) );
 		if ( $slot !== '' ) {
 			$order->update_meta_data( '_tno_delivery_slot', $slot );
@@ -514,7 +489,7 @@ add_action( 'woocommerce_checkout_create_order', function ( WC_Order $order ): v
 		$city       = $order->get_billing_city();
 		$postcode   = $order->get_billing_postcode();
 		$addr1      = $order->get_billing_address_1();
-		$states     = WC()->countries->get_states( 'IR' ) ?: [];
+		$states     = tno_iran_states();
 		$state_name = $states[ $state ] ?? $state;
 		$display    = implode( '، ', array_filter( [ $state_name, $city, $addr1 ] ) );
 		$hash       = md5( $state . '|' . $city . '|' . $postcode . '|' . $addr1 );
@@ -558,7 +533,7 @@ add_action( 'woocommerce_admin_order_data_after_shipping_address', function ( WC
 /**
  * Resolve next-purchase coupon ticket data (WC Coupon binding or manual Theme Settings).
  *
- * @return array{enabled: bool, percent: string, label: string, code: string}
+ * @return array{enabled: bool, is_real: bool, percent: string, label: string, code: string}
  */
 function tno_get_thankyou_coupon_ticket(): array {
 	$enabled = (bool) tno_get_checkout_option( 'coupon_ticket_enabled', 1 );
@@ -581,8 +556,12 @@ function tno_get_thankyou_coupon_ticket(): array {
 		}
 	}
 
+	$is_real = function_exists( 'wc_get_coupon_id_by_code' ) && wc_get_coupon_id_by_code( $code ) > 0;
+
 	return [
-		'enabled' => $enabled && $code !== '',
+		// A customer must not get a code the shop would refuse; managers still see the ticket, to review its look.
+		'enabled' => $enabled && $code !== '' && ( $is_real || current_user_can( 'manage_woocommerce' ) ),
+		'is_real' => $is_real,
 		'percent' => $percent,
 		'label'   => $label,
 		'code'    => $code,

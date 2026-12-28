@@ -45,6 +45,7 @@ function tno_checkout_default_settings(): array {
 
 		// Thank-you: Failed
 		'failed_subtitle'          => 'لطفا سفارش خودرا چک کرده و دوباره تلاش کنید',
+		'retry_link_enabled'       => 1,
 
 		// Social cards on thank-you page
 		'social_section_enabled'   => 1,
@@ -147,6 +148,7 @@ function tno_sanitize_checkout_settings( $input ): array {
 		'invoice_notice_enabled',
 		'invoice_btn_enabled',
 		'coupon_ticket_enabled',
+		'retry_link_enabled',
 		'social_section_enabled',
 		'social_bale_enabled',
 		'social_instagram_enabled',
@@ -343,6 +345,15 @@ function tno_render_checkout_settings_page(): void {
 				<tr>
 					<th scope="row">زیرعنوان خرید ناموفق</th>
 					<td><input type="text" name="<?php echo esc_attr( TNO_CHECKOUT_OPTION_KEY ); ?>[failed_subtitle]" value="<?php echo esc_attr( (string) $opts['failed_subtitle'] ); ?>" class="large-text"></td>
+				</tr>
+				<tr>
+					<th scope="row">لینک پرداخت دوباره (صفحه خرید ناموفق)</th>
+					<td>
+						<label>
+							<input type="checkbox" name="<?php echo esc_attr( TNO_CHECKOUT_OPTION_KEY ); ?>[retry_link_enabled]" value="1" <?php checked( 1, (int) $opts['retry_link_enabled'] ); ?>>
+							مشتری بتواند همان سفارش را دوباره پرداخت کند
+						</label>
+					</td>
 				</tr>
 				<tr>
 					<th scope="row">دکمه دریافت فاکتور</th>
