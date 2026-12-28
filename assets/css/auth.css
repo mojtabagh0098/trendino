@@ -1,1 +1,232 @@
-@font-face{font-family:Yekan;src:url('../fonts/yekanbakh/webfonts/YekanBakhFaNum-VF.woff2') format('woff2');font-weight:100 900}*{box-sizing:border-box}body{margin:0;background:#fff;color:#080808;font-family:Yekan,Tahoma,sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:32px}button,input{font:inherit}button{cursor:pointer}.auth-card{width:min(1056px,100%);min-height:732px;border:1px solid #d7d7d7;border-radius:16px;overflow:hidden;display:flex;direction:ltr}.auth-art{width:41%;flex-shrink:0;background:#21477f url('../img/auth-art.png') center/cover no-repeat}.auth-panel{position:relative;flex:1;display:flex;align-items:center;flex-direction:column;padding:93px 40px 50px;text-align:center}.auth-logo img{width:100px;max-height:85px;object-fit:contain}.auth-content{width:min(408px,100%);margin-top:76px}.auth-content h1{font-size:18px;font-weight:800;margin:0 0 14px}.subtitle{font-size:14px;margin:0 0 26px}.field{display:block;width:100%;height:46px;border:1px solid #d7d7d7;background:white;border-radius:30px;padding:0 17px;text-align:right;outline:none;font-size:14px}.field:focus,.otp-row input:focus{border-color:#888}.field.invalid,.otp-row.invalid input{border-color:#ff3030;color:#ff3030}.phone{direction:ltr}.phone::placeholder{color:#d1d1d1}.primary{height:46px;width:100%;border:0;border-radius:30px;background:#000;color:#fff;font-size:14px;font-weight:700;margin-top:24px}.primary:disabled{background:#ebebeb;color:#fff;cursor:not-allowed}.terms{font-size:11px;text-align:right;margin:15px 0}.terms a,.timer button{color:#7800cf;text-decoration:none;font-weight:700}.password-field{position:relative}.password-field .field{padding-left:48px}.eye{position:absolute;left:13px;top:0;height:46px;border:0;background:transparent;font-size:20px;color:#111}.links{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:27px}.links button,.timer button{border:0;background:none;font-size:13px}.links span{font-size:22px;vertical-align:middle;margin-right:8px}.otp-row{display:flex;justify-content:center;gap:12px}.otp-row input{width:46px;height:46px;border:1px solid #d7d7d7;border-radius:8px;text-align:center;font-size:20px;outline:none}.timer{font-size:13px;min-height:20px;margin:24px 0 10px}.timer b{color:#8a13d0;font-weight:400}.strength{margin-top:19px;text-align:right}.strength-label{font-size:11px;display:block;min-height:18px}.bars{display:flex;gap:33px;margin-top:5px}.bars i{height:5px;border-radius:4px;background:#eaeaea;flex:1}.strength[data-level=weak]{color:#ff3030}.strength[data-level=weak] i{background:#ff3030}.strength[data-level=medium]{color:#ffa72e}.strength[data-level=medium] i{background:#ffa72e}.strength[data-level=strong]{color:#00bc83}.strength[data-level=strong] i{background:#00bc83}.rules{text-align:right;font-size:11px;line-height:2.2;margin:22px 0 23px;padding-right:15px}.notice{position:absolute;bottom:55px;width:min(408px,calc(100% - 80px));border:1px solid #eee7ff;color:#ff3030;border-radius:30px;padding:12px 20px;text-align:right;font-size:11px}.notice:before{content:'!';display:inline-flex;align-items:center;justify-content:center;border:1px solid currentColor;border-radius:50%;width:16px;height:16px;margin-left:8px;font-weight:bold}.notice.success{color:#00a968}[hidden]{display:none!important}.auth-panel:has([data-step=newPassword]:not([hidden])){padding-top:48px}.auth-panel:has([data-step=newPassword]:not([hidden])) .auth-logo img{width:72px;max-height:60px}.auth-panel:has([data-step=newPassword]:not([hidden])) .auth-content{margin-top:35px}@media(max-width:700px){body{padding:16px;align-items:flex-start}.auth-card{min-height:calc(100vh - 32px);display:block}.auth-art{width:100%;height:150px;background-position:center 65%}.auth-panel{min-height:590px;padding:40px 24px 85px}.auth-content{margin-top:48px}.notice{bottom:25px;width:calc(100% - 48px)}.auth-panel:has([data-step=newPassword]:not([hidden])){padding-top:30px}.auth-panel:has([data-step=newPassword]:not([hidden])) .auth-content{margin-top:25px}}
+/* ==========================================================================
+   Trendino — login, registration, password reset
+   ========================================================================== */
+@font-face {
+	font-family: Yekan;
+	src: url(../fonts/yekanbakh/webfonts/YekanBakhFaNum-VF.woff2) format("woff2");
+	font-weight: 100 900;
+	font-display: swap;
+}
+
+/* Static cuts of the design; the phone frames are drawn with them. */
+@font-face { font-family: "Yekan Bakh"; font-weight: 400; font-display: swap; src: url(../fonts/yekanbakh/webfonts/YekanBakhFa-400.woff2) format("woff2"); }
+@font-face { font-family: "Yekan Bakh"; font-weight: 700; font-display: swap; src: url(../fonts/yekanbakh/webfonts/YekanBakhFa-700.woff2) format("woff2"); }
+@font-face { font-family: "Yekan Bakh"; font-weight: 800; font-display: swap; src: url(../fonts/yekanbakh/webfonts/YekanBakhFa-800.woff2) format("woff2"); }
+
+/* Latin letters and signs, which the static cuts do not have. */
+@font-face {
+	font-family: tno-latin;
+	font-weight: 400 900;
+	font-display: swap;
+	src: url(../fonts/yekanbakh/webfonts/YekanBakhFa-Latin.woff2) format("woff2");
+	unicode-range: U+24-26, U+2C, U+3B, U+3F-5A, U+5E, U+60-7A, U+7E, U+2212;
+}
+
+*, ::before, ::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 100vh;
+	margin: 0;
+	padding: 32px;
+	background: #fff;
+	color: #080808;
+	font-family: Yekan, Tahoma, sans-serif;
+}
+
+button, input { font: inherit; }
+button { padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
+button:focus-visible, a:focus-visible { outline: 2px solid #012561; outline-offset: 3px; }
+
+.auth-card {
+	display: flex;
+	flex-direction: row-reverse;
+	width: min(1056px, 100%);
+	min-height: 732px;
+	border: 1px solid #d7d7d7;
+	border-radius: 16px;
+	overflow: hidden;
+}
+
+.auth-art {
+	flex-shrink: 0;
+	width: 41%;
+	background: #21477f var(--auth-art, url(../img/auth-art.png)) center / cover no-repeat;
+}
+
+.auth-panel {
+	position: relative;
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	padding: 80px 40px 50px;
+	text-align: center;
+}
+
+.auth-logo img { display: block; width: 109px; height: 104px; object-fit: contain; }
+.auth-content { width: min(408px, 100%); margin-top: 70px; }
+.auth-content h1 { margin: 0 0 14px; font-size: 18px; font-weight: 800; }
+.subtitle { margin: 0 0 26px; font-size: 14px; }
+
+.field {
+	display: block;
+	width: 100%;
+	height: 46px;
+	padding: 0 17px;
+	border: 1px solid #d7d7d7;
+	border-radius: 30px;
+	outline: 0;
+	background: #fff;
+	color: inherit;
+	font-size: 14px;
+	text-align: right;
+}
+
+.field::placeholder { color: #b5b5b5; opacity: 1; }
+.field:focus, .otp-row input:focus { border-color: #888; }
+.field.invalid, .otp-row.invalid input { border-color: #ff3030; color: #ff3030; }
+.phone { direction: ltr; }
+
+.primary {
+	width: 100%;
+	height: 46px;
+	margin-top: 24px;
+	border-radius: 30px;
+	background: #000;
+	color: #fff;
+	font-size: 14px;
+	font-weight: 700;
+}
+
+.primary:disabled { background: #ebebeb; cursor: not-allowed; }
+.primary[data-busy] { background: #777; }
+
+.terms { margin: 15px 0; font-size: 11px; text-align: right; }
+.terms a, .timer button { color: #7800cf; font-weight: 700; text-decoration: none; }
+
+.password-field { position: relative; }
+.password-field .field { padding-left: 48px; }
+.eye { position: absolute; top: 0; left: 0; display: grid; place-items: center; width: 48px; height: 46px; color: #111; }
+.eye[aria-pressed="false"] svg:last-child, .eye[aria-pressed="true"] svg:first-child { display: none; }
+
+.links { display: flex; flex-direction: column; align-items: center; margin-top: 24px; }
+.links button { display: flex; align-items: center; gap: 6px; height: 32px; padding-left: 6px; font-size: 13px; }
+
+.otp-row { display: flex; justify-content: center; gap: 12px; }
+
+.otp-row input {
+	width: 46px;
+	height: 46px;
+	padding: 0;
+	border: 1px solid #d7d7d7;
+	border-radius: 8px;
+	outline: 0;
+	background: #fff;
+	color: inherit;
+	font-size: 20px;
+	text-align: center;
+}
+
+.timer { min-height: 20px; margin: 24px 0 10px; font-size: 13px; }
+.timer b { color: #8a13d0; font-weight: 400; }
+
+.strength { margin-top: 19px; text-align: right; }
+.strength-label { display: block; min-height: 18px; font-size: 11px; }
+.bars { display: flex; gap: 33px; margin-top: 5px; }
+.bars i { flex: 1; height: 5px; border-radius: 4px; background: #eaeaea; }
+.strength[data-level="weak"] { color: #ff3030; }
+.strength[data-level="medium"] { color: #ffa72e; }
+.strength[data-level="strong"] { color: #00bc83; }
+.strength:not([data-level=""]) i { background: currentColor; }
+
+.rules { margin: 22px 0 23px; padding: 0; font-size: 11px; line-height: 2.2; list-style: none; text-align: right; }
+.rules li { display: flex; align-items: center; gap: 8px; }
+.rules li::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #d7d7d7; }
+.rules li.is-ok::before { background: #00bc83; }
+
+.notice {
+	position: absolute;
+	bottom: 55px;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	width: min(408px, calc(100% - 80px));
+	min-height: 46px;
+	padding: 8px 23px;
+	border: 1px solid #eee7ff;
+	border-radius: 30px;
+	color: #ff3030;
+	font-size: 12px;
+	text-align: right;
+}
+
+.notice svg { flex: none; }
+
+.auth-panel:has([data-step="newPassword"]:not([hidden])) { padding-top: 40px; }
+.auth-panel:has([data-step="newPassword"]:not([hidden])) .auth-logo img { width: 76px; height: 73px; }
+.auth-panel:has([data-step="newPassword"]:not([hidden])) .auth-content { margin-top: 35px; }
+
+/* ==========================================================================
+   Phone: Figma frames «iPhone 13 mini» (375 × 810)
+   ========================================================================== */
+@media (max-width: 700px) {
+	body { display: block; padding: 0; font-family: tno-latin, "Yekan Bakh", Yekan, Tahoma, sans-serif; }
+
+	.auth-card {
+		width: auto;
+		max-width: 440px;
+		min-height: 100vh;
+		min-height: 100svh;
+		margin: 0 auto;
+		border: 0;
+		border-radius: 0;
+	}
+
+	.auth-art { display: none; }
+
+	.auth-panel,
+	.auth-panel:has([data-step="newPassword"]:not([hidden])) { padding: 83px 16px 32px; }
+
+	.auth-panel:has([data-step="newPassword"]:not([hidden])) .auth-logo img { width: 109px; height: 104px; }
+
+	.auth-content { width: 100%; margin-top: 100px; }
+	.auth-panel:has([data-step="newPassword"]:not([hidden])) .auth-content { margin-top: 53px; }
+
+	.auth-content h1 { margin-bottom: 16px; font-size: 16px; font-weight: 700; line-height: 20px; }
+	.subtitle { margin-bottom: 30px; font-size: 14px; line-height: 22px; }
+
+	/* iOS zooms into a field with text under 16px. */
+	.field { padding-inline: 16px; font-size: 16px; }
+	.field::placeholder { font-size: 14px; }
+
+	.primary { margin-top: 24px; line-height: 21px; }
+	.terms { margin: 16px 0 0; font-size: 12px; line-height: 16px; }
+	.eye { width: 50px; }
+
+	.links button { gap: 6px; font-size: 14px; line-height: 32px; }
+
+	[data-step="otp"] .subtitle { margin-bottom: 21px; }
+	.timer { height: 25px; margin: 24px 0 0; font-size: 16px; line-height: 25px; }
+	.timer button { font-weight: 400; }
+	[data-step="otp"] .primary { margin-top: 32px; }
+	[data-step="otp"] .links { margin-top: 20px; }
+
+	/* The frame of a wrong code has no countdown; it comes back with the next key. */
+	.otp-row.invalid + .timer:has(#resend[hidden]) { display: none; }
+
+	[data-step="newPassword"] .subtitle { margin-bottom: 21px; }
+	.strength { margin-top: 21px; }
+	.strength-label { height: 19px; min-height: 0; font-size: 12px; line-height: 19px; }
+	.bars { gap: 12px; margin-top: 10px; }
+	.rules { margin: 16px 0 16px; padding-right: 0; font-size: 12px; line-height: 19px; }
+	.rules li + li { margin-top: 6px; }
+	[data-step="newPassword"] .primary { margin-top: 27px; }
+
+	/* In the flow, so that it never covers the form when the keyboard is open. */
+	.notice { position: static; width: 100%; margin-top: auto; padding-left: 8px; font-size: 14px; line-height: 20px; }
+	.auth-content { padding-bottom: 20px; }
+}
