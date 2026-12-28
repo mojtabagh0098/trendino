@@ -3,6 +3,8 @@ if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
 
 class Elementor_TNO_Taste_Box_Widget extends \Elementor\Widget_Base {
 
+	use TNO_Query_Trait;
+
 	public function get_name() { return 'tno_taste_box'; }
 	public function get_title() { return 'باکس سلیقه (ترندینو)'; }
 	public function get_icon() { return 'eicon-gallery-grid'; }
@@ -63,33 +65,29 @@ class Elementor_TNO_Taste_Box_Widget extends \Elementor\Widget_Base {
 
 		$this->add_control('products_note', [
 			'type' => \Elementor\Controls_Manager::RAW_HTML,
-			'raw' => 'برای هر کارت تصویری یک محصول ووکامرس انتخاب کنید؛ تصویر، عنوان، قیمت و درصد تخفیف از خود محصول خوانده می‌شود و با هاور روی کارت، کارت محصول بالای باکس نمایش داده می‌شود.',
+			'raw' => 'محصول هر کارت را خودتان انتخاب کنید یا بگذارید بر اساس دسته، برچسب و ... پر شود؛ تصویر، عنوان، قیمت و درصد تخفیف از خود محصول خوانده می‌شود و با هاور روی کارت، کارت محصول بالای باکس نمایش داده می‌شود.',
 			'content_classes' => 'elementor-panel-alert elementor-panel-alert-info',
 		]);
 
-		$this->add_control('grid_product_1', [
-			'label' => 'محصول کارت ۱ (بالا چپ)',
-			'type' => \Elementor\Controls_Manager::SELECT2,
-			'options' => $this->get_product_choices(),
-			'label_block' => true,
-			'multiple' => false,
-		]);
+		$this->register_query_controls( $this, [
+			'default' => 'pick',
+			'pick' => false,
+			'sources' => [
+				'pick' => 'انتخاب تکی محصول هر کارت',
+				'filter' => 'بر اساس دسته، برچسب و ... (۳ محصول اول)',
+			],
+		] );
 
-		$this->add_control('grid_product_2', [
-			'label' => 'محصول کارت ۲ (پایین راست)',
-			'type' => \Elementor\Controls_Manager::SELECT2,
-			'options' => $this->get_product_choices(),
-			'label_block' => true,
-			'multiple' => false,
-		]);
-
-		$this->add_control('grid_product_3', [
-			'label' => 'محصول کارت ۳ (پایین چپ)',
-			'type' => \Elementor\Controls_Manager::SELECT2,
-			'options' => $this->get_product_choices(),
-			'label_block' => true,
-			'multiple' => false,
-		]);
+		foreach ( [ 1 => 'محصول کارت ۱ (بالا چپ)', 2 => 'محصول کارت ۲ (پایین راست)', 3 => 'محصول کارت ۳ (پایین چپ)' ] as $number => $label ) {
+			$this->add_control( 'grid_product_' . $number, [
+				'label' => $label,
+				'type' => 'tno_query',
+				'kind' => 'product',
+				'multiple' => false,
+				'label_block' => true,
+				'condition' => [ 'q_source' => 'pick' ],
+			] );
+		}
 
 		$this->end_controls_section();
 
@@ -179,8 +177,11 @@ class Elementor_TNO_Taste_Box_Widget extends \Elementor\Widget_Base {
 					2 => array( 'image' => 'grid_image_2', 'product' => 'grid_product_2', 'alt' => 'Grid Image 2' ),
 					3 => array( 'image' => 'grid_image_3', 'product' => 'grid_product_3', 'alt' => 'Grid Image 3' ),
 				);
-				foreach ( $grid_cells as $grid_cell ) :
-					$product_id = ! empty( $settings[ $grid_cell['product'] ] ) ? absint( $settings[ $grid_cell['product'] ] ) : 0;
+				$auto_ids = 'filter' === $settings['q_source'] && function_exists( 'wc_get_product' )
+					? wp_list_pluck( tno_content_query( $this->query_choice( $settings ), 3 )->posts, 'ID' )
+					: null;
+				foreach ( $grid_cells as $number => $grid_cell ) :
+					$product_id = absint( null === $auto_ids ? ( $settings[ $grid_cell['product'] ] ?? 0 ) : ( $auto_ids[ $number - 1 ] ?? 0 ) );
 					$product    = ( $product_id && function_exists( 'wc_get_product' ) ) ? wc_get_product( $product_id ) : false;
 
 					if ( $product ) {
@@ -202,36 +203,6 @@ class Elementor_TNO_Taste_Box_Widget extends \Elementor\Widget_Base {
 			</div>
 		</<?php echo $wrapper_tag; ?>>
 		<?php
-	}
-
-	/**
-	 * Products offered in the "کارت محصول (هاور)" selects (cached for the request).
-	 *
-	 * @return array<int,string>
-	 */
-	private function get_product_choices() {
-		static $choices = null;
-		if ( null !== $choices ) {
-			return $choices;
-		}
-		$choices = array();
-		if ( ! function_exists( 'get_posts' ) || ! post_type_exists( 'product' ) ) {
-			return $choices;
-		}
-		$ids = get_posts( array(
-			'post_type'        => 'product',
-			'post_status'      => 'publish',
-			'posts_per_page'   => 300,
-			'orderby'          => 'date',
-			'order'            => 'DESC',
-			'fields'           => 'ids',
-			'no_found_rows'    => true,
-			'suppress_filters' => true,
-		) );
-		foreach ( $ids as $id ) {
-			$choices[ $id ] = get_the_title( $id );
-		}
-		return $choices;
 	}
 
 	/**

@@ -6,6 +6,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 class Elementor_TNO_Flash_Deal_Widget extends \Elementor\Widget_Base {
 
     use TNO_Ticker_Trait;
+    use TNO_Query_Trait;
 
     public function get_name() {
         return 'tno_flash_deal';
@@ -42,15 +43,7 @@ class Elementor_TNO_Flash_Deal_Widget extends \Elementor\Widget_Base {
             ]
         );
 
-        $this->add_control(
-            'product_cat',
-            [
-                'label' => 'دسته‌بندی محصولات',
-                'type' => \Elementor\Controls_Manager::SELECT2,
-                'multiple' => true,
-                'options' => array_column( get_terms( [ 'taxonomy' => 'product_cat', 'hide_empty' => false ] ), 'name', 'term_id' ),
-            ]
-        );
+        $this->register_query_controls( $this, [ 'cats_key' => 'product_cat' ] );
 
         $this->add_control(
             'posts_per_page',
@@ -58,6 +51,7 @@ class Elementor_TNO_Flash_Deal_Widget extends \Elementor\Widget_Base {
                 'label' => 'تعداد کل محصولات (کویری)',
                 'type' => \Elementor\Controls_Manager::NUMBER,
                 'default' => 8,
+                'condition' => [ 'q_source' => 'filter' ],
             ]
         );
 
@@ -261,22 +255,7 @@ class Elementor_TNO_Flash_Deal_Widget extends \Elementor\Widget_Base {
     protected function render() {
         $settings = $this->get_settings_for_display();
 
-        $args = [
-            'post_type'      => 'product',
-            'posts_per_page' => $settings['posts_per_page'] ?: 5,
-        ];
-
-        if ( ! empty( $settings['product_cat'] ) ) {
-            $args['tax_query'] = [
-                [
-                    'taxonomy' => 'product_cat',
-                    'field'    => 'term_id',
-                    'terms'    => $settings['product_cat'],
-                ],
-            ];
-        }
-
-        $query = new \WP_Query( $args );
+        $query = tno_content_query( $this->query_choice( $settings, 'product', 'q_source', 'product_cat' ), (int) $settings['posts_per_page'] ?: 5 );
 
         if ( ! $query->have_posts() ) return;
 

@@ -31,7 +31,7 @@ function tno_plp_enqueue_assets() {
         'tno-plp-script',
         get_template_directory_uri() . '/assets/js/plp.js',
         array(),
-        '1.0.0',
+        (string) filemtime( get_template_directory() . '/assets/js/plp.js' ),
         true
     );
 
@@ -848,8 +848,9 @@ function tno_render_complete_plp_section( $override_settings = array() ) {
     $per_page   = isset( $override_settings['per_page'] ) ? absint( $override_settings['per_page'] ) : absint( get_theme_mod( 'tno_plp_per_page', 24 ) );
     $show_side  = isset( $override_settings['show_sidebar'] ) ? (bool) $override_settings['show_sidebar'] : get_theme_mod( 'tno_plp_show_sidebar', true );
 
+    $choice     = $override_settings['choice'] ?? array();
     $query_args = tno_build_plp_query_args( $filters, $per_page );
-    $query      = new WP_Query( $query_args );
+    $query      = new WP_Query( $choice ? tno_query_limit( $query_args, $choice ) : $query_args );
     $found      = (int) $query->found_posts;
 
     // دریافت لیست دسته‌بندی‌ها برای سایدبار
@@ -884,7 +885,7 @@ function tno_render_complete_plp_section( $override_settings = array() ) {
         'rating'     => 'بالاترین امتیاز',
     );
     ?>
-    <div class="tno-plp-wrapper" data-max-limit="<?php echo esc_attr( $filters['max_limit'] ); ?>" data-per-page="<?php echo esc_attr( $per_page ); ?>">
+    <div class="tno-plp-wrapper" data-max-limit="<?php echo esc_attr( $filters['max_limit'] ); ?>" data-per-page="<?php echo esc_attr( $per_page ); ?>"<?php echo $choice ? ' data-query="' . esc_attr( tno_query_sign( $choice ) ) . '"' : ''; ?>>
 
         <!-- ردیف هدر فیلتر و نوار مرتب‌سازی -->
         <div class="tno-plp-top-bar">
@@ -1196,8 +1197,9 @@ function tno_ajax_filter_plp_handler() {
     $filters          = tno_get_active_plp_filters( $_POST );
     $per_page         = isset( $_POST['per_page'] ) ? absint( $_POST['per_page'] ) : absint( get_theme_mod( 'tno_plp_per_page', 24 ) );
 
+    $choice     = isset( $_POST['query'] ) && is_string( $_POST['query'] ) ? tno_query_unsign( sanitize_text_field( wp_unslash( $_POST['query'] ) ) ) : array();
     $query_args = tno_build_plp_query_args( $filters, $per_page );
-    $query      = new WP_Query( $query_args );
+    $query      = new WP_Query( $choice ? tno_query_limit( $query_args, $choice ) : $query_args );
 
     wp_send_json_success( array(
         'products_html'   => tno_render_plp_products_loop( $query ),

@@ -271,6 +271,7 @@ if ( is_admin() ) {
 }
 require_once get_template_directory() . '/inc/blog-functions.php';
 require_once get_template_directory() . '/inc/blog-sections.php';
+require_once get_template_directory() . '/inc/content-query.php';
 require_once get_template_directory() . '/inc/blog-blocks.php';
 require_once get_template_directory() . '/inc/stories-functions.php';
 // Demo content: only while the WordPress importer runs.

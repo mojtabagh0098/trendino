@@ -106,12 +106,38 @@ class Elementor_TNO_PLP_Categories_Widget extends \Elementor\Widget_Base {
  */
 class Elementor_TNO_Archive_Products_Widget extends \Elementor\Widget_Base {
 
+    use TNO_Query_Trait;
+
     public function get_name() { return 'tno_archive_products'; }
     public function get_title() { return 'گرید و فیلتر محصولات آرشیو (PLP)'; }
     public function get_icon() { return 'eicon-products'; }
     public function get_categories() { return [ 'trendino' ]; }
 
     protected function register_controls() {
+        $this->start_controls_section( 'query_sec', [
+            'label' => 'کدام محصولات؟',
+            'tab'   => \Elementor\Controls_Manager::TAB_CONTENT,
+        ] );
+
+        $this->register_query_controls( $this, [
+            'default' => 'auto',
+            'order'   => false,
+            'sources' => [
+                'auto'   => 'خودکار (همه محصولات یا دسته همین صفحه)',
+                'filter' => 'بر اساس دسته، برچسب و ...',
+                'pick'   => 'انتخاب تکی محصولات',
+            ],
+        ] );
+
+        $this->add_control( 'query_note', [
+            'type'            => \Elementor\Controls_Manager::RAW_HTML,
+            'raw'             => 'فیلترهای سایدبار و مرتب‌سازی بالای لیست، داخل همین محصولات کار می‌کنند.',
+            'content_classes' => 'elementor-panel-alert elementor-panel-alert-info',
+            'condition'       => [ 'q_source!' => 'auto' ],
+        ] );
+
+        $this->end_controls_section();
+
         $this->start_controls_section( 'layout_sec', [
             'label' => 'چیدمان و تنظیمات',
             'tab'   => \Elementor\Controls_Manager::TAB_CONTENT,
@@ -175,6 +201,7 @@ class Elementor_TNO_Archive_Products_Widget extends \Elementor\Widget_Base {
                 'columns'      => $settings['columns'],
                 'per_page'     => $settings['per_page'],
                 'show_sidebar' => ( 'yes' === $settings['show_sidebar'] ),
+                'choice'       => 'auto' === $settings['q_source'] ? array() : $this->query_choice( $settings ),
             ) );
         }
     }

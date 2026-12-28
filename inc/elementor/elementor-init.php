@@ -24,6 +24,7 @@ function tno_register_elementor_widgets( $widgets_manager ) {
 
 	// 1. فراخوانی فایلهای حاوی کلاس ویجتها
 	require_once( get_template_directory() . '/inc/elementor/trait-tno-ticker.php' );
+	require_once( get_template_directory() . '/inc/elementor/trait-tno-query.php' );
 	require_once( get_template_directory() . '/inc/elementor/widgets/tno-box-title.php' );
 	require_once( get_template_directory() . '/inc/elementor/widgets/tno-stories.php' );
 	require_once( get_template_directory() . '/inc/elementor/widgets/tno-hero.php' );
@@ -114,6 +115,12 @@ add_filter( 'elementor/icons_manager/additional_tabs', function ( array $tabs ):
 		'icons'         => array( 'clock', 'phone', 'map', 'pin', 'chat', 'question', 'user', 'heart', 'bag', 'package', 'truck', 'check', 'star', 'gift', 'headset', 'shield', 'envelope', 'card', 'return', 'percent', 'telegram', 'instagram', 'whatsapp' ),
 	);
 	return $tabs;
+} );
+
+// کنترل جستجو و انتخاب محصول، نوشته، دسته و ...
+add_action( 'elementor/controls/register', function ( $controls_manager ) {
+	require_once get_template_directory() . '/inc/elementor/class-tno-control-query.php';
+	$controls_manager->register( new \TNO_Control_Query() );
 } );
 
 // استفاده از هوک استاندارد المنتور برای ثبت ویجت

@@ -3,6 +3,8 @@ if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
 
 class Elementor_TNO_Articles_Widget extends \Elementor\Widget_Base {
 
+	use TNO_Query_Trait;
+
 	public function get_name() { return 'tno_articles'; }
 	public function get_title() { return 'مقالات (ترندینو)'; }
 	public function get_icon() { return 'eicon-post-list'; }
@@ -17,24 +19,17 @@ class Elementor_TNO_Articles_Widget extends \Elementor\Widget_Base {
 			'tab' => \Elementor\Controls_Manager::TAB_CONTENT,
 		]);
 
-		$this->add_control('source', [
-			'label' => 'منبع داده‌ها',
-			'type' => \Elementor\Controls_Manager::SELECT,
-			'options' => [
-				'query' => 'نوشته‌های سایت (داینامیک)',
-				'manual' => 'ورود دستی',
+		$this->register_query_controls( $this, [
+			'type' => 'post',
+			'source_key' => 'source',
+			'filter_value' => 'query',
+			'cats_key' => 'category',
+			'sources' => [
+				'query' => 'نوشته‌های سایت، بر اساس دسته، برچسب و ...',
+				'pick' => 'انتخاب تکی نوشته‌ها',
+				'manual' => 'ورود دستی متن و تصویر',
 			],
-			'default' => 'query',
-		]);
-
-		// Query Controls
-		$this->add_control('category', [
-			'label' => 'دسته‌بندی (خالی برای همه)',
-			'type' => \Elementor\Controls_Manager::SELECT2,
-			'multiple' => true,
-			'options' => array_column( get_terms( [ 'taxonomy' => 'category', 'hide_empty' => false ] ), 'name', 'term_id' ),
-			'condition' => [ 'source' => 'query' ],
-		]);
+		] );
 
 		$this->add_control('posts_per_page', [
 			'label' => 'تعداد نمایش',
@@ -194,11 +189,11 @@ class Elementor_TNO_Articles_Widget extends \Elementor\Widget_Base {
 		$slider_config = [];
 		if ($is_carousel) {
 			$slider_config = [
-				'slidesPerView' => (float) ( $settings['slides_to_show_mobile'] ?: 1 ),
+				'slidesPerView' => (float) ( ( $settings['slides_to_show_mobile'] ?? 0 ) ?: 1 ),
 				'spaceBetween' => 15,
 				'loop' => 'yes' === $settings['loop'],
 				'breakpoints' => [
-					768 => [ 'slidesPerView' => (float) ( $settings['slides_to_show_tablet'] ?: 2 ) ],
+					768 => [ 'slidesPerView' => (float) ( ( $settings['slides_to_show_tablet'] ?? 0 ) ?: 2 ) ],
 					1025 => [ 'slidesPerView' => (float) ( $settings['slides_to_show'] ?: 4 ) ],
 				]
 			];
@@ -209,15 +204,8 @@ class Elementor_TNO_Articles_Widget extends \Elementor\Widget_Base {
 
 		// Prepare Items Array
 		$items = [];
-		if ( 'query' === $settings['source'] ) {
-			$args = [
-				'post_type' => 'post',
-				'posts_per_page' => $settings['posts_per_page'] ?: 4,
-			];
-			if ( ! empty( $settings['category'] ) ) {
-				$args['category__in'] = $settings['category'];
-			}
-			$query = new \WP_Query( $args );
+		if ( 'manual' !== $settings['source'] ) {
+			$query = tno_content_query( $this->query_choice( $settings, 'post', 'source', 'category' ), (int) $settings['posts_per_page'] ?: 4 );
 			if ( $query->have_posts() ) {
 				while ( $query->have_posts() ) {
 					$query->the_post();

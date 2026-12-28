@@ -4,6 +4,7 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 class Elementor_Trendino_Products_Widget extends \Elementor\Widget_Base {
 
 	use TNO_Ticker_Trait;
+	use TNO_Query_Trait;
 
 	public function get_name() { return 'trendino_products'; }
 	public function get_title() { return 'محصولات پرفروش ترندینو'; }
@@ -43,6 +44,7 @@ class Elementor_Trendino_Products_Widget extends \Elementor\Widget_Base {
 
 		$this->add_control('posts_per_page', [
 			'label' => 'تعداد محصول در هر تب',
+			'description' => 'روی تب‌هایی که محصولاتشان تکی انتخاب شده اثر ندارد.',
 			'type' => \Elementor\Controls_Manager::NUMBER,
 			'default' => 6,
 		]);
@@ -53,14 +55,16 @@ class Elementor_Trendino_Products_Widget extends \Elementor\Widget_Base {
 			'type' => \Elementor\Controls_Manager::TEXT,
 			'required' => true,
 		]);
+		$this->register_query_controls( $repeater );
 		$repeater->add_control('category_slug', [
-			'label' => 'نامک دسته‌بندی ووکامرس (Slug)',
+			'label' => 'نامک دسته‌بندی (Slug)',
+			'description' => 'روش قدیمی انتخاب دسته؛ فقط وقتی «دسته‌بندی‌ها» خالی باشد استفاده می‌شود. برای نمایش همه دسته‌ها این را هم خالی کنید.',
 			'type' => \Elementor\Controls_Manager::TEXT,
-			'required' => true,
+			'condition' => [ 'q_source' => 'filter' ],
 		]);
 
 		$this->add_control('tabs', [
-			'label' => 'تب‌های دسته‌بندی',
+			'label' => 'تب‌ها',
 			'type' => \Elementor\Controls_Manager::REPEATER,
 			'fields' => $repeater->get_controls(),
 			'default' => [
@@ -190,20 +194,17 @@ class Elementor_Trendino_Products_Widget extends \Elementor\Widget_Base {
 
 	/** محصولات یک تب: اسلایدر ساده، اسلایدر متحرک یا شبکه دو ردیفی. */
 	private function render_products( array $tab, array $settings ) {
-		$query = new \WP_Query( [
-			'post_type'      => 'product',
-			'posts_per_page' => $settings['posts_per_page'],
-			'tax_query'      => [
-				[
-					'taxonomy' => 'product_cat',
-					'field'    => 'slug',
-					'terms'    => $tab['category_slug'],
-				],
-			],
-		] );
+		$choice = $this->query_choice( $tab );
+		$slug   = trim( (string) ( $tab['category_slug'] ?? '' ) );
+		if ( 'filter' === $choice['source'] && ! $choice['cats'] && '' !== $slug ) {
+			$term = get_term_by( 'slug', $slug, 'product_cat' );
+			// دسته‌ای که پیدا نشود نباید به معنی «همه محصولات» باشد.
+			$choice = $term ? [ 'cats' => [ $term->term_id ] ] + $choice : [ 'source' => 'pick', 'ids' => [] ];
+		}
+		$query = tno_content_query( $choice, (int) $settings['posts_per_page'] ?: 6 );
 
 		if ( ! $query->have_posts() ) {
-			echo '<p class="tno-no-products">محصولی در این دسته یافت نشد.</p>';
+			echo '<p class="tno-no-products">محصولی برای این تب یافت نشد.</p>';
 			return;
 		}
 

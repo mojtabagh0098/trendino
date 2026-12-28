@@ -124,6 +124,7 @@ document.addEventListener('DOMContentLoaded', function () {
         formData.append('orderby', currentOrderby);
         formData.append('paged', currentPage);
         formData.append('per_page', perPage);
+        if (plpWrapper.dataset.query) formData.append('query', plpWrapper.dataset.query);
 
         // دسته‌بندی‌ها
         plpWrapper.querySelectorAll('input[name="tno_cats[]"]:checked').forEach(el => {
