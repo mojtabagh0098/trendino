@@ -1,0 +1,81 @@
+/* Animated product sliders of the flash-deal widget. Movement: assets/js/ticker.js */
+.tno-ticker { --cols: var(--n); }
+/* The row must start at the edge it moves towards, also on an RTL page. */
+.tno-ticker__view { overflow: hidden; overflow: clip; container-type: inline-size; direction: ltr; touch-action: pan-y; }
+
+.tno-ticker__track {
+	display: flex;
+	gap: var(--gap);
+	width: max-content;
+	min-width: 100%;
+	margin: 0;
+	padding: 0;
+	position: relative;
+	list-style: none;
+	will-change: transform;
+}
+
+.tno-ticker[data-direction="right"] .tno-ticker__view { direction: rtl; }
+.tno-ticker__item { flex: none; width: calc((100cqw - var(--gap) * (var(--cols) - 1)) / var(--cols)); direction: rtl; user-select: none; -webkit-user-select: none; }
+.tno-ticker.is-natural .tno-ticker__item { width: auto; }
+.tno-ticker .prod-card { height: 100%; }
+.tno-ticker .prod-thumb a { display: block; width: 100%; }
+.tno-ticker .prod-thumb img { display: block; width: 100%; margin: 0 auto; object-fit: contain; -webkit-user-drag: none; }
+.tno-ticker .prod-panel--info { display: flex; flex: 1; flex-direction: column; justify-content: space-between; }
+.tno-ticker .prod-title { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.tno-ticker.is-dragging { cursor: grabbing; }
+.tno-ticker.is-dragging a { pointer-events: none; }
+.tno-ticker .prod-price ins { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.tno-ticker .tno-swiper-btn { padding: 0; }
+.tno-ticker .tno-swiper-prev { right: 8px; }
+.tno-ticker .tno-swiper-next { left: 8px; }
+
+/* 1. Reel: tall cards passing behind faded edges */
+.tno-ticker.is-reel.has-layout .prod-card { padding: 12px; }
+.is-reel .tno-ticker__view { -webkit-mask: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); mask: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); }
+.tno-ticker.is-reel.has-layout .prod-thumb { width: auto; height: auto; aspect-ratio: 4 / 5; min-height: 0; margin: -12px -12px 0; border-radius: inherit; background: #f7f7f7; overflow: hidden; }
+.tno-ticker.is-reel.has-layout .prod-thumb a { height: 100%; }
+.tno-ticker.is-reel.has-layout .prod-thumb img { height: 100%; max-height: none; padding: 12%; mix-blend-mode: multiply; }
+
+/* 2. Flip: every card is two panels, upside down in every second card */
+.tno-ticker.is-flip.has-layout .prod-card { gap: 8px; padding: 0; border: 0 !important; background: none !important; }
+.tno-ticker.is-flip.has-layout .prod-card.is-reversed { flex-direction: column-reverse; }
+.tno-ticker.is-flip.has-layout .prod-panel { position: relative; padding: 16px; border: 1px solid var(--line, #ececec); border-radius: 12px; background: #fff; }
+.tno-ticker.is-flip.has-layout .prod-panel--info { flex: none; min-height: 132px; }
+.tno-ticker.is-flip.has-layout .prod-panel--media { display: grid; flex: 1; place-items: center; }
+.tno-ticker.is-flip.has-layout .prod-thumb { width: 78%; height: auto; aspect-ratio: 1; min-height: 0; }
+
+.tno-ticker.is-flip.has-layout .prod-thumb img { max-height: none; }
+
+/* Edge to edge, also inside a boxed section. --edge is the page width without the scrollbar. */
+.is-flip.is-bleed { width: var(--edge, 100vw); margin-inline: calc(50% - var(--edge, 100vw) / 2); }
+
+/* 3. Focus: the middle card grows, then lights up */
+.is-focus .tno-ticker__view { -webkit-mask: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); mask: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); }
+.is-focus .tno-ticker__track { padding: 40px 0; }
+.is-focus .prod-card { background: #f7f7f7; transition: transform .55s cubic-bezier(.4, 0, .2, 1), background-color .4s, box-shadow .4s, border-color .4s; }
+.is-focus .prod-thumb img { mix-blend-mode: multiply; }
+.is-focus .is-near { position: relative; z-index: 1; }
+.is-focus .is-near .prod-card { transform: scale(1.15); }
+.is-focus .is-lit .prod-card { border-color: transparent; background: #fff; box-shadow: 0 12px 34px rgb(15 23 42 / 14%); }
+.is-focus.is-still .prod-card { transition: none; }
+
+/* 4. Strip: one slim line of small products */
+.is-strip .tno-ticker__view { -webkit-mask: linear-gradient(90deg, transparent, #000 60px, #000 calc(100% - 60px), transparent); mask: linear-gradient(90deg, transparent, #000 60px, #000 calc(100% - 60px), transparent); }
+.tno-ticker.is-strip.has-layout .prod-card { flex-direction: row; align-items: center; gap: 12px; padding: 6px 0; border-color: transparent; background: none; }
+.tno-ticker.is-strip.has-layout .prod-thumb { flex: none; width: 64px; height: 64px; min-height: 0; margin: 0; }
+.tno-ticker.is-strip.has-layout .prod-thumb img { width: 64px; height: 64px; }
+.tno-ticker.is-strip.has-layout .prod-title { display: block; max-width: 220px; min-height: 0; font-size: 14px; line-height: 28px; text-overflow: ellipsis; white-space: nowrap; }
+.tno-ticker.is-strip.has-layout :is(.prod-price-row, .prod-price-row-simple) { display: flex; align-items: center; justify-content: flex-start; gap: 8px; min-height: 0; margin: 0; }
+.tno-ticker.is-strip.has-layout .prod-price { font-size: 14px; }
+.tno-ticker.is-strip.has-layout .prod-price del { display: none; }
+.tno-ticker.is-strip.has-layout .prod-discount { padding: 0 5px; font-size: 12px; line-height: 22px; }
+
+@media (max-width: 1024px) { .tno-ticker { --cols: var(--n-tablet); } }
+
+@media (max-width: 767px) {
+	.tno-ticker { --cols: var(--n-mobile); }
+	.tno-flash-deal-wrapper.tno-ticker { padding: 0; }
+	.is-strip.has-layout { --gap: 36px !important; }
+	.is-focus { --gap: 28px !important; }
+}

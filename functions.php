@@ -52,6 +52,10 @@ function add_theme_scripts() {
         true 
     );
 
+    // انیمیشن‌های اسلایدر محصولات؛ ویجت آن‌ها را فقط در صورت نیاز بارگذاری می‌کند
+    wp_register_style( 'tno-ticker', get_template_directory_uri() . '/assets/css/ticker.css', [ 'style' ], (string) filemtime( get_template_directory() . '/assets/css/ticker.css' ) );
+    wp_register_script( 'tno-ticker', get_template_directory_uri() . '/assets/js/ticker.js', [], (string) filemtime( get_template_directory() . '/assets/js/ticker.js' ), true );
+
 	// wp_enqueue_script( 'script', get_template_directory_uri() . '/js/script.js', array( 'jquery' ), 1.1, true );
 
 	if ( is_singular() && comments_open() && get_option( 'thread_comments' ) ) {
