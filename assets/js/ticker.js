@@ -87,6 +87,8 @@
 			paint();
 			mark(true, true);
 			wait = 0;
+			last = performance.now();
+			run();
 		}
 
 		function go(to) {
@@ -122,7 +124,7 @@
 
 		function tick(now) {
 			frame = 0;
-			if (!root.isConnected) return;
+			if (!root.isConnected || !loop) return;
 			const time = Math.min(64, now - last);
 			last = now;
 
@@ -251,7 +253,9 @@
 	else all(document);
 
 	// The Elementor editor prints the widget again after every change.
-	const hook = () => window.elementorFrontend.hooks.addAction('frontend/element_ready/tno_flash_deal.default', ($scope) => all($scope[0]));
+	const hook = () => ['tno_flash_deal', 'trendino_products', 'tno_carousel'].forEach((name) => {
+		window.elementorFrontend.hooks.addAction(`frontend/element_ready/${name}.default`, ($scope) => all($scope[0]));
+	});
 	if (window.elementorFrontend && window.elementorFrontend.hooks) hook();
 	else if (window.jQuery) window.jQuery(window).on('elementor/frontend/init', hook);
 })();

@@ -121,9 +121,10 @@ jQuery(window).on('elementor/frontend/init', function () {
     // ==========================================
     // ۳. تب‌های محصولات (سازگاری با ویرایشگر المنتور)
     // ==========================================
-    elementorFrontend.hooks.addAction('frontend/element_ready/trendino_products.default', function () {
+    elementorFrontend.hooks.addAction('frontend/element_ready/trendino_products.default', function ($scope) {
         initTrendinoTabs();
         initTrendinoBestSellersTabs();
+        initBestSellersSliders($scope[0]);
     });
 
     // ==========================================
@@ -235,6 +236,7 @@ document.addEventListener("DOMContentLoaded", function () {
     initAboutTestimonialsCarousel(document);
     initTnoHeroCarousels(document);
     initTnoCarousels(document);
+    initBestSellersSliders(document);
 });
 
 if (window.elementorFrontend && window.elementorFrontend.hooks) {
@@ -469,5 +471,26 @@ function handleBestSellerTabClick(e) {
     const targetPane = wrapper.querySelector(`#${targetId}`);
     if (targetPane) {
         targetPane.classList.add('active');
+        initBestSellersSliders(targetPane);
     }
+}
+
+// اسلایدر هر تب وقتی ساخته می‌شود که تب باز است؛ تب پنهان عرض ندارد.
+function initBestSellersSliders(root) {
+    if (typeof Swiper === 'undefined') return;
+    root.querySelectorAll('.tno-bs-swiper').forEach((el) => {
+        const pane = el.closest('.tno-tab-pane');
+        if (el.swiper || (pane && !pane.classList.contains('active'))) return;
+
+        const options = JSON.parse(el.dataset.settings || '{}');
+        const slider = el.closest('.tno-bs-slider');
+        const prevEl = slider.querySelector('.tno-swiper-prev');
+        const nextEl = slider.querySelector('.tno-swiper-next');
+        const dots = el.querySelector('.swiper-pagination');
+        if (prevEl && nextEl) options.navigation = { prevEl, nextEl };
+        if (dots) options.pagination = { el: dots, clickable: true };
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) delete options.autoplay;
+
+        new Swiper(el, options);
+    });
 }

@@ -1,4 +1,4 @@
-/* Animated product sliders of the flash-deal widget. Movement: assets/js/ticker.js */
+/* Animated sliders of the product and carousel widgets. Movement: assets/js/ticker.js */
 .tno-ticker { --cols: var(--n); }
 /* The row must start at the edge it moves towards, also on an RTL page. */
 .tno-ticker__view { overflow: hidden; overflow: clip; container-type: inline-size; direction: ltr; touch-action: pan-y; }
@@ -18,7 +18,8 @@
 .tno-ticker[data-direction="right"] .tno-ticker__view { direction: rtl; }
 .tno-ticker__item { flex: none; width: calc((100cqw - var(--gap) * (var(--cols) - 1)) / var(--cols)); direction: rtl; user-select: none; -webkit-user-select: none; }
 .tno-ticker.is-natural .tno-ticker__item { width: auto; }
-.tno-ticker .prod-card { height: 100%; }
+.tno-ticker .prod-card, .tno-ticker .tno-hz-card { height: 100%; }
+.tno-ticker .tno-hz-image img { -webkit-user-drag: none; }
 .tno-ticker .prod-thumb a { display: block; width: 100%; }
 .tno-ticker .prod-thumb img { display: block; width: 100%; margin: 0 auto; object-fit: contain; -webkit-user-drag: none; }
 .tno-ticker .prod-panel--info { display: flex; flex: 1; flex-direction: column; justify-content: space-between; }
@@ -27,8 +28,8 @@
 .tno-ticker.is-dragging a { pointer-events: none; }
 .tno-ticker .prod-price ins { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
 .tno-ticker .tno-swiper-btn { padding: 0; }
-.tno-ticker .tno-swiper-prev { right: 8px; }
-.tno-ticker .tno-swiper-next { left: 8px; }
+.tno-flash-deal-wrapper.tno-ticker .tno-swiper-prev { right: 8px; }
+.tno-flash-deal-wrapper.tno-ticker .tno-swiper-next { left: 8px; }
 
 /* 1. Reel: tall cards passing behind faded edges */
 .tno-ticker.is-reel.has-layout .prod-card { padding: 12px; }
@@ -52,12 +53,22 @@
 /* 3. Focus: the middle card grows, then lights up */
 .is-focus .tno-ticker__view { -webkit-mask: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); mask: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); }
 .is-focus .tno-ticker__track { padding: 40px 0; }
-.is-focus .prod-card { background: #f7f7f7; transition: transform .55s cubic-bezier(.4, 0, .2, 1), background-color .4s, box-shadow .4s, border-color .4s; }
-.is-focus .prod-thumb img { mix-blend-mode: multiply; }
+.is-focus :is(.prod-card, .tno-hz-card) { background: #f7f7f7; }
+.is-focus :is(.prod-card, .tno-hz-card, .tno-carousel-slide) { transition: transform .55s cubic-bezier(.4, 0, .2, 1), background-color .4s, box-shadow .4s, border-color .4s, color .4s; }
+.is-focus :is(.prod-thumb, .tno-hz-image) img { mix-blend-mode: multiply; }
 .is-focus .is-near { position: relative; z-index: 1; }
-.is-focus .is-near .prod-card { transform: scale(1.15); }
-.is-focus .is-lit .prod-card { border-color: transparent; background: #fff; box-shadow: 0 12px 34px rgb(15 23 42 / 14%); }
-.is-focus.is-still .prod-card { transition: none; }
+.is-focus .is-near :is(.prod-card, .tno-hz-card, .tno-carousel-slide) { transform: scale(1.15); }
+.is-focus .is-lit :is(.prod-card, .tno-hz-card) { border-color: transparent; background: #fff; box-shadow: 0 12px 34px rgb(15 23 42 / 14%); }
+.is-focus.is-still :is(.prod-card, .tno-hz-card, .tno-carousel-slide) { transition: none; }
+
+/* Carousel widget: the middle card takes its own hover look (colours, picture, icon). */
+.tno-carousel-outer.is-focus .tno-ticker__track { padding: 14px 0; }
+.is-lit .tno-carousel-slide { background-color: var(--tno-slide-bg-hover, var(--tno-slide-default-bg-hover)); }
+.is-lit .tno-carousel-slide.has-icon .tno-carousel-slide-icon { color: var(--tno-slide-icon-hover-color, #fff); background-color: var(--tno-slide-icon-hover-bg, transparent); }
+.is-lit .tno-carousel-slide-icon :is(i, svg) { fill: var(--tno-slide-icon-hover-color, #fff); }
+.is-lit .has-hover-img .tno-carousel-bg-img--normal { opacity: 0; }
+.is-lit .has-hover-img .tno-carousel-bg-img--hover { opacity: 1; }
+.is-invert-hover .is-lit .tno-carousel-slide:not(.has-hover-img) .tno-carousel-bg-img--normal { filter: brightness(0) invert(1); }
 
 /* 4. Strip: one slim line of small products */
 .is-strip .tno-ticker__view { -webkit-mask: linear-gradient(90deg, transparent, #000 60px, #000 calc(100% - 60px), transparent); mask: linear-gradient(90deg, transparent, #000 60px, #000 calc(100% - 60px), transparent); }
@@ -76,5 +87,5 @@
 	.tno-ticker { --cols: var(--n-mobile); }
 	.tno-flash-deal-wrapper.tno-ticker { padding: 0; }
 	.is-strip.has-layout { --gap: 36px !important; }
-	.is-focus { --gap: 28px !important; }
+	.is-focus:not(.tno-carousel-outer) { --gap: 28px !important; }
 }

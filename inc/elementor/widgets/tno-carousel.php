@@ -22,7 +22,23 @@ class Elementor_TNO_Carousel_Widget extends \Elementor\Widget_Base {
 	}
 
 	public function get_script_depends() {
-		return [ 'swiper', 'tno-widgets-script' ];
+		if ( $this->is_editing() ) {
+			return [ 'swiper', 'tno-widgets-script', 'tno-ticker' ];
+		}
+		return $this->is_focus() ? [ 'tno-ticker' ] : [ 'swiper', 'tno-widgets-script' ];
+	}
+
+	public function get_style_depends() {
+		return $this->is_editing() || $this->is_focus() ? [ 'tno-ticker' ] : [];
+	}
+
+	private function is_editing(): bool {
+		$elementor = \Elementor\Plugin::$instance;
+		return $elementor->editor->is_edit_mode() || $elementor->preview->is_preview_mode();
+	}
+
+	private function is_focus(): bool {
+		return 'focus' === ( ( (array) $this->get_data( 'settings' ) )['slider_animation'] ?? '' );
 	}
 
 	protected function register_controls() {
@@ -131,6 +147,55 @@ class Elementor_TNO_Carousel_Widget extends \Elementor\Widget_Base {
 			]
 		);
 
+		$this->add_control(
+			'slider_animation',
+			[
+				'label'       => 'انیمیشن اسلایدر',
+				'type'        => \Elementor\Controls_Manager::SELECT,
+				'label_block' => true,
+				'default'     => 'classic',
+				'options'     => [
+					'classic' => 'اسلایدر ساده',
+					'focus'   => 'تمرکز روی کارت وسط (قدم‌به‌قدم)',
+				],
+				'description' => 'در حالت تمرکز، کارت وسط بزرگ می‌شود و رنگ‌ها و تصویر «هاور» خودش را می‌گیرد.',
+			]
+		);
+
+		$this->add_control(
+			'focus_delay',
+			[
+				'label'     => 'مکث روی هر کارت (ثانیه)',
+				'type'      => \Elementor\Controls_Manager::NUMBER,
+				'min'       => 0.5,
+				'max'       => 15,
+				'step'      => 0.1,
+				'default'   => 1.5,
+				'condition' => [ 'slider_animation' => 'focus' ],
+			]
+		);
+
+		$this->add_control(
+			'focus_direction',
+			[
+				'label'     => 'جهت حرکت',
+				'type'      => \Elementor\Controls_Manager::SELECT,
+				'default'   => 'left',
+				'options'   => [ 'left' => 'به سمت چپ', 'right' => 'به سمت راست' ],
+				'condition' => [ 'slider_animation' => 'focus' ],
+			]
+		);
+
+		$this->add_control(
+			'focus_pause',
+			[
+				'label'     => 'توقف با رفتن ماوس روی کارت‌ها',
+				'type'      => \Elementor\Controls_Manager::SWITCHER,
+				'default'   => 'yes',
+				'condition' => [ 'slider_animation' => 'focus' ],
+			]
+		);
+
 		$this->add_responsive_control(
 			'slides_to_show',
 			[
@@ -148,18 +213,20 @@ class Elementor_TNO_Carousel_Widget extends \Elementor\Widget_Base {
 		$this->add_control(
 			'loop',
 			[
-				'label'   => 'حلقه بی‌نهایت',
-				'type'    => \Elementor\Controls_Manager::SWITCHER,
-				'default' => 'yes',
+				'label'     => 'حلقه بی‌نهایت',
+				'type'      => \Elementor\Controls_Manager::SWITCHER,
+				'default'   => 'yes',
+				'condition' => [ 'slider_animation' => 'classic' ],
 			]
 		);
 
 		$this->add_control(
 			'autoplay',
 			[
-				'label'   => 'پخش خودکار',
-				'type'    => \Elementor\Controls_Manager::SWITCHER,
-				'default' => 'no',
+				'label'     => 'پخش خودکار',
+				'type'      => \Elementor\Controls_Manager::SWITCHER,
+				'default'   => 'no',
+				'condition' => [ 'slider_animation' => 'classic' ],
 			]
 		);
 
@@ -346,7 +413,7 @@ class Elementor_TNO_Carousel_Widget extends \Elementor\Widget_Base {
 				'type'      => \Elementor\Controls_Manager::COLOR,
 				'default'   => '#FFFFFF',
 				'selectors' => [
-					'{{WRAPPER}} .tno-carousel-slide:hover' => 'color: {{VALUE}};',
+					'{{WRAPPER}} .tno-carousel-slide:hover, {{WRAPPER}} .is-lit .tno-carousel-slide' => 'color: {{VALUE}};',
 				],
 			]
 		);
@@ -357,7 +424,7 @@ class Elementor_TNO_Carousel_Widget extends \Elementor\Widget_Base {
 				'label'     => 'رنگ حاشیه اسلاید (هاور)',
 				'type'      => \Elementor\Controls_Manager::COLOR,
 				'selectors' => [
-					'{{WRAPPER}} .tno-carousel-slide:hover' => 'border-color: {{VALUE}};',
+					'{{WRAPPER}} .tno-carousel-slide:hover, {{WRAPPER}} .is-lit .tno-carousel-slide' => 'border-color: {{VALUE}};',
 				],
 			]
 		);
@@ -490,6 +557,8 @@ class Elementor_TNO_Carousel_Widget extends \Elementor\Widget_Base {
 			];
 		}
 
+		$is_focus = 'focus' === ( $settings['slider_animation'] ?? '' );
+
 		$outer_vars = sprintf(
 			'--tno-car-cols: %s; --tno-car-cols-tablet: %s; --tno-car-cols-mobile: %s; --tno-car-gap: %dpx;',
 			esc_attr( (string) $desktop_slides ),
@@ -497,15 +566,24 @@ class Elementor_TNO_Carousel_Widget extends \Elementor\Widget_Base {
 			esc_attr( (string) $mobile_slides ),
 			$spacing
 		);
+		if ( $is_focus ) {
+			$outer_vars .= sprintf( ' --n: %s; --n-tablet: %s; --n-mobile: %s; --gap: %dpx;', $desktop_slides, $tablet_slides, $mobile_slides, $spacing );
+		}
 		?>
 		<div
 			id="<?php echo esc_attr( $id ); ?>-outer"
-			class="tno-carousel-outer<?php echo $show_arrows ? ' has-arrows' : ''; ?><?php echo $invert_hover ? ' is-invert-hover' : ''; ?> is-fit-<?php echo esc_attr( $image_fit ); ?>"
+			class="tno-carousel-outer<?php echo $is_focus ? ' tno-ticker is-focus' : ''; ?><?php echo $show_arrows ? ' has-arrows' : ''; ?><?php echo $invert_hover ? ' is-invert-hover' : ''; ?> is-fit-<?php echo esc_attr( $image_fit ); ?>"
 			dir="rtl"
 			style="<?php echo $outer_vars; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>"
+			<?php if ( $is_focus ) : ?>
+				data-mode="step"
+				data-direction="<?php echo 'right' === ( $settings['focus_direction'] ?? '' ) ? 'right' : 'left'; ?>"
+				data-delay="<?php echo esc_attr( (string) ( (float) ( $settings['focus_delay'] ?? 0 ) ?: 1.5 ) ); ?>"
+				data-pause="<?php echo 'yes' === ( $settings['focus_pause'] ?? 'yes' ) ? '1' : '0'; ?>"
+			<?php endif; ?>
 		>
 			<?php if ( $show_arrows ) : ?>
-				<button type="button" class="tno-carousel-btn tno-carousel-prev" aria-label="قبلی">
+				<button type="button" class="tno-carousel-btn tno-carousel-prev"<?php echo $is_focus ? ' data-ticker-step="right"' : ''; ?> aria-label="قبلی">
 					<?php if ( ! empty( $settings['prev_arrow_icon']['value'] ) ) : ?>
 						<?php \Elementor\Icons_Manager::render_icon( $settings['prev_arrow_icon'], [ 'aria-hidden' => 'true' ] ); ?>
 					<?php else : ?>
@@ -516,10 +594,14 @@ class Elementor_TNO_Carousel_Widget extends \Elementor\Widget_Base {
 
 			<div
 				id="<?php echo esc_attr( $id ); ?>"
-				class="tno-carousel swiper"
-				data-settings="<?php echo esc_attr( wp_json_encode( $swiper_settings ) ); ?>"
+				<?php if ( $is_focus ) : ?>
+					class="tno-ticker__view"
+				<?php else : ?>
+					class="tno-carousel swiper"
+					data-settings="<?php echo esc_attr( wp_json_encode( $swiper_settings ) ); ?>"
+				<?php endif; ?>
 			>
-				<div class="swiper-wrapper">
+				<div class="<?php echo $is_focus ? 'tno-ticker__track' : 'swiper-wrapper'; ?>">
 					<?php foreach ( $slides as $idx => $slide ) :
 						$bg_url = '';
 						if ( ! empty( $slide['slide_bg']['url'] ) ) {
@@ -567,10 +649,13 @@ class Elementor_TNO_Carousel_Widget extends \Elementor\Widget_Base {
 						if ( $link_url !== '' ) {
 							$this->add_link_attributes( 'slide_link_' . $idx, $slide['slide_link'] );
 						}
+						if ( $is_focus ) {
+							echo '<div class="tno-ticker__item">';
+						}
 						?>
 						<<?php echo esc_attr( $tag ); ?>
 							<?php echo $link_url !== '' ? $this->get_render_attribute_string( 'slide_link_' . $idx ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-							class="swiper-slide tno-carousel-slide<?php echo $has_img ? ' has-bg-img' : ''; ?><?php echo $has_himg ? ' has-hover-img' : ''; ?><?php echo $has_icon ? ' has-icon' : ''; ?><?php echo $has_txt ? ' has-content' : ''; ?>"
+							class="<?php echo $is_focus ? '' : 'swiper-slide '; ?>tno-carousel-slide<?php echo $has_img ? ' has-bg-img' : ''; ?><?php echo $has_himg ? ' has-hover-img' : ''; ?><?php echo $has_icon ? ' has-icon' : ''; ?><?php echo $has_txt ? ' has-content' : ''; ?>"
 							<?php if ( $slide_inline !== '' ) : ?>style="<?php echo $slide_inline; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>"<?php endif; ?>
 						>
 							<?php if ( $has_img ) : ?>
@@ -593,12 +678,13 @@ class Elementor_TNO_Carousel_Widget extends \Elementor\Widget_Base {
 								</div>
 							<?php endif; ?>
 						</<?php echo esc_attr( $tag ); ?>>
+						<?php if ( $is_focus ) : ?></div><?php endif; ?>
 					<?php endforeach; ?>
 				</div>
 			</div>
 
 			<?php if ( $show_arrows ) : ?>
-				<button type="button" class="tno-carousel-btn tno-carousel-next" aria-label="بعدی">
+				<button type="button" class="tno-carousel-btn tno-carousel-next"<?php echo $is_focus ? ' data-ticker-step="left"' : ''; ?> aria-label="بعدی">
 					<?php if ( ! empty( $settings['next_arrow_icon']['value'] ) ) : ?>
 						<?php \Elementor\Icons_Manager::render_icon( $settings['next_arrow_icon'], [ 'aria-hidden' => 'true' ] ); ?>
 					<?php else : ?>

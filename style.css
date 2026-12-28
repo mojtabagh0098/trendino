@@ -8164,6 +8164,35 @@ a:hover > .tno-mm-arrow {
     }
 }
 
+/* ---------- best sellers as a slider: same sizes before and after Swiper starts ---------- */
+.tno-flash-deal-wrapper.tno-bs-slider { --cols: var(--n); --gap: 20px; padding: 0; }
+.tno-bs-swiper { overflow: hidden; }
+.tno-bs-swiper .swiper-wrapper { display: flex; }
+.tno-bs-swiper .swiper-slide { display: flex; flex: 0 0 auto; flex-direction: column; gap: 16px; height: auto; }
+.tno-bs-swiper:not(.swiper-initialized) .swiper-slide { width: calc((100% - var(--gap) * (var(--cols) - 1)) / var(--cols)); margin-inline-end: var(--gap); }
+.tno-bs-swiper .tno-hz-card { flex: 1 1 auto; }
+.tno-bs-swiper.has-two-rows .tno-hz-card:only-child { flex-grow: 0; }
+.tno-bs-slider .swiper-pagination { position: static; display: flex; justify-content: center; gap: 6px; margin-top: 14px; }
+.tno-bs-slider .swiper-pagination-bullet { margin: 0 !important; }
+.tno-bs-slider .tno-swiper-btn { padding: 0; }
+
+@media (max-width: 1024px) {
+    .tno-flash-deal-wrapper.tno-bs-slider { --cols: var(--n-tablet); --gap: 16px; }
+}
+
+/* Arrows that hang outside the slider made the page scroll sideways on tablets. */
+@media (max-width: 1360px) {
+    [dir="rtl"] .tno-flash-deal-wrapper .tno-swiper-prev,
+    [dir="ltr"] .tno-flash-deal-wrapper .tno-swiper-next { right: 4px; }
+    [dir="rtl"] .tno-flash-deal-wrapper .tno-swiper-next,
+    [dir="ltr"] .tno-flash-deal-wrapper .tno-swiper-prev { left: 4px; }
+}
+
+@media (max-width: 767px) {
+    .tno-flash-deal-wrapper.tno-bs-slider { --cols: var(--n-mobile); --gap: 12px; }
+    .tno-bs-swiper .swiper-slide { gap: 12px; }
+}
+
 /* ==========================================================================
    TASTE BOX — hover product card (Figma design)
    Each product cell shows a white floating card above the box with the
