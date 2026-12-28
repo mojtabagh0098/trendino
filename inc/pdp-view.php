@@ -99,6 +99,96 @@ function tno_pdp_week_views( int $product_id ): int {
 	return $total;
 }
 
+/** Items of a product sold in the last seven days, from WooCommerce's own report tables. */
+function tno_pdp_week_sales( int $product_id ): int {
+	$key  = 'tno_week_sales_' . $product_id;
+	$sold = get_transient( $key );
+	if ( false === $sold ) {
+		global $wpdb;
+		$is_silent = $wpdb->suppress_errors();
+		$sold      = (int) $wpdb->get_var( $wpdb->prepare(
+			"SELECT SUM( p.product_qty ) FROM {$wpdb->prefix}wc_order_product_lookup p INNER JOIN {$wpdb->prefix}wc_order_stats o ON o.order_id = p.order_id
+			WHERE p.product_id = %d AND p.date_created >= %s AND o.status IN ( 'wc-processing', 'wc-completed' )",
+			$product_id,
+			tno_local_date( 'Y-m-d H:i:s', time() - WEEK_IN_SECONDS )
+		) );
+		$wpdb->suppress_errors( $is_silent );
+		set_transient( $key, $sold, HOUR_IN_SECONDS );
+	}
+	return (int) $sold;
+}
+
+/**
+ * Which purchase box a product gets: call (no price), out (sold out), options (variable), free or buy.
+ */
+function tno_pdp_state( WC_Product $product, array $price ): string {
+	if ( null === $price['price'] && ! $product->is_type( array( 'external', 'grouped' ) ) ) {
+		return 'call';
+	}
+	if ( ! $product->is_in_stock() ) {
+		return 'out';
+	}
+	if ( $product->is_type( 'variable' ) ) {
+		return 'options';
+	}
+	return 0.0 === $price['price'] ? 'free' : 'buy';
+}
+
+/** Phone number of the shop's experts, for products without a price. */
+function tno_pdp_call_phone(): string {
+	return trim( (string) get_theme_mod( 'tno_pdp_call_phone', '' ) ) ?: trim( (string) get_theme_mod( 'footer_phone_1', '' ) );
+}
+
+/** A number as the target of a tel: link. */
+function tno_pdp_tel( string $phone ): string {
+	return 'tel:' . preg_replace( '/[^0-9+]/', '', tno_account_to_latin_digits( $phone ) );
+}
+
+/**
+ * Hex values of a colour attribute's options: option value => hex. Empty for other attributes, and when a colour
+ * is unknown, because a wrong swatch is worse than a name.
+ *
+ * @return array<string, string>
+ */
+function tno_pdp_swatches( string $attribute, array $options ): array {
+	$label    = wc_attribute_label( $attribute );
+	$is_color = get_theme_mod( 'tno_plp_color_tax', 'pa_color' ) === $attribute || false !== mb_strpos( $label, 'رنگ' ) || false !== stripos( $label, 'color' );
+	$swatches = array();
+	foreach ( $is_color ? $options : array() as $option ) {
+		$term = taxonomy_exists( $attribute ) ? get_term_by( 'slug', $option, $attribute ) : null;
+		$hex  = $term ? sanitize_hex_color( (string) get_term_meta( $term->term_id, '_tno_color_hex', true ) ) : '';
+		$hex  = $hex ?: tno_color_name_hex( $term ? $term->name : (string) $option );
+		if ( ! $hex ) {
+			return array();
+		}
+		$swatches[ (string) $option ] = $hex;
+	}
+	return $swatches;
+}
+
+/** The recorded prices as the dashed line of the design, oldest first. */
+function tno_pdp_price_chart( array $history ): string {
+	$prices = array_map( static fn( array $entry ): float => (float) $entry['price'], array_slice( $history, -10 ) );
+	if ( 1 === count( $prices ) ) {
+		$prices[] = $prices[0];
+	}
+	$low    = min( $prices );
+	$range  = max( $prices ) - $low;
+	$points = array();
+	foreach ( $prices as $i => $value ) {
+		$points[] = round( 64 + $i * 251 / ( count( $prices ) - 1 ), 1 ) . ',' . round( $range > 0 ? 229 - ( $value - $low ) / $range * 100 : 189.6, 1 );
+	}
+	$last = explode( ',', end( $points ) );
+	$grid = '';
+	foreach ( array( 120.3, 135.1, 149.2, 164, 179, 194, 209, 224, 239 ) as $y ) {
+		$grid .= '<path d="M42 ' . $y . 'h320.3v.01"/>';
+	}
+	return '<svg class="tno-pdp-chart" viewBox="4 104 396 151" role="img" aria-label="نمودار تغییر قیمت"><defs><linearGradient id="tno-chart-grid" gradientUnits="userSpaceOnUse" x1="42" x2="362"><stop stop-color="#fff"/><stop offset=".52" stop-color="#edf1f8"/><stop offset="1" stop-color="#fff"/></linearGradient></defs>'
+		. '<g stroke="url(#tno-chart-grid)" stroke-width=".75">' . $grid . '</g>'
+		. '<polyline points="' . esc_attr( implode( ' ', $points ) ) . '" fill="none" stroke="#e80645" stroke-width="2.24" stroke-linecap="round" stroke-dasharray="7.4 7.4"/>'
+		. '<circle cx="' . esc_attr( $last[0] ) . '" cy="' . esc_attr( $last[1] ) . '" r="6" fill="#e80645"/></svg>';
+}
+
 /** Counted by AJAX, so a page cache does not freeze the number. */
 function tno_pdp_ajax_view(): void {
 	check_ajax_referer( 'tno_pdp_nonce', 'nonce' );

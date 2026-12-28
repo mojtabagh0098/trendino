@@ -204,11 +204,92 @@
         else $('.tno-pdp-buybox').scrollIntoView({ behavior: 'smooth', block: 'center' });
     });
 
+    // Sold out: ask to be told when the product is back.
+    const alertForm = $('.js-stock-alert');
+    alertForm?.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const btn = $('[type=submit]', alertForm);
+        const error = $('.tno-cart-error', alertForm);
+        btn.disabled = true;
+        error.hidden = true;
+        try {
+            await send('tno_stock_alert', new FormData(alertForm));
+            alertForm.classList.add('is-done');
+            btn.hidden = true;
+            $('.tno-pdp-notify__done', alertForm).hidden = false;
+        } catch (err) {
+            error.textContent = err.message;
+            error.hidden = false;
+        }
+        btn.disabled = false;
+    });
+
+    // Options of a variable product. A colour swatch sets the hidden list WooCommerce works with.
+    const options = $('.variations_form.tno-pdp-buybox');
+    if (options && window.jQuery) {
+        const button = $('.single_add_to_cart_button', options);
+        const label = button.textContent;
+        const error = $('.tno-cart-error', options);
+        const selects = $$('.variations select', options);
+        const colors = $$('.tno-pdp-option.is-color', options).map((box) => ({ box, select: $('select', box), swatches: $$('.tno-pdp-swatches button', box) }));
+
+        const sync = () => {
+            colors.forEach(({ box, select, swatches }) => {
+                const open = new Set(Array.from(select.options).filter((o) => o.value && !o.disabled).map((o) => o.value));
+                const chosen = swatches.find((el) => el.dataset.value === select.value);
+                swatches.forEach((el, i) => {
+                    el.setAttribute('aria-checked', String(el === chosen));
+                    el.disabled = !open.has(el.dataset.value);
+                    el.tabIndex = el === chosen || (!chosen && i === 0) ? 0 : -1;
+                });
+                $('.js-option-name', box).textContent = chosen ? chosen.title : '';
+            });
+            if (selects.every((el) => el.value)) $$('.is-missing', options).forEach((el) => el.classList.remove('is-missing'));
+        };
+        const choose = (select, value) => {
+            select.value = value;
+            window.jQuery(select).trigger('change');
+        };
+
+        colors.forEach(({ select, swatches }) => swatches.forEach((el) => {
+            el.addEventListener('click', () => choose(select, select.value === el.dataset.value ? '' : el.dataset.value));
+            el.addEventListener('keydown', (event) => {
+                const step = { ArrowLeft: 1, ArrowDown: 1, ArrowRight: -1, ArrowUp: -1 }[event.key];
+                if (!step) return;
+                event.preventDefault();
+                const usable = swatches.filter((item) => !item.disabled);
+                const next = usable[(usable.indexOf(el) + step + usable.length) % usable.length];
+                choose(select, next.dataset.value);
+                next.focus();
+            });
+        }));
+
+        // WooCommerce opens a browser alert for an incomplete choice; say it in the box instead.
+        options.addEventListener('click', (event) => {
+            if (!event.target.closest('.single_add_to_cart_button') || !button.classList.contains('disabled')) return;
+            event.preventDefault();
+            event.stopPropagation();
+            const missing = selects.filter((el) => !el.value).map((el) => el.closest('.tno-pdp-option'));
+            missing.forEach((el) => el.classList.add('is-missing'));
+            error.textContent = missing.length
+                ? 'لطفاً ' + missing.map((el) => $('label', el).firstChild.textContent.replace(':', '').trim()).join(' و ') + ' را انتخاب کنید.'
+                : 'این مدل فعلاً موجود نیست. گزینه دیگری را انتخاب کنید.';
+            error.hidden = false;
+        }, true);
+
+        window.jQuery(options)
+            .on('woocommerce_update_variation_values', sync)
+            .on('change', '.variations select', () => { error.hidden = true; sync(); })
+            .on('show_variation', (event, variation, purchasable) => { button.textContent = purchasable ? label : 'ناموجود'; })
+            .on('hide_variation', () => { button.textContent = label; });
+        sync();
+    }
+
     // Variable products: show the price of the chosen variation. WooCommerce announces it through jQuery.
     if (window.jQuery) {
         const box = $('.tno-pdp-buybox .tno-pdp-price');
         const off = $('.tno-pdp-buybox .tno-pdp-off');
-        const first = box ? [box.innerHTML, off.textContent, off.hidden] : null;
+        const first = box && off ? [box.innerHTML, off.textContent, off.hidden] : null;
         const num = (value) => fa(Number(value).toLocaleString('en-US'));
         const paint = (variation) => {
             const sale = variation.display_regular_price > variation.display_price;
@@ -225,7 +306,7 @@
                 if (!first) return;
                 [box.innerHTML, off.textContent, off.hidden] = first;
                 const bar = $('.tno-pdp-sticky ins b');
-                if (bar) bar.textContent = $('ins b', box).textContent;
+                if (bar && $('ins b', box)) bar.textContent = $('ins b', box).textContent;
             });
     }
 

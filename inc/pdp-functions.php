@@ -119,7 +119,7 @@ class TNO_PDP_Manager {
             <?php
             $rows = array(
                 'badge_text'        => array( 'متن برچسب بالای صفحه', self::DEFAULT_BADGE ),
-                'warranty_text'     => array( 'متن گارانتی', 'ضمانت ۱۰۰% اصالت کالا' ),
+                'warranty_text'     => array( 'متن گارانتی', 'ضمانت ٪۱۰۰ اصالت کالا' ),
                 'shipping_text'     => array( 'وضعیت انبار و ارسال', 'موجود در انبار فروشنده (ارسال فوری)' ),
                 'club_points'       => array( 'امتیاز باشگاه مشتریان (در حالت «امتیاز محصول» یا «ترکیبی» باشگاه)', '۱۵۰' ),
                 'installment_title' => array( 'عنوان بنر خرید اقساطی — {amount} مبلغ هر قسط می‌شود', 'پرداخت در ۴ قسط {amount}' ),

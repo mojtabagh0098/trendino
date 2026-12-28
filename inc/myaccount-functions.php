@@ -349,24 +349,30 @@ function tno_account_resolve_color_hex( string $label, string $value, ?WC_Produc
 	if ( stripos( $label, 'رنگ' ) === false && stripos( $label, 'color' ) === false ) {
 		return null;
 	}
+	return tno_color_name_hex( $value ) ?? '#6366f1';
+}
 
+/**
+ * The hex value of a Persian colour name, or null for a name it does not know.
+ */
+function tno_color_name_hex( string $value ): ?string {
 	$map = [
-		'آبی'     => '#3b82f6',
+		'آبی'     => '#1544e3',
 		'بنفش'    => '#8b5cf6',
-		'مشکی'    => '#111827',
-		'سیاه'    => '#111827',
+		'مشکی'    => '#000000',
+		'سیاه'    => '#000000',
 		'سفید'    => '#f3f4f6',
-		'قرمز'    => '#ef4444',
-		'سبز'     => '#10b981',
+		'قرمز'    => '#ee1a34',
+		'سبز'     => '#00872d',
 		'زرد'     => '#f59e0b',
 		'نارنجی'  => '#f97316',
 		'صورتی'   => '#ec4899',
 		'خاکستری' => '#6b7280',
 		'طوسی'    => '#9ca3af',
 		'نقره ای' => '#cbd5e1',
-		'طلایی'   => '#eab308',
+		'طلایی'   => '#db9521',
 		'سرمه ای' => '#1e3a8a',
-		'قهوه ای' => '#78350f',
+		'قهوه ای' => '#c46c00',
 	];
 
 	foreach ( $map as $fa => $hex ) {
@@ -375,7 +381,7 @@ function tno_account_resolve_color_hex( string $label, string $value, ?WC_Produc
 		}
 	}
 
-	return '#6366f1';
+	return null;
 }
 
 /**

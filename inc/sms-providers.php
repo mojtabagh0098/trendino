@@ -160,7 +160,7 @@ function tno_sms_send_kavenegar( $phone, $code, array $config ) {
 			'receptor' => $phone,
 			'token'    => $code,
 			'template' => $config['template'],
-		),
+		) + ( $config['extra'] ?? array() ),
 	) );
 	if ( is_wp_error( $response ) ) {
 		return $response;
@@ -304,10 +304,11 @@ function tno_sms_send_ippanel( $phone, $code, array $config ) {
 /**
  * Send the one-time login code through the selected provider.
  *
+ * @param array $override Settings of another message: `template`, `code_param`, `text` and, for Kavenegar, `extra` tokens.
  * @return true|WP_Error
  */
-function tno_sms_send( $phone, $code ) {
-	$config = tno_sms_settings();
+function tno_sms_send( $phone, $code, array $override = array() ) {
+	$config = array_merge( tno_sms_settings(), $override );
 	if ( ! tno_sms_is_configured( $config ) ) {
 		return new WP_Error( 'sms_config', 'سامانه پیامک تنظیم نشده است.' );
 	}
