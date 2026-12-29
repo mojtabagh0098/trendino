@@ -89,329 +89,85 @@ function tno_get_checkout_option( string $key, $fallback = null ) {
 	return $fallback;
 }
 
-/**
- * Register submenu under existing Trendino settings menu (or Appearance fallback).
- */
-add_action( 'admin_menu', function (): void {
-	global $menu;
-
-	$parent_slug = 'themes.php';
-	$candidates  = [ 'trendino-settings', 'tno-settings', 'tno-theme-options', 'trendino-options' ];
-
-	if ( is_array( $menu ) ) {
-		foreach ( $menu as $item ) {
-			if ( isset( $item[2] ) && in_array( $item[2], $candidates, true ) ) {
-				$parent_slug = (string) $item[2];
-				break;
-			}
-		}
-	}
-
-	add_submenu_page(
-		$parent_slug,
-		'تنظیمات تسویه حساب و نتیجه سفارش',
-		'تسویه حساب و کوپن',
-		'manage_options',
-		'tno-checkout-settings',
-		'tno_render_checkout_settings_page'
-	);
-}, 99 );
-
-/**
- * Register settings & strict sanitizer.
- */
-add_action( 'admin_init', function (): void {
-	register_setting(
-		'tno_checkout_settings_group',
-		TNO_CHECKOUT_OPTION_KEY,
-		[
-			'type'              => 'array',
-			'sanitize_callback' => 'tno_sanitize_checkout_settings',
-			'default'           => tno_checkout_default_settings(),
-		]
-	);
-} );
-
-/**
- * Sanitize submitted settings payload.
- *
- * @param mixed $input
- * @return array<string, mixed>
- */
-function tno_sanitize_checkout_settings( $input ): array {
+/** Section of tno_settings_schema(). The values stay in the option above. */
+function tno_checkout_settings_section(): array {
 	$defaults = tno_checkout_default_settings();
-	$input    = is_array( $input ) ? $input : [];
-	$clean    = [];
-
-	$checkboxes = [
-		'enable_delivery_schedule',
-		'invoice_notice_enabled',
-		'invoice_btn_enabled',
-		'coupon_ticket_enabled',
-		'retry_link_enabled',
-		'social_section_enabled',
-		'social_bale_enabled',
-		'social_instagram_enabled',
-		'social_telegram_enabled',
-	];
-
-	foreach ( $checkboxes as $key ) {
-		$clean[ $key ] = ! empty( $input[ $key ] ) ? 1 : 0;
+	$coupons  = [ 0 => 'کد و مقدار را خودم می‌نویسم' ];
+	$ids      = get_posts( [ 'post_type' => 'shop_coupon', 'post_status' => 'publish', 'posts_per_page' => 100, 'fields' => 'ids', 'no_found_rows' => true ] );
+	// A chosen coupon stays in the list, also when it is an old one.
+	foreach ( array_unique( array_filter( [ (int) tno_get_checkout_option( 'coupon_ticket_wc_id', 0 ), ...$ids ] ) ) as $id ) {
+		$coupons[ $id ] = get_post_field( 'post_title', $id, 'raw' ) ?: 'کوپن حذف‌شده';
 	}
 
-	$clean['delivery_start_offset'] = max( 0, min( 14, absint( $input['delivery_start_offset'] ?? $defaults['delivery_start_offset'] ) ) );
-	$clean['delivery_days_count']   = max( 1, min( 14, absint( $input['delivery_days_count'] ?? $defaults['delivery_days_count'] ) ) );
-	$clean['installment_count']     = max( 2, min( 24, absint( $input['installment_count'] ?? $defaults['installment_count'] ) ) );
-	$clean['coupon_ticket_wc_id']   = absint( $input['coupon_ticket_wc_id'] ?? 0 );
-
-	$text_fields = [
-		'coupon_title',
-		'coupon_desc',
-		'coupon_placeholder',
-		'invoice_notice_text',
-		'installment_gateway_id',
-		'success_subtitle',
-		'invoice_btn_label',
-		'home_btn_label',
-		'coupon_ticket_percent',
-		'coupon_ticket_label',
-		'coupon_ticket_code',
-		'failed_subtitle',
-		'social_section_title',
-		'social_bale_label',
-		'social_instagram_label',
-		'social_telegram_label',
+	$schedule = [ 'enable_delivery_schedule' => [ '1' ] ];
+	$ticket   = [ 'coupon_ticket_enabled' => [ '1' ] ];
+	$socials  = [ 'social_section_enabled' => [ '1' ] ];
+	$groups   = [
+		'زمان ارسال' => [
+			'enable_delivery_schedule' => [ 'label' => 'انتخاب روز و ساعت ارسال توسط مشتری', 'type' => 'checkbox' ],
+			'delivery_start_offset'    => [ 'label' => 'شروع از چند روز بعد', 'type' => 'number', 'min' => 0, 'max' => 14, 'description' => '۰ = امروز، ۱ = فردا.', 'when' => $schedule ],
+			'delivery_days_count'      => [ 'label' => 'تعداد روزهای قابل انتخاب', 'type' => 'number', 'min' => 1, 'max' => 14, 'when' => $schedule ],
+			'delivery_time_slots'      => [ 'label' => 'بازه‌های ساعتی', 'type' => 'textarea', 'description' => 'هر خط یک بازه.', 'when' => $schedule ],
+		],
+		'مرحله پرداخت و کد تخفیف' => [
+			'coupon_title'           => [ 'label' => 'عنوان بخش کد تخفیف', 'type' => 'text' ],
+			'coupon_placeholder'     => [ 'label' => 'متن راهنمای داخل کادر کد', 'type' => 'text', 'ltr' => true ],
+			'coupon_desc'            => [ 'label' => 'توضیح بخش کد تخفیف', 'type' => 'text', 'wide' => true ],
+			'invoice_notice_enabled' => [ 'label' => 'یادآوری دریافت فاکتور کنار خلاصه خرید', 'type' => 'checkbox' ],
+			'invoice_notice_text'    => [ 'label' => 'متن یادآوری فاکتور', 'type' => 'text', 'wide' => true, 'when' => [ 'invoice_notice_enabled' => [ '1' ] ] ],
+			'installment_gateway_id' => [ 'label' => 'شناسه درگاه قسطی', 'type' => 'text', 'ltr' => true, 'description' => 'کنار درگاهی که شناسه‌اش این عبارت را دارد (مثلاً snapppay) مبلغ هر قسط نوشته می‌شود.' ],
+			'installment_count'      => [ 'label' => 'تعداد اقساط', 'type' => 'number', 'min' => 2, 'max' => 24 ],
+		],
+		'کوپن خرید بعدی (صفحه خرید موفق)' => [
+			'coupon_ticket_enabled' => [ 'label' => 'نمایش بلیط کوپن بعد از خرید موفق', 'type' => 'checkbox' ],
+			'coupon_ticket_wc_id'   => [ 'label' => 'کوپن ووکامرس', 'type' => 'select', 'choices' => $coupons, 'description' => 'با انتخاب کوپن، کد و مقدار تخفیف از خود آن خوانده می‌شود.', 'when' => $ticket ],
+			'coupon_ticket_label'   => [ 'label' => 'متن داخل بلیط', 'type' => 'text', 'when' => $ticket ],
+			'coupon_ticket_percent' => [ 'label' => 'مقدار تخفیف', 'type' => 'text', 'when' => $ticket + [ 'coupon_ticket_wc_id' => [ '0' ] ] ],
+			'coupon_ticket_code'    => [ 'label' => 'کد تخفیف', 'type' => 'text', 'ltr' => true, 'description' => 'همین کد باید در ووکامرس ساخته شده باشد؛ وگرنه بلیط فقط به مدیر نشان داده می‌شود.', 'when' => $ticket + [ 'coupon_ticket_wc_id' => [ '0' ] ] ],
+		],
+		'صفحه نتیجه خرید' => [
+			'success_subtitle'    => [ 'label' => 'متن زیر عنوان خرید موفق', 'type' => 'text', 'wide' => true ],
+			'failed_subtitle'     => [ 'label' => 'متن زیر عنوان خرید ناموفق', 'type' => 'text', 'wide' => true ],
+			'retry_link_enabled'  => [ 'label' => 'امکان پرداخت دوباره همان سفارش بعد از خرید ناموفق', 'type' => 'checkbox' ],
+			'invoice_btn_enabled' => [ 'label' => 'دکمه دریافت فاکتور', 'type' => 'checkbox' ],
+			'invoice_btn_label'   => [ 'label' => 'عنوان دکمه فاکتور', 'type' => 'text', 'when' => [ 'invoice_btn_enabled' => [ '1' ] ] ],
+			'home_btn_label'      => [ 'label' => 'عنوان دکمه بازگشت', 'type' => 'text' ],
+			'invoice_btn_url'     => [ 'label' => 'نشانی فاکتور دیگر', 'type' => 'url', 'wide' => true, 'placeholder' => 'https://example.com/invoice/{order_id}', 'description' => 'فقط اگر فاکتور را افزونه دیگری می‌سازد؛ {order_id} شماره سفارش می‌شود. خالی = فاکتور خود قالب. در صفحه جزئیات سفارش هم همین استفاده می‌شود.' ],
+		],
+		'شبکه‌های اجتماعی (صفحه خرید موفق)' => [
+			'social_section_enabled' => [ 'label' => 'نمایش کارت‌های شبکه‌های اجتماعی', 'type' => 'checkbox' ],
+			'social_section_title'   => [ 'label' => 'عنوان این بخش', 'type' => 'text', 'wide' => true, 'when' => $socials ],
+		],
 	];
-
-	foreach ( $text_fields as $key ) {
-		$clean[ $key ] = sanitize_text_field( (string) ( $input[ $key ] ?? $defaults[ $key ] ) );
+	foreach ( [ 'bale' => 'بله', 'instagram' => 'اینستاگرام', 'telegram' => 'تلگرام' ] as $slug => $name ) {
+		$on = $socials + [ "social_{$slug}_enabled" => [ '1' ] ];
+		$groups['شبکه‌های اجتماعی (صفحه خرید موفق)'] += [
+			"social_{$slug}_enabled" => [ 'label' => "کارت $name", 'type' => 'checkbox', 'when' => $socials ],
+			"social_{$slug}_label"   => [ 'label' => "نام روی کارت $name", 'type' => 'text', 'when' => $on ],
+			"social_{$slug}_url"     => [ 'label' => "لینک $name", 'type' => 'url', 'when' => $on ],
+		];
 	}
+	foreach ( $groups as &$fields ) {
+		foreach ( $fields as $key => &$field ) {
+			$field['default'] = $defaults[ $key ];
+		}
+		unset( $field );
+	}
+	unset( $fields );
 
-	$clean['delivery_time_slots'] = sanitize_textarea_field( (string) ( $input['delivery_time_slots'] ?? $defaults['delivery_time_slots'] ) );
-
-	$url_fields = [
-		'invoice_btn_url',
-		'social_bale_url',
-		'social_instagram_url',
-		'social_telegram_url',
+	return [
+		'title'       => 'تسویه حساب و کوپن',
+		'icon'        => 'dashicons-cart',
+		'description' => 'زمان ارسال، کد تخفیف، کوپن خرید بعدی و صفحه نتیجه خرید.',
+		'store'       => TNO_CHECKOUT_OPTION_KEY,
+		'groups'      => $groups,
 	];
-
-	foreach ( $url_fields as $key ) {
-		$raw_url       = trim( (string) ( $input[ $key ] ?? '' ) );
-		$clean[ $key ] = $raw_url === '#' ? '#' : esc_url_raw( $raw_url );
-	}
-
-	return $clean;
 }
 
-/**
- * Render admin settings form.
- */
-function tno_render_checkout_settings_page(): void {
-	if ( ! current_user_can( 'manage_options' ) ) {
-		return;
+/** These settings had their own page; its address still works. admin_menu runs before WordPress refuses an unknown page. */
+add_action( 'admin_menu', function (): void {
+	if ( 'tno-checkout-settings' === ( $_GET['page'] ?? '' ) && current_user_can( 'manage_options' ) ) {
+		wp_safe_redirect( admin_url( 'admin.php?page=tno-settings&tab=checkout' ) );
+		exit;
 	}
-
-	$opts    = tno_get_checkout_settings();
-	$coupons = get_posts( [
-		'post_type'      => 'shop_coupon',
-		'post_status'    => 'publish',
-		'posts_per_page' => 100,
-		'orderby'        => 'date',
-		'order'          => 'DESC',
-	] );
-	?>
-	<div class="wrap" dir="rtl">
-		<h1>تنظیمات صفحات تسویه حساب و نتیجه سفارش</h1>
-		<form method="post" action="options.php">
-			<?php settings_fields( 'tno_checkout_settings_group' ); ?>
-
-			<h2 class="title">۱. زمان‌بندی ارسال (مرحله آدرس و ارسال)</h2>
-			<table class="form-table" role="presentation">
-				<tr>
-					<th scope="row">فعال‌سازی انتخاب زمان ارسال</th>
-					<td>
-						<label>
-							<input type="checkbox" name="<?php echo esc_attr( TNO_CHECKOUT_OPTION_KEY ); ?>[enable_delivery_schedule]" value="1" <?php checked( 1, (int) $opts['enable_delivery_schedule'] ); ?>>
-							نمایش باکس انتخاب روز و بازه ساعتی ارسال
-						</label>
-					</td>
-				</tr>
-				<tr>
-					<th scope="row">شروع از چند روز آینده</th>
-					<td>
-						<input type="number" min="0" max="14" name="<?php echo esc_attr( TNO_CHECKOUT_OPTION_KEY ); ?>[delivery_start_offset]" value="<?php echo esc_attr( (string) $opts['delivery_start_offset'] ); ?>" class="small-text">
-						<p class="description">۰ = امروز، ۱ = فردا</p>
-					</td>
-				</tr>
-				<tr>
-					<th scope="row">تعداد روزهای قابل انتخاب</th>
-					<td>
-						<input type="number" min="1" max="14" name="<?php echo esc_attr( TNO_CHECKOUT_OPTION_KEY ); ?>[delivery_days_count]" value="<?php echo esc_attr( (string) $opts['delivery_days_count'] ); ?>" class="small-text">
-					</td>
-				</tr>
-				<tr>
-					<th scope="row">بازه‌های ساعتی ارسال (هر خط یک بازه)</th>
-					<td>
-						<textarea name="<?php echo esc_attr( TNO_CHECKOUT_OPTION_KEY ); ?>[delivery_time_slots]" rows="4" class="large-text"><?php echo esc_textarea( (string) $opts['delivery_time_slots'] ); ?></textarea>
-					</td>
-				</tr>
-			</table>
-
-			<hr>
-			<h2 class="title">۲. مرحله پرداخت و کد تخفیف</h2>
-			<table class="form-table" role="presentation">
-				<tr>
-					<th scope="row">عنوان بخش کد تخفیف</th>
-					<td><input type="text" name="<?php echo esc_attr( TNO_CHECKOUT_OPTION_KEY ); ?>[coupon_title]" value="<?php echo esc_attr( (string) $opts['coupon_title'] ); ?>" class="regular-text"></td>
-				</tr>
-				<tr>
-					<th scope="row">توضیح بخش کد تخفیف</th>
-					<td><input type="text" name="<?php echo esc_attr( TNO_CHECKOUT_OPTION_KEY ); ?>[coupon_desc]" value="<?php echo esc_attr( (string) $opts['coupon_desc'] ); ?>" class="large-text"></td>
-				</tr>
-				<tr>
-					<th scope="row">متن راهنمای فیلد کد تخفیف (Placeholder)</th>
-					<td><input type="text" name="<?php echo esc_attr( TNO_CHECKOUT_OPTION_KEY ); ?>[coupon_placeholder]" value="<?php echo esc_attr( (string) $opts['coupon_placeholder'] ); ?>" class="regular-text" dir="ltr"></td>
-				</tr>
-				<tr>
-					<th scope="row">باکس اطلاع‌رسانی فاکتور در سایدبار</th>
-					<td>
-						<label>
-							<input type="checkbox" name="<?php echo esc_attr( TNO_CHECKOUT_OPTION_KEY ); ?>[invoice_notice_enabled]" value="1" <?php checked( 1, (int) $opts['invoice_notice_enabled'] ); ?>>
-							نمایش باکس یادآوری فاکتور
-						</label>
-						<br><br>
-						<input type="text" name="<?php echo esc_attr( TNO_CHECKOUT_OPTION_KEY ); ?>[invoice_notice_text]" value="<?php echo esc_attr( (string) $opts['invoice_notice_text'] ); ?>" class="large-text">
-					</td>
-				</tr>
-				<tr>
-					<th scope="row">شناسه درگاه قسطی (مثل اسنپ‌پی)</th>
-					<td>
-						<input type="text" name="<?php echo esc_attr( TNO_CHECKOUT_OPTION_KEY ); ?>[installment_gateway_id]" value="<?php echo esc_attr( (string) $opts['installment_gateway_id'] ); ?>" class="regular-text" dir="ltr">
-						<span style="margin-right:12px;">تعداد اقساط:</span>
-						<input type="number" min="2" max="24" name="<?php echo esc_attr( TNO_CHECKOUT_OPTION_KEY ); ?>[installment_count]" value="<?php echo esc_attr( (string) $opts['installment_count'] ); ?>" class="small-text">
-						<p class="description">هر درگاهی که شناسه‌اش شامل این عبارت باشد (مثلاً <code>snapppay</code>) با برچسب مبلغ هر قسط نمایش داده می‌شود.</p>
-					</td>
-				</tr>
-			</table>
-
-			<hr>
-			<h2 class="title">۳. کوپن تخفیف خرید بعدی (صفحه خرید موفق)</h2>
-			<table class="form-table" role="presentation">
-				<tr>
-					<th scope="row">نمایش بلیط کوپن خرید بعدی</th>
-					<td>
-						<label>
-							<input type="checkbox" name="<?php echo esc_attr( TNO_CHECKOUT_OPTION_KEY ); ?>[coupon_ticket_enabled]" value="1" <?php checked( 1, (int) $opts['coupon_ticket_enabled'] ); ?>>
-							فعال‌سازی کارت کوپن تخفیف در صفحه خرید موفق
-						</label>
-					</td>
-				</tr>
-				<tr>
-					<th scope="row">اتصال مستقیم به کوپن ووکامرس (اختیاری)</th>
-					<td>
-						<select name="<?php echo esc_attr( TNO_CHECKOUT_OPTION_KEY ); ?>[coupon_ticket_wc_id]">
-							<option value="0">— استفاده از مقادیر دستی زیر —</option>
-							<?php foreach ( $coupons as $c_post ) : ?>
-								<option value="<?php echo esc_attr( (string) $c_post->ID ); ?>" <?php selected( (int) $opts['coupon_ticket_wc_id'], $c_post->ID ); ?>>
-									<?php echo esc_html( $c_post->post_title ); ?>
-								</option>
-							<?php endforeach; ?>
-						</select>
-						<p class="description">در صورت انتخاب، کد و مقدار تخفیف به‌صورت خودکار از کوپن ووکامرس خوانده می‌شود.</p>
-					</td>
-				</tr>
-				<tr>
-					<th scope="row">مقدار / درصد تخفیف (دستی)</th>
-					<td><input type="text" name="<?php echo esc_attr( TNO_CHECKOUT_OPTION_KEY ); ?>[coupon_ticket_percent]" value="<?php echo esc_attr( (string) $opts['coupon_ticket_percent'] ); ?>" class="regular-text"></td>
-				</tr>
-				<tr>
-					<th scope="row">متن توضیح داخل بلیط</th>
-					<td><input type="text" name="<?php echo esc_attr( TNO_CHECKOUT_OPTION_KEY ); ?>[coupon_ticket_label]" value="<?php echo esc_attr( (string) $opts['coupon_ticket_label'] ); ?>" class="regular-text"></td>
-				</tr>
-				<tr>
-					<th scope="row">کد تخفیف (دستی)</th>
-					<td><input type="text" name="<?php echo esc_attr( TNO_CHECKOUT_OPTION_KEY ); ?>[coupon_ticket_code]" value="<?php echo esc_attr( (string) $opts['coupon_ticket_code'] ); ?>" class="regular-text" dir="ltr"></td>
-				</tr>
-			</table>
-
-			<hr>
-			<h2 class="title">۴. متون و دکمه‌های صفحات خرید موفق و ناموفق</h2>
-			<table class="form-table" role="presentation">
-				<tr>
-					<th scope="row">زیرعنوان خرید موفق</th>
-					<td><input type="text" name="<?php echo esc_attr( TNO_CHECKOUT_OPTION_KEY ); ?>[success_subtitle]" value="<?php echo esc_attr( (string) $opts['success_subtitle'] ); ?>" class="large-text"></td>
-				</tr>
-				<tr>
-					<th scope="row">زیرعنوان خرید ناموفق</th>
-					<td><input type="text" name="<?php echo esc_attr( TNO_CHECKOUT_OPTION_KEY ); ?>[failed_subtitle]" value="<?php echo esc_attr( (string) $opts['failed_subtitle'] ); ?>" class="large-text"></td>
-				</tr>
-				<tr>
-					<th scope="row">لینک پرداخت دوباره (صفحه خرید ناموفق)</th>
-					<td>
-						<label>
-							<input type="checkbox" name="<?php echo esc_attr( TNO_CHECKOUT_OPTION_KEY ); ?>[retry_link_enabled]" value="1" <?php checked( 1, (int) $opts['retry_link_enabled'] ); ?>>
-							مشتری بتواند همان سفارش را دوباره پرداخت کند
-						</label>
-					</td>
-				</tr>
-				<tr>
-					<th scope="row">دکمه دریافت فاکتور</th>
-					<td>
-						<label>
-							<input type="checkbox" name="<?php echo esc_attr( TNO_CHECKOUT_OPTION_KEY ); ?>[invoice_btn_enabled]" value="1" <?php checked( 1, (int) $opts['invoice_btn_enabled'] ); ?>>
-							نمایش دکمه دریافت فاکتور
-						</label>
-						<br><br>
-						<input type="text" name="<?php echo esc_attr( TNO_CHECKOUT_OPTION_KEY ); ?>[invoice_btn_label]" value="<?php echo esc_attr( (string) $opts['invoice_btn_label'] ); ?>" class="regular-text" placeholder="عنوان دکمه">
-						<input type="text" name="<?php echo esc_attr( TNO_CHECKOUT_OPTION_KEY ); ?>[invoice_btn_url]" value="<?php echo esc_attr( (string) $opts['invoice_btn_url'] ); ?>" class="regular-text" dir="ltr" placeholder="لینک سفارشی با {order_id} (اختیاری)">
-						<p class="description">اگر لینک خالی باشد، فاکتور آماده چاپ قالب باز می‌شود (تنظیمات قالب > فاکتور). می‌توانید از متغیر <code>{order_id}</code> برای افزونه‌های فاکتور PDF استفاده کنید.</p>
-					</td>
-				</tr>
-				<tr>
-					<th scope="row">عنوان دکمه بازگشت به خانه</th>
-					<td><input type="text" name="<?php echo esc_attr( TNO_CHECKOUT_OPTION_KEY ); ?>[home_btn_label]" value="<?php echo esc_attr( (string) $opts['home_btn_label'] ); ?>" class="regular-text"></td>
-				</tr>
-			</table>
-
-			<hr>
-			<h2 class="title">۵. کارت‌های شبکه‌های اجتماعی (صفحه خرید موفق)</h2>
-			<table class="form-table" role="presentation">
-				<tr>
-					<th scope="row">نمایش بخش شبکه‌های اجتماعی</th>
-					<td>
-						<label>
-							<input type="checkbox" name="<?php echo esc_attr( TNO_CHECKOUT_OPTION_KEY ); ?>[social_section_enabled]" value="1" <?php checked( 1, (int) $opts['social_section_enabled'] ); ?>>
-							نمایش کارت‌های دنبال کردن در شبکه‌های اجتماعی
-						</label>
-						<br><br>
-						<input type="text" name="<?php echo esc_attr( TNO_CHECKOUT_OPTION_KEY ); ?>[social_section_title]" value="<?php echo esc_attr( (string) $opts['social_section_title'] ); ?>" class="regular-text">
-					</td>
-				</tr>
-				<?php
-				$socials = [
-					'bale'      => 'بله',
-					'instagram' => 'اینستاگرام',
-					'telegram'  => 'تلگرام',
-				];
-				foreach ( $socials as $slug => $title ) :
-					?>
-					<tr>
-						<th scope="row"><?php echo esc_html( $title ); ?></th>
-						<td>
-							<label style="margin-left:12px;">
-								<input type="checkbox" name="<?php echo esc_attr( TNO_CHECKOUT_OPTION_KEY ); ?>[social_<?php echo esc_attr( $slug ); ?>_enabled]" value="1" <?php checked( 1, (int) $opts[ "social_{$slug}_enabled" ] ); ?>>
-								فعال
-							</label>
-							<input type="text" name="<?php echo esc_attr( TNO_CHECKOUT_OPTION_KEY ); ?>[social_<?php echo esc_attr( $slug ); ?>_label]" value="<?php echo esc_attr( (string) $opts[ "social_{$slug}_label" ] ); ?>" class="regular-text" style="width:150px;">
-							<input type="url" name="<?php echo esc_attr( TNO_CHECKOUT_OPTION_KEY ); ?>[social_<?php echo esc_attr( $slug ); ?>_url]" value="<?php echo esc_attr( (string) $opts[ "social_{$slug}_url" ] ); ?>" class="regular-text" dir="ltr" placeholder="https://...">
-						</td>
-					</tr>
-				<?php endforeach; ?>
-			</table>
-
-			<?php submit_button( 'ذخیره تنظیمات' ); ?>
-		</form>
-	</div>
-	<?php
-}
+} );

@@ -26,7 +26,7 @@ function tno_auth_settings() {
 }
 
 function tno_settings_schema() {
-	$font  = array( 'rokh' => 'رخ (Rokh)', 'yekanbakh' => 'یکان بخ (Yekan Bakh)', "'Yekan Bakh'" => 'یکان بخ کلاسیک', 'inherit' => 'پیش‌فرض قالب' );
+	$font  = array( 'rokh' => 'رخ (Rokh)', "'Yekan Bakh'" => 'یکان بخ (Yekan Bakh)', 'yekanbakh' => 'یکان بخ متغیر', 'inherit' => 'پیش‌فرض قالب' );
 	$menus = function_exists( 'mytheme_get_menus_choices' ) ? mytheme_get_menus_choices() : array( '' => 'پیش‌فرض' );
 
 	$templates = array( 0 => 'چیدمان پیش‌فرض' );
@@ -35,6 +35,7 @@ function tno_settings_schema() {
 	}
 
 	$sections = array(
+		'general' => tno_general_settings_section(),
 		'auth' => array(
 			'title'       => 'ورود و ثبت‌نام',
 			'icon'        => 'dashicons-shield-alt',
@@ -47,7 +48,7 @@ function tno_settings_schema() {
 					'otp_attempts' => array( 'label' => 'حداکثر تلاش برای هر کد', 'type' => 'number', 'default' => 5, 'min' => 1, 'max' => 10, 'description' => 'پس از این تعداد، دریافت کد جدید ضروری است.' ),
 				),
 				'ظاهر صفحه ورود' => array(
-					'auth_logo' => array( 'label' => 'لوگوی صفحه ورود', 'type' => 'image', 'default' => '', 'description' => 'در صورت خالی بودن، لوگوی پیش‌فرض قالب نمایش داده می‌شود.' ),
+					'auth_logo' => array( 'label' => 'لوگوی صفحه ورود', 'type' => 'image', 'default' => '', 'description' => 'خالی = لوگوی سایت در تب عمومی.' ),
 					'auth_art'  => array( 'label' => 'تصویر کنار فرم', 'type' => 'image', 'default' => '', 'description' => 'تصویر عمودی با نسبت تقریبی ۴۳۲ به ۷۳۲ پیشنهاد می‌شود.' ),
 				),
 			),
@@ -72,7 +73,7 @@ function tno_settings_schema() {
 					'tno_ann_link'          => array( 'label' => 'لینک اعلان', 'type' => 'url', 'default' => '' ),
 					'tno_ann_closable'      => array( 'label' => 'امکان بستن اعلان', 'type' => 'checkbox', 'default' => true ),
 					'tno_ann_show_bg_shape' => array( 'label' => 'نمایش شکل پس‌زمینه', 'type' => 'checkbox', 'default' => true ),
-					'tno_ann_bg_color'      => array( 'label' => 'رنگ پس‌زمینه', 'type' => 'color', 'default' => '#012561' ),
+					'tno_ann_bg_color'      => array( 'label' => 'رنگ پس‌زمینه', 'type' => 'color', 'default' => '#012561', 'description' => 'تا وقتی عوض نشود، از رنگ اصلی قالب پیروی می‌کند.' ),
 					'tno_ann_text_color'    => array( 'label' => 'رنگ متن', 'type' => 'color', 'default' => '#ffffff' ),
 					'tno_ann_bold_color'    => array( 'label' => 'رنگ متن بولد', 'type' => 'color', 'default' => '#ffffff' ),
 					'tno_ann_font_family'   => array( 'label' => 'فونت اعلان', 'type' => 'select', 'choices' => $font, 'default' => 'rokh' ),
@@ -86,10 +87,10 @@ function tno_settings_schema() {
 					'tno_hdeal_link'          => array( 'label' => 'لینک', 'type' => 'url', 'default' => '#' ),
 					'tno_hdeal_show_timer'    => array( 'label' => 'نمایش شمارنده', 'type' => 'checkbox', 'default' => true ),
 					'tno_hdeal_end_date'      => array( 'label' => 'تاریخ پایان', 'type' => 'datetime-local', 'default' => date( 'Y-m-d\TH:i', strtotime( '+18 days +3 hours +52 minutes' ) ) ),
-					'tno_hdeal_primary_color' => array( 'label' => 'رنگ اصلی', 'type' => 'color', 'default' => '#E81327' ),
+					'tno_hdeal_primary_color' => array( 'label' => 'رنگ اصلی', 'type' => 'color', 'default' => '#E81327', 'description' => 'تا وقتی عوض نشود، از رنگ تأکیدی قالب پیروی می‌کند.' ),
 					'tno_hdeal_title_color'   => array( 'label' => 'رنگ عنوان', 'type' => 'color', 'default' => '#212121' ),
 					'tno_hdeal_num_color'     => array( 'label' => 'رنگ اعداد', 'type' => 'color', 'default' => '#ffffff' ),
-					'tno_hdeal_font_family'   => array( 'label' => 'فونت', 'type' => 'select', 'choices' => $font, 'default' => 'yekanbakh' ),
+					'tno_hdeal_font_family'   => array( 'label' => 'فونت', 'type' => 'select', 'choices' => $font, 'default' => "'Yekan Bakh'" ),
 					'tno_hdeal_title_size'    => array( 'label' => 'اندازه عنوان (پیکسل)', 'type' => 'number', 'default' => 15, 'min' => 11, 'max' => 24 ),
 				),
 			),
@@ -100,10 +101,10 @@ function tno_settings_schema() {
 			'description' => 'محتوا، شبکه‌های اجتماعی و ستون‌های فوتر.',
 			'groups'      => array(
 				'معرفی و ارتباط' => array(
-					'footer_logo'       => array( 'label' => 'لوگوی فوتر', 'type' => 'image', 'default' => '' ),
+					'footer_logo'       => array( 'label' => 'لوگوی فوتر', 'type' => 'image', 'default' => '', 'description' => 'زمینه فوتر تیره است؛ نسخه روشن لوگو را بگذارید. اگر خالی باشد و لوگوی سایت را گذاشته باشید، نام سایت نوشته می‌شود.' ),
 					'footer_about_text' => array( 'label' => 'متن معرفی', 'type' => 'textarea', 'default' => "لورم ایپسوم متن ساختگی با تولید سادگی نامفهوم از صنعت چاپ و با استفاده از طراحان گرافیک است.\nلورم ایپسوم متن ساختگی با تولید سادگی نامفهوم از صنعت چاپ و با استفاده از طراحان گرافیک است." ),
-					'footer_phone_1'    => array( 'label' => 'شماره تماس اول', 'type' => 'text', 'default' => '021-1234567' ),
-					'footer_phone_2'    => array( 'label' => 'شماره تماس دوم', 'type' => 'text', 'default' => '091212345678' ),
+					'footer_phone_1'    => array( 'label' => 'شماره تماس اول', 'type' => 'text', 'default' => '', 'placeholder' => '021-1234567' ),
+					'footer_phone_2'    => array( 'label' => 'شماره تماس دوم', 'type' => 'text', 'default' => '', 'placeholder' => '09121234567' ),
 					'footer_email'      => array( 'label' => 'ایمیل', 'type' => 'email', 'default' => 'abcdefg@gmail.com' ),
 					'footer_address'    => array( 'label' => 'آدرس', 'type' => 'text', 'default' => 'تهران، خیابان ولیعصر، بالاتر از میدان ونک، پلاک ۱۵۵، طبقه اول' ),
 				),
@@ -129,13 +130,14 @@ function tno_settings_schema() {
 				'اجزای صفحه' => array(),
 			),
 		),
+		'checkout' => tno_checkout_settings_section(),
 		'invoice' => array(
 			'title'       => 'فاکتور',
 			'icon'        => 'dashicons-media-text',
 			'description' => 'مشخصاتی که در فاکتور چاپی سفارش‌ها دیده می‌شود. فیلدهای خالی در فاکتور چاپ نمی‌شوند.',
 			'groups'      => array(
 				'سربرگ و متن پایانی' => array(
-					'tno_invoice_logo'   => array( 'label' => 'لوگوی فاکتور', 'type' => 'image', 'default' => '', 'description' => 'در صورت خالی بودن، لوگوی پیش‌فرض قالب چاپ می‌شود.' ),
+					'tno_invoice_logo'   => array( 'label' => 'لوگوی فاکتور', 'type' => 'image', 'default' => '', 'description' => 'خالی = لوگوی سایت در تب عمومی.' ),
 					'tno_invoice_title'  => array( 'label' => 'عنوان فاکتور', 'type' => 'text', 'default' => '', 'description' => 'خالی = «صورتحساب فروشگاه» و نام سایت.' ),
 					'tno_invoice_thanks' => array( 'label' => 'متن پایان فاکتور', 'type' => 'text', 'default' => 'از خرید شما سپاسگزاریم' ),
 				),
@@ -220,8 +222,8 @@ add_action( 'admin_enqueue_scripts', function ( $hook ): void {
 } );
 
 function tno_settings_tab( $schema ): string {
-	$tab = isset( $_REQUEST['tab'] ) ? sanitize_key( wp_unslash( $_REQUEST['tab'] ) ) : 'auth';
-	return isset( $schema[ $tab ] ) ? $tab : 'auth';
+	$tab = isset( $_REQUEST['tab'] ) ? sanitize_key( wp_unslash( $_REQUEST['tab'] ) ) : 'general';
+	return isset( $schema[ $tab ] ) ? $tab : 'general';
 }
 
 function tno_settings_value( $tab, $key, $field ) {
@@ -229,6 +231,14 @@ function tno_settings_value( $tab, $key, $field ) {
 	if ( 'auth' === $tab ) {
 		$opts = tno_auth_settings();
 		return $opts[ $key ] ?? $default;
+	}
+	if ( 'checkout' === $tab ) {
+		return tno_get_checkout_option( $key, $default );
+	}
+	// An option of WordPress itself; texts are kept there with HTML entities.
+	if ( ! empty( $field['option'] ) ) {
+		$value = get_option( $field['option'], $default );
+		return is_string( $value ) ? wp_specialchars_decode( $value, ENT_QUOTES ) : $value;
 	}
 	return get_theme_mod( $key, $default );
 }
@@ -261,7 +271,19 @@ function tno_settings_clean( $value, $field ) {
 		return sanitize_textarea_field( $value );
 	}
 	if ( 'image' === $type || 'url' === $type ) {
-		return '#' === $value ? '#' : esc_url_raw( $value );
+		// Braces of a placeholder such as {order_id} are no part of an address and would be dropped.
+		$value = str_replace( array( '{', '}' ), array( 'tnobraceopen', 'tnobraceclose' ), trim( (string) $value ) );
+		$value = '#' === $value ? '#' : esc_url_raw( $value );
+		return str_replace( array( 'tnobraceopen', 'tnobraceclose' ), array( '{', '}' ), $value );
+	}
+	if ( 'media' === $type ) {
+		$id   = absint( $value );
+		$meta = $id ? wp_get_attachment_metadata( $id ) : array();
+		if ( ! $id || 0 !== strpos( (string) get_post_mime_type( $id ), 'image/' ) ) {
+			return 0;
+		}
+		// The page refuses such a picture with a message; this is for a request that skipped the page.
+		return ! empty( $field['square'] ) && (int) ( $meta['width'] ?? 0 ) !== (int) ( $meta['height'] ?? 0 ) ? 0 : $id;
 	}
 	if ( 'email' === $type ) {
 		return sanitize_email( $value );
@@ -284,21 +306,30 @@ function tno_process_tab_save( string $tab, array $schema, array $post_data ): a
 	if ( ! empty( $schema[ $tab ]['save'] ) ) {
 		call_user_func( $schema[ $tab ]['save'], $post_data );
 	} else {
-		$options = tno_auth_settings();
+		// A section keeps its values in one option or, by default, in theme mods.
+		$store   = 'auth' === $tab ? 'tno_auth_settings' : ( $schema[ $tab ]['store'] ?? '' );
+		$options = 'auth' === $tab ? tno_auth_settings() : ( $store ? (array) get_option( $store, array() ) : array() );
 		foreach ( $schema[ $tab ]['groups'] as $fields ) {
 			foreach ( $fields as $key => $field ) {
 				$raw   = isset( $values[ $key ] ) && ( is_scalar( $values[ $key ] ) || 'terms' === $field['type'] ) ? $values[ $key ] : '';
 				$clean = tno_settings_clean( $raw, $field );
 
-				if ( 'auth' === $tab ) {
+				if ( ! empty( $field['required'] ) && '' === $clean ) {
+					continue;
+				}
+				if ( $store ) {
 					$options[ $key ] = $clean;
+				} elseif ( ! empty( $field['option'] ) ) {
+					update_option( $field['option'], $clean );
+				} elseif ( 'media' === $field['type'] && ! $clean ) {
+					remove_theme_mod( $key );
 				} else {
 					set_theme_mod( $key, $clean );
 				}
 			}
 		}
-		if ( 'auth' === $tab ) {
-			update_option( 'tno_auth_settings', $options, false );
+		if ( $store ) {
+			update_option( $store, $options, 'auth' === $tab ? false : null );
 		}
 	}
 
@@ -395,6 +426,7 @@ function tno_settings_page(): void {
 							<?php if ( 'sms' === $id ) : ?>
 								<span class="tno-nav-badge <?php echo esc_attr( $sms_look[2] ); ?>" id="tno-sms-nav-dot" title="<?php echo esc_attr( $sms_status['title'] ); ?>"></span>
 							<?php endif; ?>
+							<span class="tno-nav-dirty" hidden>ذخیره نشده</span>
 							<span class="tno-arrow">‹</span>
 						</button>
 					<?php endforeach; ?>
@@ -477,7 +509,7 @@ function tno_settings_page(): void {
 								<div class="tno-savebar">
 									<div>
 										<strong>تغییرات بخش «<?php echo esc_html( $tab_sec['title'] ); ?>»</strong>
-										<span class="tno-savebar-sub">با کلیک روی دکمه، تغییرات بدون رفرش صفحه ذخیره می‌شوند.</span>
+										<span class="tno-savebar-sub" data-saved="با کلیک روی دکمه، تغییرات بدون رفرش صفحه ذخیره می‌شوند." data-dirty="تغییرات این بخش هنوز ذخیره نشده است.">با کلیک روی دکمه، تغییرات بدون رفرش صفحه ذخیره می‌شوند.</span>
 									</div>
 									<button class="tno-save" type="submit">
 										<span class="dashicons dashicons-saved"></span>
@@ -502,7 +534,7 @@ function tno_settings_field( $tab, $key, $field ): void {
 	$value = tno_settings_value( $tab, $key, $field );
 	$id    = 'tno-field-' . $key;
 	?>
-	<div class="tno-field <?php echo 'checkbox' === $type ? 'tno-field-toggle' : ''; ?> <?php echo in_array( $type, array( 'textarea', 'html', 'image', 'posts' ), true ) ? 'tno-field-wide' : ''; ?>"<?php echo empty( $field['when'] ) ? '' : ' data-when="' . esc_attr( (string) wp_json_encode( $field['when'] ) ) . '"'; ?>>
+	<div class="tno-field <?php echo 'checkbox' === $type ? 'tno-field-toggle' : ''; ?> <?php echo ! empty( $field['wide'] ) || in_array( $type, array( 'textarea', 'html', 'image', 'media', 'posts' ), true ) ? 'tno-field-wide' : ''; ?>"<?php echo empty( $field['when'] ) ? '' : ' data-when="' . esc_attr( (string) wp_json_encode( $field['when'] ) ) . '"'; ?>>
 		<div class="tno-field-copy">
 			<label for="<?php echo esc_attr( $id ); ?>"><?php echo esc_html( $field['label'] ); ?></label>
 			<?php if ( ! empty( $field['description'] ) ) : ?>
@@ -564,15 +596,31 @@ function tno_settings_field( $tab, $key, $field ): void {
 					<img alt="پیش‌نمایش تصویر" hidden>
 				<?php endif; ?>
 			</div>
+		<?php elseif ( 'media' === $type ) : ?>
+			<?php $preview = $value ? (string) wp_get_attachment_image_url( (int) $value, 'medium' ) : ''; ?>
+			<div class="tno-media tno-media-card" data-media-id data-square="<?php echo esc_attr( (string) ( $field['square'] ?? '' ) ); ?>">
+				<input id="<?php echo esc_attr( $id ); ?>" type="hidden" name="fields[<?php echo esc_attr( $key ); ?>]" value="<?php echo esc_attr( $preview ? (string) $value : '' ); ?>">
+				<span class="tno-media-frame"><img <?php echo $preview ? 'src="' . esc_url( $preview ) . '"' : 'hidden'; ?> alt="پیش‌نمایش <?php echo esc_attr( $field['label'] ); ?>"><em>انتخاب نشده</em></span>
+				<button class="tno-media-select" type="button" aria-label="انتخاب <?php echo esc_attr( $field['label'] ); ?>">انتخاب تصویر</button>
+				<button class="tno-media-clear" type="button" aria-label="حذف <?php echo esc_attr( $field['label'] ); ?>" <?php echo $preview ? '' : 'hidden'; ?>>حذف</button>
+				<p class="tno-media-note" role="status" hidden></p>
+			</div>
 		<?php elseif ( 'color' === $type ) : ?>
-			<div class="tno-color-wrap">
+			<div class="tno-color-wrap" data-default="<?php echo esc_attr( strtolower( (string) $field['default'] ) ); ?>"<?php echo empty( $field['on_white'] ) ? '' : ' data-white-text'; ?>>
 				<input id="<?php echo esc_attr( $id ); ?>" type="color" name="fields[<?php echo esc_attr( $key ); ?>]" value="<?php echo esc_attr( $value ); ?>">
 				<span class="tno-color-hex" dir="ltr"><?php echo esc_html( strtoupper( (string) $value ) ); ?></span>
+				<button type="button" class="tno-color-reset" hidden>برگشت به پیش‌فرض</button>
 			</div>
+			<?php if ( ! empty( $field['on_white'] ) ) : ?>
+				<p class="tno-color-note" role="status" hidden>نوشته سفید روی این رنگ خوب خوانده نمی‌شود؛ رنگ تیره‌تری انتخاب کنید.</p>
+			<?php endif; ?>
 		<?php else : ?>
 			<input
 				id="<?php echo esc_attr( $id ); ?>"
 				type="<?php echo esc_attr( in_array( $type, array( 'number', 'email', 'datetime-local' ), true ) ? $type : 'text' ); ?>"
+				<?php echo empty( $field['ltr'] ) ? '' : 'dir="ltr"'; ?>
+				<?php echo empty( $field['placeholder'] ) ? '' : 'placeholder="' . esc_attr( $field['placeholder'] ) . '"'; ?>
+				<?php echo empty( $field['required'] ) ? '' : 'required'; ?>
 				<?php echo 'url' === $type ? 'inputmode="url" dir="ltr"' : ''; // «#» and /shop are allowed, but type="url" would block saving. ?>
 				name="fields[<?php echo esc_attr( $key ); ?>]"
 				value="<?php echo esc_attr( $value ); ?>"

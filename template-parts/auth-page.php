@@ -6,7 +6,7 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 
 $asset    = get_template_directory_uri();
 $settings = tno_auth_settings();
-$logo     = ! empty( $settings['auth_logo'] ) ? $settings['auth_logo'] : $asset . '/assets/img/logo-auth.png';
+$logo     = ! empty( $settings['auth_logo'] ) ? $settings['auth_logo'] : tno_site_logo_url( $asset . '/assets/img/logo-auth.png' );
 $terms    = function_exists( 'wc_terms_and_conditions_page_id' ) ? (int) wc_terms_and_conditions_page_id() : 0;
 // The file time in the address makes browsers drop their old copy after a theme update.
 $file     = static fn( string $path ): string => $asset . $path . '?ver=' . filemtime( get_template_directory() . $path );
@@ -23,6 +23,7 @@ $caret    = '<svg width="20" height="20" viewBox="0 0 256 256" fill="currentColo
 	<?php wp_site_icon(); ?>
 	<link rel="preload" href="<?php echo esc_url( $asset . '/assets/fonts/yekanbakh/webfonts/YekanBakhFa-400.woff2' ); ?>" as="font" type="font/woff2" crossorigin media="(max-width: 700px)">
 	<link rel="stylesheet" href="<?php echo esc_url( $file( '/assets/css/auth.css' ) ); ?>">
+	<?php tno_print_brand_css(); ?>
 </head>
 <body>
 <main class="auth-card" id="auth"

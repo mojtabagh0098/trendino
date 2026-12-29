@@ -19,8 +19,8 @@
 	--muted: #707072;
 	--line: #ececec;
 	--soft: #f5f6f8;
-	--navy: #012561;
-	--red: #e81327;
+	--navy: var(--tno-primary, #012561);
+	--red: var(--tno-accent, #e81327);
 	--black: #141414;
 	color: var(--ink);
 	font: 400 16px/32px tno-latin, "Yekan Bakh", yekanbakh, sans-serif;
@@ -120,7 +120,7 @@
 	flex: none;
 	width: 30px;
 	height: 30px;
-	border: 7px solid #ffc2c7;
+	border: 7px solid var(--tno-accent-ring, #ffc2c7);
 	border-radius: 50%;
 	background: var(--red);
 }
@@ -168,7 +168,7 @@
 }
 
 .tno-blog-intro mark {
-	background: linear-gradient(#fde3e6, #fde3e6) center / 100% 40px no-repeat;
+	background: linear-gradient(var(--tno-accent-soft, #fde3e6), var(--tno-accent-soft, #fde3e6)) center / 100% 40px no-repeat;
 	border-radius: 8px;
 	color: inherit;
 }

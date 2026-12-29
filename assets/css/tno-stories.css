@@ -2,8 +2,8 @@
    Trendino Stories Carousel & Fullscreen Lightbox + Comments Drawer
    ========================================================================== */
 .tno-stories-wrap {
-	--tno-story-ring-1: #E81327;
-	--tno-story-ring-2: #9D000F;
+	--tno-story-ring-1: var(--tno-accent, #E81327);
+	--tno-story-ring-2: var(--tno-accent-dark, #9D000F);
 	width: 100%;
 	position: relative;
 }
@@ -100,7 +100,7 @@
 
 .tno-story-item:hover .tno-story-item__title,
 .tno-story-item.is-active .tno-story-item__title {
-	color: #03255c;
+	color: var(--tno-primary, #03255c);
 	font-weight: 700;
 }
 
@@ -395,8 +395,8 @@
 }
 
 .tno-story-action-btn.is-liked svg {
-	fill: #e81327;
-	stroke: #e81327;
+	fill: var(--tno-accent, #e81327);
+	stroke: var(--tno-accent, #e81327);
 }
 
 .tno-story-action-count {

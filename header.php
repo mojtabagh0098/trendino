@@ -42,11 +42,11 @@ $popular_tags  = function_exists( 'tno_get_popular_search_terms' ) ? tno_get_pop
             </button>
 
             <a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="c-header__logo c-header__logo--mobile">
-                <img src="<?php echo esc_url( get_template_directory_uri() ); ?>/assets/img/logo-header.png" alt="<?php bloginfo( 'name' ); ?>" />
+                <?php tno_header_logo( true ); ?>
             </a>
 
-            <a class="tno-header-deal tno-header-deal--compact" href="<?php echo esc_url( get_theme_mod( 'tno_hdeal_link', '#my-account' ) ); ?>">
-                <span class="tno-header-deal__title"><?php echo esc_html( get_theme_mod( 'tno_hdeal_title', 'شگفت انگیز' ) ); ?></span>
+            <a class="tno-header-deal tno-header-deal--compact" href="<?php echo esc_url( get_theme_mod( 'tno_hdeal_link', '#' ) ); ?>">
+                <span class="tno-header-deal__title"><?php echo esc_html( get_theme_mod( 'tno_hdeal_title', 'شگفت انگیزات' ) ); ?></span>
                 <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <path d="M10.3541 12.646C10.4006 12.6925 10.4374 12.7476 10.4626 12.8083C10.4877 12.869 10.5007 12.9341 10.5007 12.9998C10.5007 13.0655 10.4877 13.1305 10.4626 13.1912C10.4374 13.2519 10.4006 13.3071 10.3541 13.3535C10.3077 13.4 10.2525 13.4368 10.1918 13.462C10.1311 13.4871 10.0661 13.5001 10.0004 13.5001C9.9347 13.5001 9.86964 13.4871 9.80895 13.462C9.74825 13.4368 9.6931 13.4 9.64664 13.3535L4.64664 8.35354C4.60015 8.3071 4.56328 8.25196 4.53811 8.19126C4.51295 8.13056 4.5 8.0655 4.5 7.99979C4.5 7.93408 4.51295 7.86902 4.53811 7.80832C4.56328 7.74762 4.60015 7.69248 4.64664 7.64604L9.64664 2.64604C9.74046 2.55222 9.86771 2.49951 10.0004 2.49951C10.1331 2.49951 10.2603 2.55222 10.3541 2.64604C10.448 2.73986 10.5007 2.86711 10.5007 2.99979C10.5007 3.13247 10.448 3.25972 10.3541 3.35354L5.70727 7.99979L10.3541 12.646Z" fill="#012561"/>
                 </svg>
@@ -61,7 +61,7 @@ $popular_tags  = function_exists( 'tno_get_popular_search_terms' ) ? tno_get_pop
         <!-- لوگو و باکس جستجوی هوشمند -->
         <div class="c-header__logo-search">
             <a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="c-header__logo">
-                <img src="<?php echo esc_url( get_template_directory_uri() ); ?>/assets/img/logo-header.png" alt="<?php bloginfo( 'name' ); ?>" />
+                <?php tno_header_logo(); ?>
             </a>
 
             <div class="tno-search-wrap">

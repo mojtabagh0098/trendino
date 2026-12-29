@@ -134,6 +134,8 @@ $socials = array(
                     <img class="tf-footer__logo"
                          src="<?php echo esc_url( get_theme_mod( 'footer_logo' ) ); ?>"
                          alt="<?php echo esc_attr( get_bloginfo( 'name' ) ); ?>">
+                <?php elseif ( tno_site_logo_id() ) : // The logo of the header may not be readable on the dark footer. ?>
+                    <strong class="tf-footer__site-name"><?php bloginfo( 'name' ); ?></strong>
                 <?php else : ?>
                     <div class="tf-footer__text-logo default-logo" aria-label="ترندینو">
                         <span class="logo-icon"><i>T</i><i>D</i></span>

@@ -1,6 +1,6 @@
 :root {
-	--tno-m-primary: #00235b;
-	--tno-m-primary-hover: #001a44;
+	--tno-m-primary: var(--tno-primary, #00235b);
+	--tno-m-primary-hover: var(--tno-primary-dark, #001a44);
 	--tno-m-text: #111827;
 	--tno-m-text-secondary: #374151;
 	--tno-m-muted: #6b7280;

@@ -27,7 +27,7 @@
 }
 
 .tno-plp-breadcrumb a:hover {
-    color: #012561;
+    color: var(--tno-primary, #012561);
 }
 
 .tno-bc-sep {
@@ -95,12 +95,12 @@
 }
 
 .tno-plp-cat-item.is-active {
-    background: #E8F0FC;
-    border-color: #DCE8FA;
+    background: var(--tno-primary-soft, #E8F0FC);
+    border-color: var(--tno-primary-soft, #DCE8FA);
 }
 
 .tno-plp-cat-item.is-active .tno-plp-cat-box {
-    background: #DCE8FA;
+    background: var(--tno-primary-soft, #DCE8FA);
 }
 
 .tno-plp-cat-title {
@@ -136,7 +136,7 @@
 .tno-mobile-filter-trigger {
     display: none;
     margin-right: auto;
-    background: #012561;
+    background: var(--tno-primary, #012561);
     color: #fff;
     font-size: 12px;
     font-weight: 700;
@@ -185,11 +185,11 @@
 }
 
 .tno-sort-pill:hover {
-    color: #012561;
+    color: var(--tno-primary, #012561);
 }
 
 .tno-sort-pill.is-active {
-    background: #012561;
+    background: var(--tno-primary, #012561);
     color: #ffffff;
     font-weight: 700;
 }
@@ -259,8 +259,8 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    background: #E8F0FC;
-    color: #012561;
+    background: var(--tno-primary-soft, #E8F0FC);
+    color: var(--tno-primary, #012561);
     font-size: 11.5px;
     font-weight: 700;
     padding: 5px 10px;
@@ -269,7 +269,7 @@
 }
 
 .tno-applied-chip:hover {
-    background: #d5e4fa;
+    background: var(--tno-primary-soft, #d5e4fa);
 }
 
 .tno-chip-remove {
@@ -446,7 +446,7 @@
 .tno-slider-fill {
     position: absolute;
     height: 4px;
-    background: #012561;
+    background: var(--tno-primary, #012561);
     border-radius: 4px;
     z-index: 1;
 }
@@ -468,7 +468,7 @@
     width: 16px;
     height: 16px;
     border-radius: 50%;
-    background: #012561;
+    background: var(--tno-primary, #012561);
     border: 2px solid #ffffff;
     box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
     pointer-events: auto;
@@ -480,7 +480,7 @@
     width: 16px;
     height: 16px;
     border-radius: 50%;
-    background: #012561;
+    background: var(--tno-primary, #012561);
     border: 2px solid #ffffff;
     box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
     pointer-events: auto;
@@ -584,7 +584,7 @@
 }
 
 .tno-switch input:checked + .tno-switch-slider {
-    background-color: #012561;
+    background-color: var(--tno-primary, #012561);
 }
 
 .tno-switch input:checked + .tno-switch-slider::before {
@@ -678,20 +678,20 @@
 .tno-label-icon--discount { width: 12px; height: 12px; fill: var(--tno-label-icon-color, currentColor); }
 
 .tno-badge--pink {
-    background: #FDE4E7 !important;
-    color: #E81327 !important;
+    background: var(--tno-accent-soft, #FDE4E7) !important;
+    color: var(--tno-accent, #E81327) !important;
 }
 
 .tno-badge--blue {
-    background: #DCE8FA !important;
-    color: #012561 !important;
+    background: var(--tno-primary-soft, #DCE8FA) !important;
+    color: var(--tno-primary, #012561) !important;
 }
 
 .tno-badge-dot {
     width: 6px;
     height: 6px;
     border-radius: 50%;
-    background: #012561;
+    background: var(--tno-primary, #012561);
     display: inline-block;
 }
 
@@ -773,7 +773,7 @@
 
 .tno-reset-btn {
     margin-top: 14px;
-    background: #012561;
+    background: var(--tno-primary, #012561);
     color: #fff;
     padding: 8px 20px;
     border-radius: 100px;
@@ -838,8 +838,8 @@
     width: 10px;
     height: 10px;
     border-radius: 50%;
-    background: #012561;
-    box-shadow: 0 0 0 4px #DCE8FA;
+    background: var(--tno-primary, #012561);
+    box-shadow: 0 0 0 4px var(--tno-primary-soft, #DCE8FA);
 }
 
 .tno-seo-title {
@@ -909,7 +909,7 @@
 }
 
 .tno-seo-toggle-btn:hover {
-    background: #012561;
+    background: var(--tno-primary, #012561);
 }
 
 /* --- ۹. ریسپانسیو تبلت و موبایل --- */

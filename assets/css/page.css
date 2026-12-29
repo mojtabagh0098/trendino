@@ -44,7 +44,7 @@
 }
 
 .tno-page-crumbs a { transition: color .18s; }
-.tno-page-crumbs a:hover { color: #012561; }
+.tno-page-crumbs a:hover { color: var(--tno-primary, #012561); }
 .tno-page-crumbs [aria-current] { color: #212121; font-weight: 500; }
 
 .tno-page-head {
@@ -116,7 +116,7 @@
 	padding: 6px 24px;
 	border: 0;
 	border-radius: 999px;
-	background-color: #012561;
+	background-color: var(--tno-primary, #012561);
 	color: #fff;
 	font: inherit;
 	font-size: 14px;
@@ -150,15 +150,15 @@
 .tno-page-content :is(strong, b) { font-weight: 700; }
 
 .tno-page-content :is(p, li, td, dd, figcaption, summary) a:not([class*="button"]) {
-	color: #012561;
+	color: var(--tno-primary, #012561);
 	font-weight: 500;
 	text-decoration: underline;
-	text-decoration-color: rgba(1, 37, 97, .3);
+	text-decoration-color: color-mix(in srgb, var(--tno-primary, #012561) 30%, transparent);
 	text-underline-offset: 6px;
 	transition: color .18s;
 }
 
-.tno-page-content :is(p, li, td, dd, figcaption, summary) a:not([class*="button"]):hover { color: #e81327; }
+.tno-page-content :is(p, li, td, dd, figcaption, summary) a:not([class*="button"]):hover { color: var(--tno-accent, #e81327); }
 
 /* Lists: the small red square of the site for bullets, bold navy numbers for steps. */
 .tno-page-content :is(ul, ol):not([class*="wp-block-"], [class*="tno-"]),
@@ -177,18 +177,18 @@
 	width: 6px;
 	height: 6px;
 	border-radius: 2px;
-	background: #e81327;
+	background: var(--tno-accent, #e81327);
 }
 
 .tno-page-content ol:not([class*="tno-"], .wp-block-latest-comments) { list-style: persian; }
-.tno-page-content ol > li::marker { color: #012561; font-weight: 800; }
+.tno-page-content ol > li::marker { color: var(--tno-primary, #012561); font-weight: 800; }
 .tno-page-content li + li,
 .tno-page-content li > :is(ul, ol) { margin-top: 8px; }
 
 .tno-page-content blockquote {
 	padding: 20px 24px;
 	border: 0;
-	border-right: 4px solid #012561;
+	border-right: 4px solid var(--tno-primary, #012561);
 	border-radius: 12px;
 	background: #f3f5f8;
 }
@@ -276,7 +276,7 @@
 	border-radius: 10px;
 }
 
-.tno-page-links .current { border-color: #012561; background: #012561; color: #fff; }
+.tno-page-links .current { border-color: var(--tno-primary, #012561); background: var(--tno-primary, #012561); color: #fff; }
 
 .tno-page .tno-comments-card { margin-top: 24px; }
 

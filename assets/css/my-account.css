@@ -18,11 +18,11 @@
 	--tno-acc-ink: #212121;
 	--tno-acc-muted: #707072;
 	--tno-acc-line: #ececec;
-	--tno-acc-navy: #012561;
+	--tno-acc-navy: var(--tno-primary, #012561);
 	--tno-acc-dark: #131313;
-	--tno-acc-red: #e81327;
-	--tno-acc-sale: #e54b4b;
-	--tno-acc-pink: #fde4e7;
+	--tno-acc-red: var(--tno-accent, #e81327);
+	--tno-acc-sale: var(--tno-sale, #e54b4b);
+	--tno-acc-pink: var(--tno-accent-soft, #fde4e7);
 	--tno-acc-green: #1fbf8a;
 	--tno-acc-amber: #e69c2d;
 	--tno-acc-blue: #409cf2;
@@ -310,7 +310,7 @@ body.tno-account {
 	inset: 0;
 	border-radius: 50%;
 	background:
-		radial-gradient(closest-side, transparent 30.5px, rgba(232, 19, 39, .55) 31px 31.5px, transparent 32px 38.5px, rgba(232, 19, 39, .42) 39px 39.5px, transparent 40px 46px, rgba(232, 19, 39, .3) 46.5px 47px, transparent 47px);
+		radial-gradient(closest-side, transparent 30.5px, color-mix(in srgb, var(--tno-accent, #e81327) 55%, transparent) 31px 31.5px, transparent 32px 38.5px, color-mix(in srgb, var(--tno-accent, #e81327) 42%, transparent) 39px 39.5px, transparent 40px 46px, color-mix(in srgb, var(--tno-accent, #e81327) 30%, transparent) 46.5px 47px, transparent 47px);
 	-webkit-mask: linear-gradient(#000, transparent 62%);
 	mask: linear-gradient(#000, transparent 62%);
 }
@@ -1391,7 +1391,7 @@ body.tno-account {
 	transition: background-color .18s;
 }
 
-.tno-acc-page .tno-acc-prod-cart-btn:hover { background: #02307d; }
+.tno-acc-page .tno-acc-prod-cart-btn:hover { background: var(--tno-primary-dark, #02307d); }
 .tno-acc-page .tno-acc-prod-cart-btn.is-added { background: #0f7f5a; font-size: 14px; }
 .tno-acc-page .tno-acc-prod-cart-btn.is-disabled { background: var(--tno-acc-bg); color: var(--tno-acc-muted); cursor: default; }
 

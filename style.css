@@ -123,16 +123,16 @@ Text Domain: trendino
 }
 
 :root {
-    --red: #ED1C24;
-    --red-dark: #D8151C;
-    --navy: #012561;
-    --navy2: #132466;
+    --red: var(--tno-accent, #ED1C24);
+    --red-dark: var(--tno-accent-dark, #D8151C);
+    --navy: var(--tno-primary, #012561);
+    --navy2: var(--tno-primary, #132466);
     --bg: #F3F4F6;
     --card: #ffffff;
     --muted: #8A8FA3;
     --line: #ECEDF1;
-    --pink: #FBE7EA;
-    --blue-soft: #E7ECFB;
+    --pink: var(--tno-accent-soft, #FBE7EA);
+    --blue-soft: var(--tno-primary-soft, #E7ECFB);
 }
 
 * {
@@ -308,6 +308,9 @@ button {
     white-space: nowrap;
 }
 
+/* Logo from the settings; its height is printed on the picture. */
+.c-header__logo img.tno-site-logo { width: auto; max-width: 240px; object-fit: contain; }
+
 .c-header__logo .logo-badge {
     width: 26px;
     height: 26px;
@@ -402,7 +405,7 @@ button {
     display: flex;
     flex-flow: row;
     align-items: center;
-    background-color: #012561;
+    background-color: var(--tno-primary, #012561);
     color: #fff;
     font-size: 14px;
     line-height: 28px;
@@ -415,7 +418,7 @@ button {
 
 .c-header__cart-qty {
     background: #fff;
-    color: #012561;
+    color: var(--tno-primary, #012561);
     font-size: 16px;
     border-radius: 50%;
     width: 24px;
@@ -466,7 +469,7 @@ button {
     width: 110%;
     height: 110%;
     position: absolute;
-    background: linear-gradient(179.61deg, #E81327 3.6%, #9D000F 99.66%);
+    background: linear-gradient(179.61deg, var(--tno-accent, #E81327) 3.6%, var(--tno-accent-dark, #9D000F) 99.66%);
     z-index: -2;
     border-radius: 100%;
 }
@@ -554,11 +557,11 @@ button {
 }
 
 .c-hero__card--red {
-    background: linear-gradient(120deg, #8f0d13, #c8171e 55%, #7a0a10);
+    background: linear-gradient(120deg, var(--tno-accent-dark, #8f0d13), var(--tno-accent, #c8171e) 55%, var(--tno-accent-dark, #7a0a10));
 }
 
 .c-hero__card--blue {
-    background: linear-gradient(120deg, #0a1440, #122a7a 60%, #0a1440);
+    background: linear-gradient(120deg, var(--tno-primary-dark, #0a1440), var(--tno-primary, #122a7a) 60%, var(--tno-primary-dark, #0a1440));
 }
 
 .c-hero__title {
@@ -740,7 +743,7 @@ button {
     position: absolute;
     top: 13px;
     right: 12px;
-    background: #FDE4E7;
+    background: var(--tno-accent-soft, #FDE4E7);
     color: #212121;
     font-size: 14px;
     padding: 3px 7px;
@@ -882,7 +885,7 @@ del bdi .woocommerce-Price-currencySymbol {
 }
 
 .prod-discount {
-    background-color: #E54B4B;
+    background-color: var(--tno-sale, #E54B4B);
     color: #fff;
     font-size: 14px;
     font-weight: 700;
@@ -999,7 +1002,7 @@ del bdi .woocommerce-Price-currencySymbol {
 }
 
 .split-banner {
-    background: linear-gradient(160deg, #0a1440, #12256e);
+    background: linear-gradient(160deg, var(--tno-primary-dark, #0a1440), var(--tno-primary, #12256e));
     border-radius: 14px;
     padding: 16px;
     color: #fff;
@@ -1104,7 +1107,7 @@ del bdi .woocommerce-Price-currencySymbol {
 
 /* ===== macbook banner ===== */
 .mac-banner {
-    background: linear-gradient(120deg, #0a1440, #132878);
+    background: linear-gradient(120deg, var(--tno-primary-dark, #0a1440), var(--tno-primary, #132878));
     border-radius: 14px;
     padding: 26px 30px;
     margin: 22px 0;
@@ -1121,7 +1124,7 @@ del bdi .woocommerce-Price-currencySymbol {
     top: 14px;
     right: 20px;
     background: #fff;
-    color: #132878;
+    color: var(--tno-primary, #132878);
     font-size: 10px;
     font-weight: 800;
     padding: 4px 10px;
@@ -1197,7 +1200,7 @@ del bdi .woocommerce-Price-currencySymbol {
 }
 
 .mobile-banner {
-    background: linear-gradient(160deg, #8f0d13, #c8171e);
+    background: linear-gradient(160deg, var(--tno-accent-dark, #8f0d13), var(--tno-accent, #c8171e));
     border-radius: 14px;
     padding: 16px;
     color: #fff;
@@ -1230,7 +1233,7 @@ del bdi .woocommerce-Price-currencySymbol {
 
 .article-thumb {
     height: 100px;
-    background: linear-gradient(135deg, #0a1440, #c8171e);
+    background: linear-gradient(135deg, var(--tno-primary-dark, #0a1440), var(--tno-accent, #c8171e));
     position: relative;
     display: flex;
     align-items: center;
@@ -1476,7 +1479,7 @@ footer {
     display: flex;
     flex-flow: column;
     align-items: center;
-    background-color: #E81327;
+    background-color: var(--tno-accent, #E81327);
     border-radius: 8px;
     color: #fff;
     width: 48px;
@@ -1531,9 +1534,9 @@ footer {
 .newest-products-widget .widget-title .dot {
     width: 24px;
     height: 24px;
-    background-color: #E81327;
+    background-color: var(--tno-accent, #E81327);
     border-radius: 100%;
-    border: 7px solid #FFC2C7;
+    border: 7px solid var(--tno-accent-ring, #FFC2C7);
     display: block;
 }
 
@@ -1774,7 +1777,7 @@ footer {
 
 .tno-carousel-outer {
     --tno-slide-default-bg: #ffffff;
-    --tno-slide-default-bg-hover: #002460;
+    --tno-slide-default-bg-hover: var(--tno-primary, #002460);
     position: relative;
     width: 100%;
     margin: 0 auto;
@@ -2018,7 +2021,7 @@ footer {
     font-size: 14px;
     line-height: 28px;
     font-weight: 500;
-    background-color: #012561;
+    background-color: var(--tno-primary, #012561);
     color: #fff;
     height: 32px;
     margin: auto;
@@ -2054,10 +2057,10 @@ footer .container {
 .tr-red-dot {
     width: 16px;
     height: 16px;
-    background-color: #ef394e;
+    background-color: var(--tno-accent, #ef394e);
     border-radius: 50%;
     display: block;
-    box-shadow: 0 0 0 7px #FFC2C7;
+    box-shadow: 0 0 0 7px var(--tno-accent-ring, #FFC2C7);
 }
 
 .tr-title {
@@ -2086,9 +2089,9 @@ footer .container {
 }
 
 .tr-tab-btn.active {
-    background: #ef394e;
+    background: var(--tno-accent, #ef394e);
     color: #fff;
-    border-color: #ef394e;
+    border-color: var(--tno-accent, #ef394e);
 }
 
 /* View All Link */
@@ -2174,7 +2177,7 @@ footer .container {
 }
 
 .tr-discount-badge {
-    background: #ef394e;
+    background: var(--tno-accent, #ef394e);
     color: #fff;
     font-size: 12px;
     padding: 2px 8px;
@@ -2266,7 +2269,7 @@ footer .container {
 .tno-bs-dot {
     width: 14px;
     height: 14px;
-    background-color: #ef394e;
+    background-color: var(--tno-accent, #ef394e);
     border-radius: 50%;
     box-shadow: 0 0 0 5px rgba(239, 57, 78, 0.15);
 }
@@ -2308,9 +2311,9 @@ footer .container {
 }
 
 .tno-tab-btn.active {
-    background: #E81327;
+    background: var(--tno-accent, #E81327);
     color: #000;
-    border-color: #E81327;
+    border-color: var(--tno-accent, #E81327);
     font-weight: 700;
 }
 
@@ -2407,7 +2410,7 @@ footer .container {
 }
 
 .tno-hz-badge {
-    background: #ef394e;
+    background: var(--tno-accent, #ef394e);
     color: #fff;
     font-size: 12px;
     font-weight: 700;
@@ -2526,8 +2529,8 @@ footer .container {
     border-radius: 14px;
     color: #fff;
     text-decoration: none;
-    --bg-start: #0a1440;
-    --bg-end: #132878;
+    --bg-start: var(--tno-primary-dark, #0a1440);
+    --bg-end: var(--tno-primary, #132878);
     background: linear-gradient(120deg, var(--bg-start), var(--bg-end));
     transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
@@ -2636,7 +2639,7 @@ a.tno-promo-banner:hover {
 .tno-sh-dot {
     width: 14px;
     height: 14px;
-    background-color: #0a1440;
+    background-color: var(--tno-primary-dark, #0a1440);
     /* Default overridden by Elementor */
     border-radius: 50%;
     display: block;
@@ -2787,7 +2790,7 @@ a.tno-taste-box-wrapper:hover,
 
 .tno-tb-highlight {
     font-size: 13px;
-    color: #ef394e;
+    color: var(--tno-accent, #ef394e);
 }
 
 .tno-tb-bottom-row {
@@ -2903,7 +2906,7 @@ a.tno-taste-box-wrapper:hover,
 }
 
 .tno-flash-deal-wrapper .tno-swiper-btn:hover {
-    background: #ef394e;
+    background: var(--tno-accent, #ef394e);
     color: #fff;
 }
 
@@ -3108,7 +3111,7 @@ a.tno-taste-box-wrapper:hover,
 }
 
 .tno-articles-wrapper .tno-swiper-btn:hover {
-    background: #ef394e;
+    background: var(--tno-accent, #ef394e);
     color: #fff;
 }
 
@@ -3267,7 +3270,7 @@ a.tno-taste-box-wrapper:hover,
     border: 0;
     border-radius: 20px;
     color: #fff;
-    background: #012561;
+    background: var(--tno-primary, #012561);
     font-size: 14px;
     cursor: pointer;
     padding: 4px 25px;
@@ -3366,6 +3369,8 @@ a.tno-taste-box-wrapper:hover,
     object-fit: contain;
     margin: -2px auto 10px;
 }
+
+.tf-footer__site-name { display: block; margin-bottom: 10px; font-size: 20px; line-height: 36px; text-align: center; }
 
 .tf-footer__text-logo {
     display: flex;
@@ -3518,10 +3523,10 @@ a.tno-taste-box-wrapper:hover,
     content: "";
     width: 5px;
     height: 5px;
-    background-color: #E81327;
+    background-color: var(--tno-accent, #E81327);
     display: block;
     border-radius: 99px;
-    border: 3px solid #FFC2C7;
+    border: 3px solid var(--tno-accent-ring, #FFC2C7);
 }
 
 .tf-footer__column .footer-title__accent {
@@ -3788,7 +3793,7 @@ a.tno-taste-box-wrapper:hover,
     gap: 8px !important;
     font-size: 13px;
     font-weight: 700;
-    color: #012561 !important;
+    color: var(--tno-primary, #012561) !important;
     margin-bottom: 22px;
     transition: color 0.2s ease;
 }
@@ -3797,16 +3802,16 @@ a.tno-taste-box-wrapper:hover,
     width: 5px;
     height: 5px;
     border-radius: 50%;
-    background-color: #012561;
+    background-color: var(--tno-primary, #012561);
     transition: background-color 0.2s ease;
 }
 
 .tno-mm-all-link:hover {
-    color: #E81327 !important;
+    color: var(--tno-accent, #E81327) !important;
 }
 
 .tno-mm-all-link:hover .tno-mm-dot {
-    background-color: #E81327;
+    background-color: var(--tno-accent, #E81327);
 }
 
 /* چیدمان ۳ ستونی دسته‌ها */
@@ -3848,14 +3853,14 @@ a.tno-taste-box-wrapper:hover,
     transition: transform 0.2s ease;
 }
 
-/* راهنمای پیاده‌سازی ۱: در حالت هاور رنگ متن تبدیل به #E81327 و فونت تبدیل به bold (700) بشه */
+/* راهنمای پیاده‌سازی ۱: در حالت هاور رنگ متن تبدیل به var(--tno-accent, #E81327) و فونت تبدیل به bold (700) بشه */
 .tno-mm-heading:hover {
-    color: #E81327 !important;
+    color: var(--tno-accent, #E81327) !important;
     font-weight: 700 !important;
 }
 
 .tno-mm-heading:hover .tno-mm-dot {
-    background-color: #E81327;
+    background-color: var(--tno-accent, #E81327);
 }
 
 .tno-mm-heading:hover svg {
@@ -3882,9 +3887,9 @@ a.tno-taste-box-wrapper:hover,
     transition: color 0.15s ease;
 }
 
-/* راهنمای پیاده‌سازی ۲: در حالت هاور رنگ متن تبدیل به #E81327 و فونت تبدیل به medium (500) بشه */
+/* راهنمای پیاده‌سازی ۲: در حالت هاور رنگ متن تبدیل به var(--tno-accent, #E81327) و فونت تبدیل به medium (500) بشه */
 .tno-mm-sublist li a:hover {
-    color: #E81327 !important;
+    color: var(--tno-accent, #E81327) !important;
     font-weight: 500 !important;
 }
 
@@ -3903,7 +3908,7 @@ a.tno-taste-box-wrapper:hover,
    Announcement Bar & Header Deal Timer (Customizer)
    ================================================== */
 .c-announcement {
-    background-color: #012561;
+    background-color: var(--tno-primary, #012561);
     color: #fff;
     font-family: rokh, sans-serif;
     font-size: 16px;
@@ -4166,7 +4171,7 @@ a.tno-taste-box-wrapper:hover,
 }
 
 .tno-clear-recent-btn:hover {
-    color: #E81327;
+    color: var(--tno-accent, #E81327);
 }
 
 .tno-search-chips {
@@ -4214,7 +4219,7 @@ a.tno-taste-box-wrapper:hover,
 }
 
 .tno-search-suggestions li a:hover {
-    color: #E81327;
+    color: var(--tno-accent, #E81327);
 }
 
 /* لیست محصولات عکس‌دار پایین سرچ */
@@ -4248,12 +4253,12 @@ a.tno-taste-box-wrapper:hover,
 }
 
 .tno-search-prod-item:hover {
-    color: #E81327;
+    color: var(--tno-accent, #E81327);
 }
 
 /* پیام عدم وجود نتیجه */
 .tno-search-no-result {
-    color: #E81327;
+    color: var(--tno-accent, #E81327);
     font-size: 13px;
     font-weight: 700;
     text-align: right;
@@ -4372,7 +4377,7 @@ a.tno-taste-box-wrapper:hover,
 }
 
 .tno-profile-drop__list li a:hover {
-    color: #E81327;
+    color: var(--tno-accent, #E81327);
 }
 
 /* ==================================================
@@ -4499,7 +4504,7 @@ a.tno-taste-box-wrapper:hover,
 }
 
 .tno-qty-trash:hover {
-    color: #E81327;
+    color: var(--tno-accent, #E81327);
 }
 
 .tno-qty-val {
@@ -4524,7 +4529,7 @@ a.tno-taste-box-wrapper:hover,
 }
 
 .tno-cart-item__disc {
-    background: #E54B4B;
+    background: var(--tno-sale, #E54B4B);
     color: #ffffff;
     font-size: 11px;
     font-weight: 700;
@@ -4604,7 +4609,7 @@ a.tno-taste-box-wrapper:hover,
 }
 
 .tno-cart-drop__submit:hover {
-    background: #E81327;
+    background: var(--tno-accent, #E81327);
 }
 
 /* ==========================================================================
@@ -5057,7 +5062,7 @@ a.tno-taste-box-wrapper:hover,
 }
 
 .tno-about-stat-card:hover .tno-about-stat-tag {
-    background-color: #03255C;
+    background-color: var(--tno-primary, #03255C);
     color: #FFFFFF;
     box-shadow: 0 10px 24px rgba(3, 37, 92, 0.2);
 }
@@ -5135,7 +5140,7 @@ a.tno-taste-box-wrapper:hover,
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    background-color: #E81327;
+    background-color: var(--tno-accent, #E81327);
 }
 
 .tno-about-timeline__title {
@@ -5466,7 +5471,7 @@ a.tno-taste-box-wrapper:hover,
 }
 
 .tno-contact-card:hover .tno-contact-card__icon {
-    background-color: #03255C;
+    background-color: var(--tno-primary, #03255C);
     color: #FFFFFF;
 }
 
@@ -5577,7 +5582,7 @@ a.tno-taste-box-wrapper:hover,
    ========================================================================== */
 .tno-support-banner {
     width: 100%;
-    background-color: #002460;
+    background-color: var(--tno-primary, #002460);
     border-radius: 16px;
     padding: 26px 34px;
     display: flex;
@@ -5640,7 +5645,7 @@ a.tno-taste-box-wrapper:hover,
     height: 58px;
     border-radius: 50%;
     background-color: #FFFFFF;
-    color: #002460;
+    color: var(--tno-primary, #002460);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -5834,7 +5839,7 @@ a.tno-taste-box-wrapper:hover,
     height: 14px;
     border-radius: 50%;
     flex-shrink: 0;
-    background-color: #E81327;
+    background-color: var(--tno-accent, #E81327);
     /* Halo colour comes from the widget setting (--tno-title-dot-halo); 5px on desktop. */
     box-shadow: 0 0 0 5px var(--tno-title-dot-halo, #8EC1F9);
 }
@@ -6207,6 +6212,8 @@ a.tno-taste-box-wrapper:hover,
         height: auto;
     }
 
+    .c-header__logo--mobile img.tno-site-logo { width: auto; max-width: 42vw; }
+
     .tno-header-deal--compact {
         display: inline-flex;
         align-items: center;
@@ -6217,7 +6224,7 @@ a.tno-taste-box-wrapper:hover,
 
     .tno-header-deal--compact .tno-header-deal__badge {
         display: inline-flex;
-        color: #ED1C24;
+        color: var(--tno-accent, #ED1C24);
     }
 
     .tno-header-deal--compact .tno-header-deal__badge svg {
@@ -6526,7 +6533,7 @@ a.tno-taste-box-wrapper:hover,
     .tno-hero-pagination .swiper-pagination-bullet-active {
         width: 16px;
         border-radius: 999px;
-        background: #012561;
+        background: var(--tno-primary, #012561);
     }
 
     /* ---------- category grid ---------- */
@@ -6581,7 +6588,7 @@ a.tno-taste-box-wrapper:hover,
     .tno-sh-dot {
         width: 9px;
         height: 9px;
-        box-shadow: 0 0 0 4px rgba(237, 28, 36, .12);
+        box-shadow: 0 0 0 4px color-mix(in srgb, var(--tno-accent, #ED1C24) 12%, transparent);
     }
 
     .tno-sh-title {
@@ -6708,7 +6715,7 @@ a.tno-taste-box-wrapper:hover,
         width: 30px;
         height: 34px;
         border-radius: 7px;
-        background: #ED1C24;
+        background: var(--tno-accent, #ED1C24);
         color: #fff;
         display: flex;
         flex-direction: column;
@@ -6861,7 +6868,7 @@ a.tno-taste-box-wrapper:hover,
         flex: 0 0 auto;
         padding: 4px 6px;
         border-radius: 7px;
-        background: #ED1C24;
+        background: var(--tno-accent, #ED1C24);
         color: #fff;
         font-size: 10.5px;
         font-weight: 700;
@@ -6989,7 +6996,7 @@ a.tno-taste-box-wrapper:hover,
     .tno-bs-dot {
         width: 9px;
         height: 9px;
-        box-shadow: 0 0 0 4px rgba(237, 28, 36, .12);
+        box-shadow: 0 0 0 4px color-mix(in srgb, var(--tno-accent, #ED1C24) 12%, transparent);
     }
 
     .tno-bs-title {
@@ -7040,8 +7047,8 @@ a.tno-taste-box-wrapper:hover,
     }
 
     .tno-tab-btn.active {
-        background: #ED1C24;
-        border-color: #ED1C24;
+        background: var(--tno-accent, #ED1C24);
+        border-color: var(--tno-accent, #ED1C24);
         color: #fff;
     }
 
@@ -7110,7 +7117,7 @@ a.tno-taste-box-wrapper:hover,
     .tno-hz-badge {
         padding: 4px 6px;
         border-radius: 7px;
-        background: #ED1C24;
+        background: var(--tno-accent, #ED1C24);
         color: #fff;
         font-size: 10.5px;
         font-weight: 700;
@@ -7314,7 +7321,7 @@ a.tno-taste-box-wrapper:hover,
         height: 28px;
         padding: 0 12px;
         border-radius: 999px;
-        background: #012561;
+        background: var(--tno-primary, #012561);
         color: #fff;
         font-size: 12px;
         font-weight: 500;
@@ -7482,7 +7489,7 @@ a.tno-taste-box-wrapper:hover,
         height: 15px;
         padding: 0 3px;
         border-radius: 999px;
-        background: #ED1C24;
+        background: var(--tno-accent, #ED1C24);
         color: #fff;
         font-size: 9px;
         line-height: 15px;
@@ -8012,7 +8019,7 @@ a.tno-taste-box-wrapper:hover,
     flex: 0 0 auto;
     padding: 3px 8px;
     border-radius: 8px;
-    background: #E54B4B;
+    background: var(--tno-sale, #E54B4B);
     color: #ffffff;
     font-size: 13px;
     font-weight: 700;

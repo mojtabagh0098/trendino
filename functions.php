@@ -183,7 +183,7 @@ function mytheme_get_menus_choices() {
 }
 
 // نمایش منوی ستون فوتر
-// اولویت: ۱) فهرست انتخاب‌شده در سفارشی‌سازی  ۲) جایگاه منو  ۳) لینک‌های نمونه
+// اولویت: ۱) فهرست انتخاب‌شده در تنظیمات قالب > فوتر  ۲) جایگاه منو  ۳) لینک‌های نمونه
 function mytheme_footer_menu( $col, $location, $fallback_html ) {
     $menu_id = absint( get_theme_mod( 'footer_col' . $col . '_menu', 0 ) );
 
@@ -250,6 +250,7 @@ require_once get_template_directory() . '/inc/product-labels.php';
 require_once get_template_directory() . '/inc/sms-providers.php';
 require_once get_template_directory() . '/inc/sms.php';
 require_once get_template_directory() . '/inc/login.php';
+require_once get_template_directory() . '/inc/general-settings.php';
 require_once get_template_directory() . '/inc/admin-settings.php';
 require_once get_template_directory() . '/inc/theme-updater.php';
 require_once get_template_directory() . '/inc/pdp-icons.php';

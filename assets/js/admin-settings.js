@@ -1,7 +1,7 @@
 (() => {
 	'use strict';
 
-	const cfg = window.tnoSettingsConfig || { ajaxUrl: '', nonce: '', baseUrl: '', activeTab: 'auth', sections: {} };
+	const cfg = window.tnoSettingsConfig || { ajaxUrl: '', nonce: '', baseUrl: '', activeTab: 'general', sections: {} };
 
 	document.addEventListener('DOMContentLoaded', () => {
 		const app = document.getElementById('tno-settings-app');
@@ -86,9 +86,22 @@
 		app.querySelectorAll('.tno-media').forEach((container) => {
 			const input = container.querySelector('input');
 			const img = container.querySelector('img');
-			const preview = () => {
-				img.src = input.value;
-				img.hidden = !input.value;
+			// The value is the address of the picture or, in the general tab, its id.
+			const isId = 'mediaId' in container.dataset;
+			const square = Number(container.dataset.square) || 0;
+			const note = container.querySelector('.tno-media-note');
+			const clear = container.querySelector('.tno-media-clear');
+			const setValue = (value, src) => {
+				input.value = value;
+				if (src) img.src = src;
+				img.hidden = !src;
+				if (isId) clear.hidden = !src;
+				input.dispatchEvent(new Event('change', { bubbles: true }));
+			};
+			const say = (text) => {
+				if (!note) return;
+				note.textContent = text;
+				note.hidden = !text;
 			};
 
 			container.querySelector('.tno-media-select').addEventListener('click', () => {
@@ -100,25 +113,56 @@
 					multiple: false,
 				});
 				frame.on('select', () => {
-					input.value = frame.state().get('selection').first().toJSON().url;
-					preview();
+					const file = frame.state().get('selection').first().toJSON();
+					const digits = (n) => Number(n).toLocaleString('fa-IR', { useGrouping: false });
+					say('');
+					if (square && file.width !== file.height) {
+						say(`این تصویر ${digits(file.width)} در ${digits(file.height)} پیکسل است و انتخاب نشد. فاوآیکون باید مربع باشد؛ با «ویرایش تصویر» در کتابخانه رسانه می‌توانید آن را برش بزنید.`);
+						return;
+					}
+					if (square && file.width < square) say(`این تصویر کوچک است (${digits(file.width)} پیکسل). برای گوگل و گوشی‌ها ${digits(square)} در ${digits(square)} بهتر است.`);
+					setValue(isId ? file.id : file.url, isId ? (file.sizes?.medium?.url || file.url) : file.url);
 				});
 				frame.open();
 			});
 
-			container.querySelector('.tno-media-clear').addEventListener('click', () => {
-				input.value = '';
-				preview();
+			clear.addEventListener('click', () => {
+				say('');
+				setValue('', '');
 			});
-			input.addEventListener('change', preview);
+			if (!isId) {
+				input.addEventListener('input', () => {
+					img.src = input.value;
+					img.hidden = !input.value;
+				});
+			}
 		});
 
 		app.querySelectorAll('.tno-color-wrap input[type="color"]').forEach((colorInput) => {
 			const hexLabel = colorInput.parentElement.querySelector('.tno-color-hex');
 			if (!hexLabel) return;
-			colorInput.addEventListener('input', () => {
+			const wrap = colorInput.parentElement;
+			const reset = wrap.querySelector('.tno-color-reset');
+			const warning = 'whiteText' in wrap.dataset ? wrap.parentElement.querySelector('.tno-color-note') : null;
+			// Contrast of white text on the colour (WCAG).
+			const contrast = (hex) => {
+				const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+				return 1.05 / (0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05);
+			};
+			const refresh = () => {
 				hexLabel.textContent = colorInput.value.toUpperCase();
-			});
+				if (reset) reset.hidden = colorInput.value.toLowerCase() === wrap.dataset.default;
+				if (warning) warning.hidden = contrast(colorInput.value) >= 3;
+			};
+			colorInput.addEventListener('input', refresh);
+			if (reset) {
+				reset.addEventListener('click', () => {
+					colorInput.value = wrap.dataset.default;
+					colorInput.dispatchEvent(new Event('input', { bubbles: true }));
+					colorInput.focus();
+				});
+			}
+			refresh();
 		});
 
 		/* ----------------------------------------------------------------------
@@ -142,7 +186,7 @@
 		};
 		const refreshDependents = () => {
 			dependents.forEach(({ el, when }) => {
-				el.hidden = !Object.entries(when).every(([key, values]) => values.includes(fieldValue(key)));
+				el.hidden = !Object.entries(when).every(([key, values]) => (values === 'filled' ? !['', '0'].includes(fieldValue(key)) : values.includes(fieldValue(key))));
 			});
 			app.querySelectorAll('.tno-jdate').forEach(checkDate);
 		};
@@ -168,7 +212,11 @@
 			let request = 0;
 
 			const sync = () => {
-				store.value = [...list.children].map((li) => li.dataset.id).join(',');
+				const ids = [...list.children].map((li) => li.dataset.id).join(',');
+				if (ids !== store.value) {
+					store.value = ids;
+					store.dispatchEvent(new Event('change', { bubbles: true }));
+				}
 				search.disabled = list.children.length >= max;
 				search.placeholder = search.disabled ? 'ظرفیت این بخش کامل است' : 'جستجوی عنوان نوشته ...';
 			};
@@ -260,7 +308,33 @@
 		/* ----------------------------------------------------------------------
 		   3. AJAX Save Per Tab
 		   ---------------------------------------------------------------------- */
+		/* A tab with changes says so in the menu, and leaving the page asks first. */
+		const dirtyForms = new Set();
+		const setDirty = (form, isDirty) => {
+			if (isDirty === dirtyForms.has(form)) return;
+			dirtyForms[isDirty ? 'add' : 'delete'](form);
+			const mark = app.querySelector(`[data-tno-tab="${form.dataset.formTab}"] .tno-nav-dirty`);
+			const text = form.querySelector('.tno-savebar-sub');
+			if (mark) mark.hidden = !isDirty;
+			if (text) {
+				text.textContent = isDirty ? text.dataset.dirty : text.dataset.saved;
+				text.classList.toggle('is-dirty', isDirty);
+			}
+		};
+		window.addEventListener('beforeunload', (e) => {
+			if (!dirtyForms.size) return;
+			e.preventDefault();
+			e.returnValue = '';
+		});
+
 		app.querySelectorAll('.tno-ajax-form').forEach((form) => {
+			let edits = 0;
+			['input', 'change'].forEach((type) => form.addEventListener(type, (e) => {
+				if (!e.target.name) return;
+				edits++;
+				setDirty(form, true);
+			}));
+
 			form.addEventListener('submit', async (e) => {
 				if (!cfg.ajaxUrl) return;
 				e.preventDefault();
@@ -269,6 +343,7 @@
 				const labelEl = saveBtn ? saveBtn.querySelector('.tno-save-label') : null;
 				const origLabel = labelEl ? labelEl.textContent : 'ذخیره تغییرات';
 
+				const editsAtStart = edits;
 				if (saveBtn) {
 					saveBtn.disabled = true;
 					saveBtn.classList.add('is-loading');
@@ -293,6 +368,8 @@
 					}
 
 					showToast(json.data?.message || 'تنظیمات با موفقیت ذخیره شد.', 'success');
+					// What was typed while saving is still unsaved.
+					if (edits === editsAtStart) setDirty(form, false);
 
 					// The SMS tab keeps the banner and its own fields up to date.
 					app.dispatchEvent(new CustomEvent('tno:saved', { detail: { tab: form.dataset.formTab, sms: json.data?.sms } }));

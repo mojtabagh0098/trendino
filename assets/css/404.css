@@ -58,7 +58,7 @@
     background: #212121;
     color: #fff;
 }
-.tno-not-found__button--primary:hover { background: #012561; border-color: #012561; color: #fff; }
+.tno-not-found__button--primary:hover { background: var(--tno-primary, #012561); border-color: var(--tno-primary, #012561); color: #fff; }
 .tno-not-found__button--countdown:hover { background: #eaeaea; color: #212121; }
 .tno-not-found__button:focus-visible { outline: 3px solid #285eac; outline-offset: 3px; }
 .tno-not-found__art { width: 360px; height: 510px; align-self: stretch; }

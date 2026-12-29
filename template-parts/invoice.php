@@ -16,7 +16,7 @@ $ver      = static fn( string $file ): string => $uri . $file . '?ver=' . filemt
 $title    = tno_invoice_title();
 $number   = (string) $order->get_order_number();
 $currency = html_entity_decode( get_woocommerce_currency_symbol( $order->get_currency() ), ENT_QUOTES, 'UTF-8' );
-$logo     = (string) get_theme_mod( 'tno_invoice_logo', '' ) ?: $uri . '/assets/img/logo-auth.png';
+$logo     = (string) get_theme_mod( 'tno_invoice_logo', '' ) ?: tno_site_logo_url( $uri . '/assets/img/logo-auth.png' );
 $thanks   = trim( (string) get_theme_mod( 'tno_invoice_thanks', 'از خرید شما سپاسگزاریم' ) );
 $created  = $order->get_date_created();
 $stamp    = $created ? $created->getTimestamp() : time();
@@ -42,6 +42,7 @@ $back     = $order->get_user_id() === get_current_user_id() && is_user_logged_in
 		<link rel="preload" href="<?php echo esc_url( "{$uri}/assets/fonts/yekanbakh/webfonts/YekanBakhFa-{$weight}.woff2" ); ?>" as="font" type="font/woff2" crossorigin>
 	<?php endforeach; ?>
 	<link rel="stylesheet" href="<?php echo esc_url( $ver( '/assets/css/invoice.css' ) ); ?>">
+	<?php tno_print_brand_css(); ?>
 	<script src="<?php echo esc_url( $ver( '/assets/js/invoice.js' ) ); ?>" defer></script>
 </head>
 <body>

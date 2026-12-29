@@ -17,7 +17,7 @@
 	--tno-cmp-info: #2563eb;
 	--tno-cmp-info-bg: #dceafe;
 	--tno-cmp-selected: #00a676;
-	--tno-cmp-navy: #102a52;
+	--tno-cmp-navy: var(--tno-primary, #102a52);
 	--tno-cmp-radius-lg: 16px;
 	--tno-cmp-radius-md: 14px;
 	--tno-cmp-radius-sm: 10px;

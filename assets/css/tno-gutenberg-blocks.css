@@ -21,7 +21,7 @@
 	width: 7px;
 	height: 7px;
 	border-radius: 50%;
-	background-color: #e81327;
+	background-color: var(--tno-accent, #e81327);
 	flex-shrink: 0;
 }
 

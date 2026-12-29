@@ -588,6 +588,21 @@
 	color: #4b5c77;
 }
 
+.tno-color-reset {
+	margin-inline-start: auto;
+	padding: 5px 10px;
+	border: 0;
+	border-radius: 8px;
+	background: #eef3fa;
+	color: #1f4a90;
+	font-size: 11.5px;
+	font-weight: 700;
+	cursor: pointer;
+}
+
+.tno-color-reset[hidden] { display: none; }
+.tno-admin .tno-color-note { margin: 7px 0 0; color: #8a5a0b; font-size: 11.5px; line-height: 1.8; }
+
 /* Switch */
 .tno-field-toggle {
 	display: flex;
@@ -691,6 +706,36 @@
 	object-fit: contain;
 	background: #ffffff;
 }
+
+/* Picture kept by its id: a preview instead of an address */
+.tno-media-frame {
+	display: grid;
+	place-items: center;
+	width: 180px;
+	height: 84px;
+	padding: 10px;
+	border: 1px dashed #c4d1e3;
+	border-radius: 12px;
+	background: #fbfcfe repeating-conic-gradient(#eef2f8 0 25%, transparent 0 50%) 0 0 / 16px 16px;
+}
+
+.tno-media .tno-media-frame img { width: auto; max-width: 100%; height: auto; max-height: 62px; border: 0; border-radius: 0; background: none; }
+.tno-media-frame img[hidden], .tno-media-frame img:not([hidden]) + em, .tno-media button[hidden] { display: none; }
+.tno-media-frame em { padding: 0 6px; background: #fbfcfe; color: #66758c; font-size: 11.5px; font-style: normal; }
+.tno-admin .tno-media-note { flex-basis: 100%; margin: 0; color: #8a5a0b; font-size: 12px; line-height: 1.9; }
+
+.tno-nav-dirty {
+	padding: 1px 8px;
+	border-radius: 999px;
+	background: #fff3d6;
+	color: #7d530e;
+	font-size: 10.5px;
+	font-weight: 700;
+	white-space: nowrap;
+}
+
+.tno-nav-dirty[hidden] { display: none; }
+.tno-savebar .tno-savebar-sub.is-dirty { color: #8a5a0b; font-weight: 700; }
 
 .tno-secret-meta {
 	display: flex;
