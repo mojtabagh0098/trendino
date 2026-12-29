@@ -105,14 +105,6 @@ class Elementor_Trendino_Products_Widget extends \Elementor\Widget_Base {
 			'condition' => $classic,
 		]);
 
-		$this->add_control('slider_rows', [
-			'label' => 'تعداد ردیف',
-			'type' => \Elementor\Controls_Manager::SELECT,
-			'default' => '1',
-			'options' => [ '1' => 'یک ردیف', '2' => 'دو ردیف' ],
-			'condition' => $classic,
-		]);
-
 		$this->add_control('autoplay', [
 			'label' => 'پخش خودکار',
 			'type' => \Elementor\Controls_Manager::SWITCHER,
@@ -224,18 +216,18 @@ class Elementor_Trendino_Products_Widget extends \Elementor\Widget_Base {
 			return;
 		}
 
-		$columns = array_chunk( $products, '2' === $settings['slider_rows'] ? 2 : 1 );
 		$desktop = max( 1, (float) ( $settings['slides_to_show'] ?: 3 ) );
 		$tablet  = max( 1, (float) ( ( $settings['slides_to_show_tablet'] ?? 0 ) ?: 2 ) );
 		$mobile  = max( 1, (float) ( ( $settings['slides_to_show_mobile'] ?? 0 ) ?: 1.25 ) );
 		$endless = 'yes' === $settings['loop'];
+		$look    = $this->rows_look( $this->slider_rows( $settings, count( $products ) ), [ $desktop, $tablet, $mobile ] );
 		$config  = [
 			'slidesPerView' => $mobile,
 			'spaceBetween'  => 12,
 			'watchOverflow' => true,
 			// کپی کردن کارت‌ها فقط وقتی درست کار می‌کند که از عرض صفحه بیشتر باشند؛ وگرنه از آخر به اول برمی‌گردد.
-			'loop'          => $endless && count( $columns ) > ceil( $desktop ),
-			'rewind'        => $endless && count( $columns ) <= ceil( $desktop ),
+			'loop'          => $endless && count( $products ) > ceil( $desktop ),
+			'rewind'        => $endless && count( $products ) <= ceil( $desktop ),
 			'breakpoints'   => [
 				768  => [ 'slidesPerView' => $tablet, 'spaceBetween' => 16 ],
 				1025 => [ 'slidesPerView' => $desktop, 'spaceBetween' => 20 ],
@@ -246,10 +238,10 @@ class Elementor_Trendino_Products_Widget extends \Elementor\Widget_Base {
 		}
 		?>
 		<div class="tno-flash-deal-wrapper tno-bs-slider" style="<?php echo esc_attr( "--n:$desktop;--n-tablet:$tablet;--n-mobile:$mobile" ); ?>">
-			<div class="swiper tno-bs-swiper<?php echo '2' === $settings['slider_rows'] ? ' has-two-rows' : ''; ?>" dir="<?php echo is_rtl() ? 'rtl' : 'ltr'; ?>" data-settings="<?php echo esc_attr( wp_json_encode( $config ) ); ?>">
+			<div class="swiper tno-bs-swiper<?php echo esc_attr( $look['class'] ); ?>" style="<?php echo esc_attr( $look['style'] ); ?>" dir="<?php echo is_rtl() ? 'rtl' : 'ltr'; ?>" data-settings="<?php echo esc_attr( wp_json_encode( $config ) ); ?>">
 				<div class="swiper-wrapper">
-					<?php foreach ( $columns as $column ) : ?>
-						<div class="swiper-slide"><?php array_map( [ $this, 'render_card' ], $column ); ?></div>
+					<?php foreach ( $products as $product ) : ?>
+						<div class="swiper-slide"><?php $this->render_card( $product ); ?></div>
 					<?php endforeach; ?>
 				</div>
 				<?php if ( 'yes' === $settings['show_dots'] ) : ?>

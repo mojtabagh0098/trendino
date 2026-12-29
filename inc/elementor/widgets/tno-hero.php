@@ -5,6 +5,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 class Elementor_TNO_Hero_Widget extends \Elementor\Widget_Base {
 
+	use TNO_Slider_Rows_Trait;
+
 	public function get_name() {
 		return 'tno_hero';
 	}
@@ -366,6 +368,8 @@ class Elementor_TNO_Hero_Widget extends \Elementor\Widget_Base {
 			]
 		);
 
+		$this->register_rows_control( [ 'enable_carousel' => 'yes' ] );
+
 		$this->add_control(
 			'loop',
 			[
@@ -571,8 +575,9 @@ class Elementor_TNO_Hero_Widget extends \Elementor\Widget_Base {
 		}
 		$is_carousel = ( 'yes' === ( $settings['enable_carousel'] ?? '' ) );
 		$loop        = ( 'yes' === ( $settings['loop'] ?? 'yes' ) ) ? 'true' : 'false';
+		$look        = $is_carousel ? $this->rows_look( $this->slider_rows( $settings, count( $slides ) ), [ 1, 1, 1 ], 14 ) : [ 'class' => '', 'style' => '' ];
 		?>
-		<section class="c-hero <?php echo $is_carousel ? 'swiper tno-hero-swiper' : ''; ?>" data-loop="<?php echo esc_attr( $loop ); ?>">
+		<section class="c-hero <?php echo $is_carousel ? 'swiper tno-hero-swiper' . esc_attr( $look['class'] ) : ''; ?>"<?php echo $look['style'] ? ' style="' . esc_attr( $look['style'] ) . '"' : ''; ?> data-loop="<?php echo esc_attr( $loop ); ?>">
 			<div class="<?php echo $is_carousel ? 'swiper-wrapper' : 'c-hero__list'; ?>">
 				<?php foreach ( $slides as $index => $item ) : 
 					$card_class = 'c-hero__card elementor-repeater-item-' . esc_attr( $item['_id'] );

@@ -9,6 +9,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 trait TNO_Ticker_Trait {
 
+    use TNO_Slider_Rows_Trait;
+
     /**
      * انیمیشن‌ها و مقدار پیش‌فرض هر کدام
      * slides: تعداد کارت در دسکتاپ، تبلت و موبایل | gap: فاصله کارت‌ها | speed: پیکسل در ثانیه
@@ -49,6 +51,8 @@ trait TNO_Ticker_Trait {
                 'condition' => [ 'enable_carousel' => 'yes' ],
             ]
         );
+
+        $this->register_rows_control( [ 'enable_carousel' => 'yes' ] );
 
         $animated = [ 'enable_carousel' => 'yes', 'slider_animation!' => 'classic' ];
         $moving   = [ 'enable_carousel' => 'yes', 'slider_animation' => [ 'reel', 'flip', 'strip' ] ];
@@ -174,11 +178,13 @@ trait TNO_Ticker_Trait {
         }
 
         $style = sprintf( '--gap:%dpx;--n:%s;--n-tablet:%s;--n-mobile:%s', $gap, ...array_map( static fn( $n ) => rtrim( rtrim( number_format( $n, 2, '.', '' ), '0' ), '.' ), $slides ) );
+        $rows  = $this->slider_rows( $settings, $query->post_count );
+        $look  = $this->rows_look( $rows );
         $has_n = $slides[0] > 0 || $slides[1] > 0 || $slides[2] > 0;
         $card  = 0;
         ?>
-        <div class="tno-flash-deal-wrapper tno-ticker is-<?php echo esc_attr( $type ); ?><?php echo 'card' === $layout ? '' : ' has-layout'; ?><?php echo $has_n ? '' : ' is-natural'; ?><?php echo 'flip' === $type && 'yes' === $settings['ticker_bleed'] ? ' is-bleed' : ''; ?>"
-            style="<?php echo esc_attr( $style ); ?>"
+        <div class="tno-flash-deal-wrapper tno-ticker is-<?php echo esc_attr( $type ); ?><?php echo 'card' === $layout ? '' : ' has-layout'; ?><?php echo $has_n ? '' : ' is-natural'; ?><?php echo 'flip' === $type && 'yes' === $settings['ticker_bleed'] ? ' is-bleed' : ''; ?><?php echo esc_attr( $look['class'] ); ?>"
+            style="<?php echo esc_attr( rtrim( $style . ';' . $look['style'], ';' ) ); ?>"
             data-mode="<?php echo 'focus' === $type ? 'step' : 'flow'; ?>"
             data-direction="<?php echo 'right' === $settings['ticker_direction'] ? 'right' : 'left'; ?>"
             data-speed="<?php echo esc_attr( (string) ( (float) $settings['ticker_speed'] ?: $preset['speed'] ) ); ?>"
@@ -193,6 +199,8 @@ trait TNO_Ticker_Trait {
                         if ( ! $product ) {
                             continue;
                         }
+                        // کارت‌های یک‌درمیان، در عرض و در ارتفاع. برای تبلت و موبایل ticker.js آن را به‌روز می‌کند.
+                        $is_reversed = 1 === ( intdiv( $card, $rows[0] ) + $card % $rows[0] ) % 2;
                         $card++;
                         if ( $own_card ) {
                             echo '<li class="tno-ticker__item">';
@@ -204,7 +212,7 @@ trait TNO_Ticker_Trait {
                         $image = '<a href="' . esc_url( get_permalink() ) . '" tabindex="-1" aria-hidden="true">' . $product->get_image( 'woocommerce_thumbnail', [ 'draggable' => 'false' ] ) . '</a>';
                         ?>
                         <li class="tno-ticker__item">
-                            <div class="prod-card<?php echo 'flip' === $layout && 0 === $card % 2 ? ' is-reversed' : ''; ?>">
+                            <div class="prod-card<?php echo 'flip' === $layout && $is_reversed ? ' is-reversed' : ''; ?>">
                                 <?php if ( 'flip' === $layout ) : ?>
                                     <div class="prod-panel prod-panel--info"><?php $this->render_ticker_info( $product, $settings ); ?></div>
                                     <div class="prod-panel prod-panel--media"><?php echo $label; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?><div class="prod-thumb"><?php echo $image; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></div></div>

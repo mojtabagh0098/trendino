@@ -4,6 +4,7 @@ if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
 class Elementor_TNO_Articles_Widget extends \Elementor\Widget_Base {
 
 	use TNO_Query_Trait;
+	use TNO_Slider_Rows_Trait;
 
 	public function get_name() { return 'tno_articles'; }
 	public function get_title() { return 'مقالات (ترندینو)'; }
@@ -110,6 +111,8 @@ class Elementor_TNO_Articles_Widget extends \Elementor\Widget_Base {
 			'mobile_default' => 1,
 			'condition' => [ 'enable_carousel' => 'yes' ],
 		]);
+
+		$this->register_rows_control( [ 'enable_carousel' => 'yes' ] );
 
 		$this->add_control('autoplay', [
 			'label' => 'پخش خودکار',
@@ -235,10 +238,21 @@ class Elementor_TNO_Articles_Widget extends \Elementor\Widget_Base {
 		}
 
 		if ( empty( $items ) ) return;
+
+		$look = [ 'class' => '', 'style' => '' ];
+		if ( $is_carousel ) {
+			$look = $this->rows_look(
+				$this->slider_rows( $settings, count( $items ) ),
+				[ $slider_config['breakpoints'][1025]['slidesPerView'], $slider_config['breakpoints'][768]['slidesPerView'], $slider_config['slidesPerView'] ],
+				$slider_config['spaceBetween'],
+				true
+			);
+		}
 		?>
 		
 		<div class="tno-articles-wrapper" id="<?php echo esc_attr($wrapper_id); ?>">
-			<div class="<?php echo $is_carousel ? 'swiper tno-articles-swiper' : 'tno-articles-grid'; ?>" 
+			<div class="<?php echo $is_carousel ? 'swiper tno-articles-swiper' . esc_attr( $look['class'] ) : 'tno-articles-grid'; ?>" 
+				<?php echo $look['style'] ? 'style="' . esc_attr( $look['style'] ) . '"' : ''; ?>
 				dir="<?php echo esc_attr($dir); ?>"
 				<?php echo $is_carousel ? "data-settings='" . esc_attr( wp_json_encode($slider_config) ) . "'" : ''; ?>>
 				

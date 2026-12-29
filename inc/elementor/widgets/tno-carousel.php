@@ -5,6 +5,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 class Elementor_TNO_Carousel_Widget extends \Elementor\Widget_Base {
 
+	use TNO_Slider_Rows_Trait;
+
 	public function get_name() {
 		return 'tno_carousel';
 	}
@@ -209,6 +211,8 @@ class Elementor_TNO_Carousel_Widget extends \Elementor\Widget_Base {
 				'step'           => 0.5,
 			]
 		);
+
+		$this->register_rows_control();
 
 		$this->add_control(
 			'loop',
@@ -558,6 +562,7 @@ class Elementor_TNO_Carousel_Widget extends \Elementor\Widget_Base {
 		}
 
 		$is_focus = 'focus' === ( $settings['slider_animation'] ?? '' );
+		$look     = $this->rows_look( $this->slider_rows( $settings, count( $slides ) ), [ $desktop_slides, $tablet_slides, $mobile_slides ], $spacing );
 
 		$outer_vars = sprintf(
 			'--tno-car-cols: %s; --tno-car-cols-tablet: %s; --tno-car-cols-mobile: %s; --tno-car-gap: %dpx;',
@@ -567,12 +572,12 @@ class Elementor_TNO_Carousel_Widget extends \Elementor\Widget_Base {
 			$spacing
 		);
 		if ( $is_focus ) {
-			$outer_vars .= sprintf( ' --n: %s; --n-tablet: %s; --n-mobile: %s; --gap: %dpx;', $desktop_slides, $tablet_slides, $mobile_slides, $spacing );
+			$outer_vars .= sprintf( ' --n: %s; --n-tablet: %s; --n-mobile: %s; --gap: %dpx;', $desktop_slides, $tablet_slides, $mobile_slides, $spacing ) . ' ' . $look['style'];
 		}
 		?>
 		<div
 			id="<?php echo esc_attr( $id ); ?>-outer"
-			class="tno-carousel-outer<?php echo $is_focus ? ' tno-ticker is-focus' : ''; ?><?php echo $show_arrows ? ' has-arrows' : ''; ?><?php echo $invert_hover ? ' is-invert-hover' : ''; ?> is-fit-<?php echo esc_attr( $image_fit ); ?>"
+			class="tno-carousel-outer<?php echo $is_focus ? ' tno-ticker is-focus' . esc_attr( $look['class'] ) : ''; ?><?php echo $show_arrows ? ' has-arrows' : ''; ?><?php echo $invert_hover ? ' is-invert-hover' : ''; ?> is-fit-<?php echo esc_attr( $image_fit ); ?>"
 			dir="rtl"
 			style="<?php echo $outer_vars; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>"
 			<?php if ( $is_focus ) : ?>
@@ -597,7 +602,8 @@ class Elementor_TNO_Carousel_Widget extends \Elementor\Widget_Base {
 				<?php if ( $is_focus ) : ?>
 					class="tno-ticker__view"
 				<?php else : ?>
-					class="tno-carousel swiper"
+					class="tno-carousel swiper<?php echo esc_attr( $look['class'] ); ?>"
+					<?php echo $look['style'] ? 'style="' . esc_attr( $look['style'] ) . '"' : ''; ?>
 					data-settings="<?php echo esc_attr( wp_json_encode( $swiper_settings ) ); ?>"
 				<?php endif; ?>
 			>

@@ -165,7 +165,7 @@ jQuery(window).on('elementor/frontend/init', function () {
                 };
             }
 
-            new Swiper(swiperElement, swiperOptions);
+            tnoStartSwiper(swiperElement, swiperOptions);
         }
     });
 
@@ -207,7 +207,7 @@ jQuery(window).on('elementor/frontend/init', function () {
                 };
             }
 
-            new Swiper(swiperElement, swiperOptions);
+            tnoStartSwiper(swiperElement, swiperOptions);
         }
     });
 
@@ -250,6 +250,70 @@ if (window.elementorFrontend && window.elementorFrontend.hooks) {
     initTnoCarousels(document);
 }
 
+// ==========================================
+// تعداد ردیف اسلایدرها (inc/elementor/trait-tno-rows.php)
+// ==========================================
+function tnoRows(el) {
+    return Math.max(1, parseInt(getComputedStyle(el).getPropertyValue('--rows'), 10) || 1);
+}
+
+// هر چند کارت یک ستون می‌شوند و هر ستون یک اسلاید است. برمی‌گرداند: تعداد ردیف.
+function tnoGroupSlides(el) {
+    const wrapper = el.querySelector('.swiper-wrapper');
+    wrapper.querySelectorAll(':scope > .tno-slide-col').forEach((column) => {
+        [...column.children].forEach((cell) => {
+            cell.classList.remove('tno-slide-cell');
+            cell.classList.add('swiper-slide');
+        });
+        column.replaceWith(...column.children);
+    });
+
+    const rows = tnoRows(el);
+    if (rows < 2) return 1;
+    const cells = [...wrapper.children];
+    for (let i = 0; i < cells.length; i += rows) {
+        const column = document.createElement('div');
+        column.className = 'swiper-slide tno-slide-col';
+        cells[i].before(column);
+        cells.slice(i, i + rows).forEach((cell) => {
+            cell.classList.remove('swiper-slide');
+            cell.classList.add('tno-slide-cell');
+            column.append(cell);
+        });
+    }
+    return rows;
+}
+
+function tnoStartSwiper(el, options) {
+    if (!el.classList.contains('tno-rows')) return new Swiper(el, options);
+
+    const style = el.getAttribute('style');
+    let rows;
+    const start = () => {
+        rows = tnoGroupSlides(el);
+        const settings = { ...options };
+        // ستون‌ها کمتر از کارت‌ها هستند؛ حلقه با اسلاید کم درست کار نمی‌کند و از آخر به اول برمی‌گردد.
+        const views = [options, ...Object.values(options.breakpoints || {})].map((item) => item.slidesPerView || 1);
+        if (settings.loop && rows > 1 && el.querySelectorAll('.tno-slide-col').length <= Math.ceil(Math.max(...views))) {
+            settings.loop = false;
+            settings.rewind = true;
+        }
+        new Swiper(el, settings);
+    };
+    start();
+
+    // با عوض شدن اندازه صفحه شاید تعداد ردیف هم عوض شود.
+    ['(max-width: 1024px)', '(max-width: 767px)'].forEach((query) => {
+        window.matchMedia(query).addEventListener('change', () => {
+            if (!el.isConnected || !el.swiper || tnoRows(el) === rows) return;
+            el.swiper.destroy(true, true);
+            // Swiper ویژگی style را هم پاک می‌کند که متغیرهای ردیف در آن است.
+            el.setAttribute('style', style);
+            start();
+        });
+    });
+}
+
 function initTnoHeroCarousels(root) {
     if (typeof Swiper === 'undefined') return;
     const heroes = (root || document).querySelectorAll('.tno-hero-swiper');
@@ -260,8 +324,6 @@ function initTnoHeroCarousels(root) {
 
         const initOne = () => {
             el._tnoHeroRaf = null;
-            const slideCount = el.querySelectorAll('.swiper-wrapper > .swiper-slide').length;
-            if (!slideCount) return;
 
             if (el.swiper && !el.swiper.destroyed) {
                 el.swiper.update();
@@ -271,6 +333,9 @@ function initTnoHeroCarousels(root) {
             if (el.swiper && typeof el.swiper.destroy === 'function') {
                 el.swiper.destroy(true, false);
             }
+
+            const slideCount = el.querySelectorAll('.swiper-wrapper > .swiper-slide').length;
+            if (!slideCount) return;
 
             const isLoop = el.dataset.loop === 'true' && slideCount > 1;
             const swiperOptions = {
@@ -300,13 +365,13 @@ function initTnoHeroCarousels(root) {
                 };
             }
 
-            const instance = new Swiper(el, swiperOptions);
+            tnoStartSwiper(el, swiperOptions);
 
             el.querySelectorAll('img').forEach((img) => {
                 if (!img.complete) {
                     img.addEventListener('load', () => {
-                        if (instance && !instance.destroyed) {
-                            instance.update();
+                        if (el.swiper && !el.swiper.destroyed) {
+                            el.swiper.update();
                         }
                     }, { once: true });
                 }
@@ -354,13 +419,13 @@ function initTnoCarousels(root) {
                 };
             }
 
-            const instance = new Swiper(el, settings);
+            tnoStartSwiper(el, settings);
 
             el.querySelectorAll('img').forEach((img) => {
                 if (!img.complete) {
                     img.addEventListener('load', () => {
-                        if (instance && !instance.destroyed) {
-                            instance.update();
+                        if (el.swiper && !el.swiper.destroyed) {
+                            el.swiper.update();
                         }
                     }, { once: true });
                 }
@@ -393,9 +458,13 @@ function initAboutTestimonialsCarousel(root) {
             return 3;
         }
 
+        function getLastIndex() {
+            return Math.max(0, Math.ceil(slides.length / tnoRows(carousel)) - getVisibleCount());
+        }
+
         function update() {
             const visible = getVisibleCount();
-            const maxIndex = Math.max(0, slides.length - visible);
+            const maxIndex = getLastIndex();
             if (index > maxIndex) index = maxIndex;
             if (index < 0) index = 0;
 
@@ -410,8 +479,7 @@ function initAboutTestimonialsCarousel(root) {
 
         if (prevBtn) {
             prevBtn.addEventListener('click', () => {
-                const visible = getVisibleCount();
-                const maxIndex = Math.max(0, slides.length - visible);
+                const maxIndex = getLastIndex();
                 index = index > 0 ? index - 1 : maxIndex;
                 update();
             });
@@ -419,8 +487,7 @@ function initAboutTestimonialsCarousel(root) {
 
         if (nextBtn) {
             nextBtn.addEventListener('click', () => {
-                const visible = getVisibleCount();
-                const maxIndex = Math.max(0, slides.length - visible);
+                const maxIndex = getLastIndex();
                 index = index < maxIndex ? index + 1 : 0;
                 update();
             });
@@ -491,6 +558,6 @@ function initBestSellersSliders(root) {
         if (dots) options.pagination = { el: dots, clickable: true };
         if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) delete options.autoplay;
 
-        new Swiper(el, options);
+        tnoStartSwiper(el, options);
     });
 }

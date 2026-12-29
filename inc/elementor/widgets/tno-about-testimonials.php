@@ -13,6 +13,8 @@ use Elementor\Group_Control_Typography;
  */
 class TNO_Widget_About_Testimonials extends Widget_Base {
 
+    use TNO_Slider_Rows_Trait;
+
     public function get_name() {
         return 'tno_about_testimonials';
     }
@@ -110,6 +112,8 @@ class TNO_Widget_About_Testimonials extends Widget_Base {
                 ),
             )
         );
+
+        $this->register_rows_control();
 
         $this->add_control(
             'show_arrows',
@@ -227,8 +231,9 @@ class TNO_Widget_About_Testimonials extends Widget_Base {
         if ( empty( $items ) ) {
             return;
         }
+        $look = $this->rows_look( $this->slider_rows( $settings, count( $items ) ) );
         ?>
-        <section class="tno-about-testi" dir="rtl" data-tno-testi-carousel="1">
+        <section class="tno-about-testi<?php echo esc_attr( $look['class'] ); ?>"<?php echo $look['style'] ? ' style="' . esc_attr( $look['style'] ) . '"' : ''; ?> dir="rtl" data-tno-testi-carousel="1">
             <?php if ( $show_arrows && count( $items ) > 1 ) : ?>
                 <button type="button" class="tno-about-testi__nav tno-about-testi__nav--prev" aria-label="قبلی" data-testi-prev="1">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>

@@ -3,6 +3,7 @@
  *   flow: the cards pass by at a constant speed.
  *   step: one card at a time stops in the middle, grows and lights up.
  * The cards are copied until they fill the view, so the row never ends.
+ * With several rows (--rows) the cards fill one column after another and a column moves as one piece.
  */
 (() => {
 	'use strict';
@@ -21,14 +22,17 @@
 		if (!own.length) return;
 
 		const step = root.dataset.mode === 'step';
+		const flip = root.matches('.is-flip.has-layout');
 		const side = root.dataset.direction === 'right' ? 1 : -1;
 		const speed = Number(root.dataset.speed) || 60;
 		const delay = (Number(root.dataset.delay) || 1.5) * 1000;
 
 		let items = own;
+		let rows = 0;
+		let heads = own; // First card of every column in one set.
 		let loop = 0; // Width of one set of cards.
 		let pos = 0; // How far the row has moved, always below one loop.
-		let index = 0; // Card in the middle (step).
+		let index = 0; // Column in the middle (step).
 		let slide = null; // Running move: { from, to, time }.
 		let wait = 0;
 		let last = 0;
@@ -40,21 +44,23 @@
 		const wrap = (value) => ((value % loop) + loop) % loop;
 		const paint = () => { track.style.transform = `translate3d(${side * pos}px,0,0)`; };
 		const start0 = (el) => (side < 0 ? el.offsetLeft : track.offsetWidth - el.offsetLeft - el.offsetWidth);
-		const middle = (i) => start0(own[i]) + own[i].offsetWidth / 2 - view.clientWidth / 2;
+		const middle = (i) => start0(heads[i]) + heads[i].offsetWidth / 2 - view.clientWidth / 2;
+		const column = (i) => Math.floor(i / rows);
 
 		/* Mark the card in the middle: it grows (near) and lights up (lit). */
 		function mark(lit, still) {
 			if (!step) return;
 			const centre = view.clientWidth / 2 + (slide ? slide.to : pos);
 			let best = null;
-			items.forEach((el) => {
+			items.forEach((el, i) => {
+				if (i % rows) return;
 				const away = Math.abs(start0(el) + el.offsetWidth / 2 - centre);
-				if (!best || away < best.away) best = { el, away };
+				if (!best || away < best.away) best = { column: column(i), away };
 			});
 			if (still) root.classList.add('is-still');
-			items.forEach((el) => {
-				el.classList.toggle('is-near', el === best.el);
-				el.classList.toggle('is-lit', lit && el === best.el);
+			items.forEach((el, i) => {
+				el.classList.toggle('is-near', column(i) === best.column);
+				el.classList.toggle('is-lit', lit && column(i) === best.column);
 			});
 			if (still) {
 				void root.offsetWidth;
@@ -62,25 +68,43 @@
 			}
 		}
 
+		/* Copy the cards until there are enough of them. One set ends with a full column: the first cards fill it up. */
+		function fill(count, set) {
+			while (items.length < count) {
+				const i = items.length;
+				const copy = own[(i % set) % own.length].cloneNode(true);
+				copy.setAttribute('aria-hidden', 'true');
+				copy.classList.remove('is-near', 'is-lit');
+				copy.querySelectorAll('a').forEach((a) => { a.tabIndex = -1; });
+				track.appendChild(copy);
+				items.push(copy);
+			}
+			items.forEach((el, i) => {
+				el.style.setProperty('--row', i % rows);
+				// Every second card is upside down, across and down.
+				if (flip) el.firstElementChild.classList.toggle('is-reversed', (column(i) + i % rows) % 2 === 1);
+			});
+		}
+
 		function measure() {
 			if (root.classList.contains('is-bleed')) root.style.setProperty('--edge', `${document.documentElement.clientWidth}px`);
 			const width = view.clientWidth;
 			if (!width) return;
 			const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
-			loop = own.reduce((sum, el) => sum + el.offsetWidth + gap, 0);
+			const now = Math.max(1, parseInt(getComputedStyle(root).getPropertyValue('--rows'), 10) || 1);
+			if (now !== rows) {
+				rows = now;
+				items.slice(own.length).forEach((el) => el.remove());
+				items = [...own];
+				index = 0;
+			}
+			const set = Math.ceil(own.length / rows) * rows;
+			fill(set, set);
+			heads = items.slice(0, set).filter((el, i) => i % rows === 0);
+			loop = heads.reduce((sum, el) => sum + el.offsetWidth + gap, 0);
 
 			// A step may start just before the end of a loop and go one card on.
-			const sets = Math.ceil((width + own[0].offsetWidth * 2 + gap * 2) / loop) + 1;
-			while (items.length < sets * own.length) {
-				own.forEach((el) => {
-					const copy = el.cloneNode(true);
-					copy.setAttribute('aria-hidden', 'true');
-					copy.classList.remove('is-near', 'is-lit');
-					copy.querySelectorAll('a').forEach((a) => { a.tabIndex = -1; });
-					track.appendChild(copy);
-				});
-				items = [...track.children];
-			}
+			fill((Math.ceil((width + heads[0].offsetWidth * 2 + gap * 2) / loop) + 1) * set, set);
 
 			slide = null;
 			pos = wrap(step ? middle(index) : pos);
@@ -101,8 +125,8 @@
 			const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
 			if (step) {
 				if (slide) return;
-				const next = (index + way + own.length) % own.length;
-				const size = (own[index].offsetWidth + own[next].offsetWidth) / 2 + gap;
+				const next = (index + way + heads.length) % heads.length;
+				const size = (heads[index].offsetWidth + heads[next].offsetWidth) / 2 + gap;
 				if (way < 0 && pos < size) {
 					pos += loop;
 					paint();
@@ -111,7 +135,7 @@
 				index = next;
 				go(pos + way * size);
 			} else {
-				const size = own[0].offsetWidth + gap;
+				const size = heads[0].offsetWidth + gap;
 				const base = slide ? slide.to : pos;
 				if (way < 0 && base < size) {
 					pos += loop;
@@ -189,7 +213,7 @@
 			}
 			// Settle on the nearest card.
 			let best = null;
-			own.forEach((el, i) => {
+			heads.forEach((el, i) => {
 				const away = wrap(middle(i) - pos + loop / 2) - loop / 2;
 				if (!best || Math.abs(away) < Math.abs(best.away)) best = { i, away };
 			});
@@ -221,12 +245,12 @@
 			held = true;
 			const i = own.findIndex((el) => el.contains(event.target));
 			if (i < 0) return;
-			index = i;
+			index = column(i);
 			slide = null;
 			// Nothing stands before the first card, so it may stay beside the middle.
-			pos = Math.max(0, middle(i));
+			pos = Math.max(0, middle(index));
 			paint();
-			items.forEach((el) => ['is-near', 'is-lit'].forEach((name) => el.classList.toggle(name, step && el === own[i])));
+			items.forEach((el, j) => ['is-near', 'is-lit'].forEach((name) => el.classList.toggle(name, step && column(j) === index)));
 		});
 		root.addEventListener('focusout', (event) => {
 			if (root.contains(event.relatedTarget)) return;
