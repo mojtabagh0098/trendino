@@ -603,6 +603,13 @@
 .tno-color-reset[hidden] { display: none; }
 .tno-admin .tno-color-note { margin: 7px 0 0; color: #8a5a0b; font-size: 11.5px; line-height: 1.8; }
 
+/* Page of a copy without a licence */
+.tno-license-card { max-width: 640px; margin: 24px auto; padding: 36px 28px; text-align: center; }
+.tno-license-card > .dashicons { width: 56px; height: 56px; border-radius: 16px; background: #fff3d6; color: #8a5a0b; font-size: 28px; line-height: 56px; }
+.tno-license-card h2 { margin: 16px 0 8px; font-size: 19px; }
+.tno-license-card p { margin: 0 0 10px; color: #44536b; font-size: 13.5px; line-height: 2.1; }
+.tno-license-card .tno-save { display: inline-flex; margin-top: 12px; text-decoration: none; }
+
 /* Switch */
 .tno-field-toggle {
 	display: flex;

@@ -1,7 +1,7 @@
 <?php
 if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
 
-class Elementor_TNO_Section_Header_Widget extends \Elementor\Widget_Base {
+class Elementor_TNO_Section_Header_Widget extends \TNO_Widget_Base {
 
 	public function get_name() { return 'tno_section_header'; }
 	public function get_title() { return 'هدر بخش (ترندینو)'; }

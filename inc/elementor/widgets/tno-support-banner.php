@@ -12,7 +12,7 @@ use Elementor\Group_Control_Box_Shadow;
 /**
  * Trendino Support CTA Banner Widget (دریافت پشتیبانی بدون معطلی).
  */
-class TNO_Widget_Support_Banner extends Widget_Base {
+class TNO_Widget_Support_Banner extends \TNO_Widget_Base {
 
     public function get_name() {
         return 'tno_support_banner';

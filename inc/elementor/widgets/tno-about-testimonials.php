@@ -11,7 +11,7 @@ use Elementor\Group_Control_Typography;
 /**
  * Trendino About Us: Testimonials Carousel Widget.
  */
-class TNO_Widget_About_Testimonials extends Widget_Base {
+class TNO_Widget_About_Testimonials extends \TNO_Widget_Base {
 
     use TNO_Slider_Rows_Trait;
 

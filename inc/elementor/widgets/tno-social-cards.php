@@ -12,7 +12,7 @@ use Elementor\Group_Control_Typography;
 /**
  * Trendino Social Media Cards Widget (شبکه‌های اجتماعی).
  */
-class TNO_Widget_Social_Cards extends Widget_Base {
+class TNO_Widget_Social_Cards extends \TNO_Widget_Base {
 
     public function get_name() {
         return 'tno_social_cards';

@@ -3,7 +3,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-class Elementor_TNO_Box_Title_Widget extends \Elementor\Widget_Base {
+class Elementor_TNO_Box_Title_Widget extends \TNO_Widget_Base {
 
     public function get_name() {
         return 'tno_box_title';

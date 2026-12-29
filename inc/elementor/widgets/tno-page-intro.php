@@ -9,7 +9,7 @@ use Elementor\Icons_Manager;
 use Elementor\Group_Control_Typography;
 use Elementor\Group_Control_Border;
 
-class TNO_Widget_Page_Intro extends Widget_Base {
+class TNO_Widget_Page_Intro extends \TNO_Widget_Base {
 
     public function get_name() {
         return 'tno_page_intro';

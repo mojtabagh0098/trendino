@@ -96,6 +96,9 @@ function tno_sms_guard( string $action, int $max ): array {
 	if ( ! current_user_can( 'manage_options' ) ) {
 		wp_send_json_error( array( 'message' => 'دسترسی غیرمجاز.' ), 403 );
 	}
+	if ( ! tno_license_active() ) {
+		wp_send_json_error( array( 'message' => tno_license_message() ), 403 );
+	}
 	if ( ! tno_rate_limit_hit( 'sms_' . $action, $max, 10 * MINUTE_IN_SECONDS ) ) {
 		wp_send_json_error( array( 'message' => 'تعداد درخواست‌ها زیاد است. چند دقیقه دیگر دوباره امتحان کنید.' ), 429 );
 	}

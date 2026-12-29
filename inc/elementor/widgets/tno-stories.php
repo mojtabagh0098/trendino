@@ -12,7 +12,7 @@ use Elementor\Group_Control_Typography;
 /**
  * Trendino Interactive Stories Carousel & Fullscreen Lightbox Widget.
  */
-class Elementor_TNO_Stories_Widget extends Widget_Base {
+class Elementor_TNO_Stories_Widget extends \TNO_Widget_Base {
 
 	public function get_name() {
 		return 'tno_stories';

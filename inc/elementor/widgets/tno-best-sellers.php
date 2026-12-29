@@ -1,7 +1,7 @@
 <?php
 if ( ! defined( 'ABSPATH' ) ) exit;
 
-class Elementor_Trendino_Products_Widget extends \Elementor\Widget_Base {
+class Elementor_Trendino_Products_Widget extends \TNO_Widget_Base {
 
 	use TNO_Ticker_Trait;
 	use TNO_Query_Trait;

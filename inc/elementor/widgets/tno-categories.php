@@ -3,7 +3,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit; // جلوگیری از دسترسی مستقیم به فایل
 }
 
-class Elementor_TNO_Categories_Widget extends \Elementor\Widget_Base {
+class Elementor_TNO_Categories_Widget extends \TNO_Widget_Base {
 
 	public function get_name() {
 		return 'tno_categories';

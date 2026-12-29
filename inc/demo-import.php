@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /** Address of the demo pictures in the file. They ship with the theme, so nothing has to be downloaded. */
-const TNO_DEMO_IMAGES = 'https://raw.githubusercontent.com/mojtabagh0098/trendino/main/demo/images/';
+const TNO_DEMO_IMAGES = 'https://trendino.invalid/demo/images/';
 
 final class TNO_Demo_Import {
 	/** @var array<int, int> ID in the file => ID on this site */

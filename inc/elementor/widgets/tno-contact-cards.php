@@ -13,7 +13,7 @@ use Elementor\Group_Control_Box_Shadow;
 /**
  * Trendino Contact / Info 3-Cards Grid Widget.
  */
-class TNO_Widget_Contact_Cards extends Widget_Base {
+class TNO_Widget_Contact_Cards extends \TNO_Widget_Base {
 
     public function get_name() {
         return 'tno_contact_cards';

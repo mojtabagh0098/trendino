@@ -221,11 +221,7 @@ function tno_club_calculate_order_points( WC_Order $order ): array {
 
 	$amount_points = (int) floor( $base_total / $amount_step ) * $points_per_step;
 
-	$final_points = match ( $mode ) {
-		'product' => $product_points_sum,
-		'hybrid'  => $has_product_points ? $product_points_sum : $amount_points,
-		default   => $amount_points,
-	};
+	$final_points = ( 'product' === $mode || ( 'hybrid' === $mode && $has_product_points ) ) ? $product_points_sum : $amount_points;
 
 	$amount_text = tno_is_free( $base_total ) ? tno_free_label() : tno_format_toman( $base_total ) . ' تومان';
 	if ( $first_item_name !== '' ) {
@@ -271,11 +267,11 @@ add_action( 'woocommerce_order_status_changed', function ( int $order_id, string
 	$awarded      = (int) $order->get_meta( '_tno_club_points_awarded' );
 
 	// Define which statuses count as reaching or exceeding the award milestone
-	$eligible_statuses = match ( $award_status ) {
+	$later_statuses    = [
 		'processing' => [ 'processing', 'shipped', 'completed' ],
 		'shipped'    => [ 'shipped', 'completed' ],
-		default      => [ 'completed' ],
-	};
+	];
+	$eligible_statuses = $later_statuses[ $award_status ] ?? [ 'completed' ];
 
 	if ( $awarded <= 0 && in_array( $clean_new, $eligible_statuses, true ) ) {
 		$calc = tno_club_calculate_order_points( $order );

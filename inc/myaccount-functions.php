@@ -274,33 +274,23 @@ function tno_account_get_order_date_label( WC_Order $order ): string {
 function tno_account_get_status_meta( string $status ): array {
 	$clean = str_replace( 'wc-', '', $status );
 
-	return match ( $clean ) {
-		'processing', 'on-hold', 'pending' => [
-			'bucket' => 'processing',
-			'label'  => 'در حال پردازش',
-			'tone'   => 'amber',
-		],
-		'shipped' => [
-			'bucket' => 'shipped',
-			'label'  => 'ارسال شده',
-			'tone'   => 'blue',
-		],
-		'completed' => [
-			'bucket' => 'completed',
-			'label'  => 'تحویل شده',
-			'tone'   => 'green',
-		],
-		'cancelled', 'failed', 'refunded' => [
-			'bucket' => 'cancelled',
-			'label'  => wc_get_order_status_name( $clean ),
-			'tone'   => 'red',
-		],
-		default => [
-			'bucket' => 'processing',
-			'label'  => wc_get_order_status_name( $clean ),
-			'tone'   => 'amber',
-		],
-	};
+	$known = [
+		'shipped'   => [ 'shipped', 'ارسال شده', 'blue' ],
+		'completed' => [ 'completed', 'تحویل شده', 'green' ],
+		'cancelled' => [ 'cancelled', '', 'red' ],
+		'failed'    => [ 'cancelled', '', 'red' ],
+		'refunded'  => [ 'cancelled', '', 'red' ],
+	];
+	foreach ( [ 'processing', 'on-hold', 'pending' ] as $open ) {
+		$known[ $open ] = [ 'processing', 'در حال پردازش', 'amber' ];
+	}
+	[ $bucket, $label, $tone ] = $known[ $clean ] ?? [ 'processing', '', 'amber' ];
+
+	return [
+		'bucket' => $bucket,
+		'label'  => $label ?: wc_get_order_status_name( $clean ),
+		'tone'   => $tone,
+	];
 }
 
 /**

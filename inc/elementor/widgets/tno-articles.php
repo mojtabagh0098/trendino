@@ -1,7 +1,7 @@
 <?php
 if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
 
-class Elementor_TNO_Articles_Widget extends \Elementor\Widget_Base {
+class Elementor_TNO_Articles_Widget extends \TNO_Widget_Base {
 
 	use TNO_Query_Trait;
 	use TNO_Slider_Rows_Trait;

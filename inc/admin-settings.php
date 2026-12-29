@@ -6,6 +6,147 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/* ==========================================================================
+   Licence of rtl-theme.com
+
+   What it locks: these settings, the customer club settings and new Trendino widgets in Elementor. The shop itself is
+   never locked, so a customer's sales do not stop when the licence cannot be checked.
+
+   The marketplace wants its condition in one file only, with the licence file next to it (inc/RTL_License_*.php).
+   ========================================================================== */
+
+/**
+ * State of the licence: active, no-loader, no-file or inactive.
+ *
+ * Asked once per request and never stored: switching the licence off has to work at once.
+ */
+function tno_license_status(): string {
+	static $status = null;
+	if ( null !== $status ) {
+		return $status;
+	}
+
+	$file = __DIR__ . '/RTL_License_2d3758bd234fcc3b.php';
+
+	// build:dev-start -- A copy of the repository has no licence file. tools/build.php takes these lines out.
+	if ( ! is_file( $file ) ) {
+		$status = 'active';
+		return $status;
+	}
+	// build:dev-end
+
+	if ( ! is_file( $file ) ) {
+		$status = 'no-file';
+		return $status;
+	}
+	if ( ! extension_loaded( 'ionCube Loader' ) ) {
+		$status = 'no-loader';
+		return $status;
+	}
+
+	$status = 'inactive';
+	try {
+		if ( ! class_exists( 'RTL_License_2d3758bd234fcc3b', false ) ) {
+			require_once $file;
+		}
+
+		// --------------------------------------------------------------------------------------------------- Start RTL License
+
+		$rtlLicenseClassName = 'RTL_License_2d3758bd234fcc3b';
+
+		if (
+			class_exists($rtlLicenseClassName, false)
+			&& method_exists($rtlLicenseClassName, 'isActive')
+		) {
+			try {
+				$rtlLicenseReflection = new \ReflectionClass($rtlLicenseClassName);
+				$rtlLicenseFilePath   = $rtlLicenseReflection->getFileName();
+
+				if (is_string($rtlLicenseFilePath) && is_file($rtlLicenseFilePath)) {
+					$rtlLicenseFileHash = @sha1_file($rtlLicenseFilePath);
+
+					if (
+						is_string($rtlLicenseFileHash)
+						&& hash_equals('7bf6a5d15af82852dc5ee421a66ffcf898c1da12', $rtlLicenseFileHash)
+					) {
+						$rtlLicenseClass = new $rtlLicenseClassName();
+
+						if ($rtlLicenseClass->{'isActive'}() === true) {
+							$status = 'active';
+						}
+					}
+				}
+			} catch (\ReflectionException $e) {
+				// بررسی لایسنس ناموفق بود.
+			}
+		}
+
+		// ----------------------------------------------------------------------------------------------------- End RTL License
+	} catch ( \Throwable $error ) {
+		// A failure inside the licence service must not take the dashboard down.
+		$status = 'inactive';
+	}
+	return $status;
+}
+
+function tno_license_active(): bool {
+	return 'active' === tno_license_status();
+}
+
+/** Is the licence manager plugin of the marketplace running? Only used to choose the right help text. */
+function tno_license_manager_active(): bool {
+	if ( class_exists( 'RtlRequired', false ) || class_exists( 'RTL\RSM\Core\ServiceContainer', false ) ) {
+		return true;
+	}
+	$plugins = (array) get_option( 'active_plugins', array() );
+	if ( is_multisite() ) {
+		$plugins = array_merge( $plugins, array_keys( (array) get_site_option( 'active_sitewide_plugins', array() ) ) );
+	}
+	return (bool) preg_grep( '~(^|/)RTL-CareUnit(/|\.php$)~i', array_map( 'strval', $plugins ) );
+}
+
+/** Why the settings are locked, and what to do. */
+function tno_license_message(): string {
+	switch ( tno_license_status() ) {
+		case 'no-file':
+			return 'فایل لایسنس در این نسخه قالب نیست. قالب را دوباره از «دانلودها» در حساب راست‌چین دریافت و نصب کنید.';
+		case 'no-loader':
+			return 'ionCube Loader روی هاست شما فعال نیست. از پشتیبانی هاست بخواهید آن را برای همین نسخه PHP فعال کند.';
+		default:
+			return tno_license_manager_active()
+				? 'لایسنس قالب برای این دامنه فعال نیست. آن را در «مدیریت لایسنس راست‌چین» فعال کنید و این صفحه را دوباره باز کنید.'
+				: 'افزونه «مدیریت لایسنس راست‌چین» نصب یا فعال نیست. آن را نصب کنید و لایسنس قالب را در آن فعال کنید.';
+	}
+}
+
+/** What a locked page shows instead of its settings. */
+function tno_license_screen( string $title ): void {
+	?>
+	<div class="tno-admin" dir="rtl">
+		<header class="tno-admin-hero"><div>
+			<div class="tno-eyebrow"><span class="tno-dot"></span><span>قالب ترندینو</span></div>
+			<h1><?php echo esc_html( $title ); ?></h1>
+			<p>برای باز شدن این صفحه، لایسنس قالب را فعال کنید.</p>
+		</div></header>
+		<section class="tno-card tno-license-card">
+			<span class="dashicons dashicons-lock" aria-hidden="true"></span>
+			<h2>لایسنس قالب فعال نیست</h2>
+			<p><?php echo esc_html( tno_license_message() ); ?></p>
+			<p>فروشگاه، سفارش‌ها و تنظیمات ذخیره‌شده دست نخورده‌اند و سایت برای مشتری‌ها کار می‌کند.</p>
+			<a class="tno-save" href="https://www.rtl-theme.com/rcu-install-manual/" target="_blank" rel="noopener noreferrer">راهنمای فعال‌سازی</a>
+		</section>
+	</div>
+	<?php
+}
+
+/** The marketplace gives the wording of this notice. Its own plugin tells the rest once it runs. */
+add_action( 'admin_notices', function (): void {
+	if ( ! current_user_can( 'activate_plugins' ) || tno_license_manager_active() || tno_license_active() ) {
+		return;
+	}
+	echo '<div class="notice notice-warning"><p>محصول <strong>ترندینو</strong> برای فعال‌سازی نیاز به افزونه <strong>"مدیریت لایسنس راست‌چین"</strong> دارد که در حال حاضر بر روی سایت شما نصب/فعال نشده است. جهت راهنمایی بیشتر به <a href="https://www.rtl-theme.com/rcu-install-manual/" target="_blank" rel="noopener noreferrer">این صفحه</a> مراجعه نمایید.</p></div>';
+} );
+
 function tno_auth_settings() {
 	return wp_parse_args( get_option( 'tno_auth_settings', array() ), array(
 		'registration'  => 1,
@@ -178,6 +319,11 @@ function tno_settings_schema() {
 		$sections['shop']['groups']['اجزای صفحه'][ 'tno_plp_show_' . $key ] = array( 'label' => 'نمایش ' . $label, 'type' => 'checkbox', 'default' => true );
 	}
 
+	// Updates from Git are for the developer's own copy; the marketplace updates the sold one.
+	if ( ! function_exists( 'tno_render_update_settings' ) ) {
+		unset( $sections['update'] );
+	}
+
 	return apply_filters( 'tno_settings_schema', $sections );
 }
 
@@ -342,7 +488,7 @@ function tno_process_tab_save( string $tab, array $schema, array $post_data ): a
 }
 
 add_action( 'admin_post_tno_save_settings', function (): void {
-	if ( ! current_user_can( 'manage_options' ) ) {
+	if ( ! current_user_can( 'manage_options' ) || ! tno_license_active() ) {
 		wp_die( 'دسترسی مجاز نیست.' );
 	}
 	check_admin_referer( 'tno_save_settings' );
@@ -364,6 +510,9 @@ add_action( 'wp_ajax_tno_save_settings_ajax', function (): void {
 	if ( ! current_user_can( 'manage_options' ) ) {
 		wp_send_json_error( array( 'message' => 'دسترسی غیرمجاز.' ), 403 );
 	}
+	if ( ! tno_license_active() ) {
+		wp_send_json_error( array( 'message' => tno_license_message() ), 403 );
+	}
 
 	$schema = tno_settings_schema();
 	$tab    = tno_settings_tab( $schema );
@@ -384,6 +533,10 @@ function tno_settings_page(): void {
 	if ( ! current_user_can( 'manage_options' ) ) {
 		return;
 	}
+	if ( ! tno_license_active() ) {
+		tno_license_screen( 'تنظیمات قالب' );
+		return;
+	}
 
 	$schema           = tno_settings_schema();
 	$active_tab       = tno_settings_tab( $schema );
@@ -401,7 +554,7 @@ function tno_settings_page(): void {
 					<span class="tno-ver-badge" dir="ltr">v<?php echo esc_html( $theme_ver ); ?></span>
 				</div>
 				<h1>تنظیمات یکپارچه قالب</h1>
-				<p>جابجایی آنی بین تب‌ها، ذخیره لحظه‌ای با ایجکس و بروزرسانی مستقیم از گیت.</p>
+				<p>همه بخش‌های فروشگاه را از همین‌جا تنظیم کنید؛ هر بخش جدا ذخیره می‌شود.</p>
 			</div>
 			<a class="tno-site-link" href="<?php echo esc_url( home_url( '/' ) ); ?>" target="_blank" rel="noopener">
 				<span>مشاهده سایت</span>
@@ -434,8 +587,8 @@ function tno_settings_page(): void {
 
 				<div class="tno-sidebar-help">
 					<span class="dashicons dashicons-superhero-alt"></span>
-					<strong>ذخیره‌سازی سریع AJAX</strong>
-					<p>بدون نیاز به رفرش بین تب‌ها جابجا شوید و تغییرات هر بخش را آنی ذخیره کنید.</p>
+					<strong>ذخیره بدون رفرش</strong>
+					<p>بین بخش‌ها جابه‌جا شوید؛ تغییرات ذخیره‌نشده تا وقتی صفحه باز است از بین نمی‌روند.</p>
 				</div>
 			</aside>
 

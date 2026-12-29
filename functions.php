@@ -1,4 +1,18 @@
 <?php
+/*
+ * The marketplace copy has files encoded with ionCube. Without its loader PHP stops at the first of them, also in the
+ * dashboard, where the shop owner could no longer switch the theme. So nothing is loaded then, and the reason is shown.
+ */
+if ( ! extension_loaded( 'ionCube Loader' ) && is_file( __DIR__ . '/inc/RTL_License_2d3758bd234fcc3b.php' ) ) {
+	add_action( 'admin_notices', static function (): void {
+		echo '<div class="notice notice-error"><p><strong>قالب ترندینو اجرا نشد:</strong> ionCube Loader روی این هاست فعال نیست. از پشتیبانی هاست بخواهید آن را برای PHP ' . esc_html( PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION ) . ' فعال کند، یا تا آن زمان قالب دیگری را فعال کنید.</p></div>';
+	} );
+	add_action( 'template_redirect', static function (): void {
+		wp_die( current_user_can( 'switch_themes' ) ? 'ionCube Loader روی این هاست فعال نیست و قالب ترندینو بدون آن اجرا نمی‌شود. فقط مدیر سایت این توضیح را می‌بیند.' : 'سایت در حال به‌روزرسانی است. لطفاً کمی بعد دوباره سر بزنید.', 'در حال به‌روزرسانی', array( 'response' => 503 ) );
+	} );
+	return;
+}
+
 /**
  * Lightweight per-IP rate limiter for public (unauthenticated) AJAX endpoints.
  *
@@ -252,7 +266,10 @@ require_once get_template_directory() . '/inc/sms.php';
 require_once get_template_directory() . '/inc/login.php';
 require_once get_template_directory() . '/inc/general-settings.php';
 require_once get_template_directory() . '/inc/admin-settings.php';
-require_once get_template_directory() . '/inc/theme-updater.php';
+// Not part of the sold copy.
+if ( is_file( get_template_directory() . '/inc/theme-updater.php' ) ) {
+	require_once get_template_directory() . '/inc/theme-updater.php';
+}
 require_once get_template_directory() . '/inc/pdp-icons.php';
 require_once get_template_directory() . '/inc/pdp-view.php';
 require_once get_template_directory() . '/inc/pdp-functions.php';

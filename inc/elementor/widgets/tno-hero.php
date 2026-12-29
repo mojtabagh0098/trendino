@@ -3,7 +3,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit; // جلوگیری از دسترسی مستقیم به فایل
 }
 
-class Elementor_TNO_Hero_Widget extends \Elementor\Widget_Base {
+class Elementor_TNO_Hero_Widget extends \TNO_Widget_Base {
 
 	use TNO_Slider_Rows_Trait;
 

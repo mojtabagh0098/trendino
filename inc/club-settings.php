@@ -235,6 +235,9 @@ add_action( 'admin_post_tno_save_club_settings', function (): void {
 	if ( ! current_user_can( 'manage_options' ) ) {
 		wp_die( 'دسترسی غیرمجاز.' );
 	}
+	if ( ! tno_license_active() ) {
+		wp_die( esc_html( tno_license_message() ) );
+	}
 	check_admin_referer( 'tno_save_club_settings' );
 
 	$tab      = isset( $_POST['club_tab'] ) ? sanitize_key( wp_unslash( $_POST['club_tab'] ) ) : 'general';
@@ -334,6 +337,10 @@ add_action( 'admin_post_tno_club_adjust_user', function (): void {
  */
 function tno_render_club_admin_page(): void {
 	if ( ! current_user_can( 'manage_options' ) ) {
+		return;
+	}
+	if ( ! tno_license_active() ) {
+		tno_license_screen( 'باشگاه مشتریان' );
 		return;
 	}
 

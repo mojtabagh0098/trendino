@@ -3,7 +3,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-class Elementor_TNO_Flash_Deal_Widget extends \Elementor\Widget_Base {
+class Elementor_TNO_Flash_Deal_Widget extends \TNO_Widget_Base {
 
     use TNO_Ticker_Trait;
     use TNO_Query_Trait;

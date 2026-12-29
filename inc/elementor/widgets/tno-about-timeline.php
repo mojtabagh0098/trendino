@@ -11,7 +11,7 @@ use Elementor\Group_Control_Typography;
 /**
  * Trendino About Us: Horizontal History Timeline Widget.
  */
-class TNO_Widget_About_Timeline extends Widget_Base {
+class TNO_Widget_About_Timeline extends \TNO_Widget_Base {
 
     public function get_name() {
         return 'tno_about_timeline';

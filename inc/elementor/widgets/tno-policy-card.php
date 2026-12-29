@@ -12,7 +12,7 @@ use Elementor\Group_Control_Box_Shadow;
 /**
  * Trendino Policy / Terms & Conditions Card Widget (شرایط و قوانین).
  */
-class TNO_Widget_Policy_Card extends Widget_Base {
+class TNO_Widget_Policy_Card extends \TNO_Widget_Base {
 
     public function get_name() {
         return 'tno_policy_card';

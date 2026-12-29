@@ -1,7 +1,7 @@
 <?php
 if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
 
-class Elementor_TNO_Taste_Box_Widget extends \Elementor\Widget_Base {
+class Elementor_TNO_Taste_Box_Widget extends \TNO_Widget_Base {
 
 	use TNO_Query_Trait;
 

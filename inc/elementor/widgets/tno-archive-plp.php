@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * ویجت ۱: نوار دسته‌بندی‌های بالای صفحه آرشیو
  */
-class Elementor_TNO_PLP_Categories_Widget extends \Elementor\Widget_Base {
+class Elementor_TNO_PLP_Categories_Widget extends \TNO_Widget_Base {
 
     public function get_name() { return 'tno_plp_categories'; }
     public function get_title() { return 'نوار دسته‌بندی‌های آرشیو (PLP)'; }
@@ -104,7 +104,7 @@ class Elementor_TNO_PLP_Categories_Widget extends \Elementor\Widget_Base {
 /**
  * ویجت ۲: گرید محصولات + سایدبار فیلتر ایجکس + نوار مرتب‌سازی
  */
-class Elementor_TNO_Archive_Products_Widget extends \Elementor\Widget_Base {
+class Elementor_TNO_Archive_Products_Widget extends \TNO_Widget_Base {
 
     use TNO_Query_Trait;
 
@@ -210,7 +210,7 @@ class Elementor_TNO_Archive_Products_Widget extends \Elementor\Widget_Base {
 /**
  * ویجت ۳: باکس توضیحات سئو دسته‌بندی (با دکمه مشاهده بیشتر)
  */
-class Elementor_TNO_Category_SEO_Widget extends \Elementor\Widget_Base {
+class Elementor_TNO_Category_SEO_Widget extends \TNO_Widget_Base {
 
     public function get_name() { return 'tno_category_seo'; }
     public function get_title() { return 'باکس توضیحات سئو آرشیو (PLP)'; }
