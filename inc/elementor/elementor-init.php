@@ -23,6 +23,7 @@ add_action( 'elementor/elements/categories_registered', 'tno_add_elementor_widge
 function tno_register_elementor_widgets( $widgets_manager ) {
 
 	// 1. فراخوانی فایلهای حاوی کلاس ویجتها
+	require_once( get_template_directory() . '/inc/elementor/trait-tno-rows.php' );
 	require_once( get_template_directory() . '/inc/elementor/trait-tno-ticker.php' );
 	require_once( get_template_directory() . '/inc/elementor/trait-tno-query.php' );
 	require_once( get_template_directory() . '/inc/elementor/widgets/tno-box-title.php' );

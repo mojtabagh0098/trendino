@@ -272,6 +272,7 @@ class Elementor_TNO_Flash_Deal_Widget extends \Elementor\Widget_Base {
         
         // تولید تنظیمات جاوااسکریپت برای Swiper
         $slider_config = [];
+        $look = [ 'class' => '', 'style' => '' ];
         if ($is_carousel) {
             $slider_config = [
                 'slidesPerView' => (float) ( ( $settings['slides_to_show_mobile'] ?? 0 ) ?: 2 ),
@@ -285,10 +286,17 @@ class Elementor_TNO_Flash_Deal_Widget extends \Elementor\Widget_Base {
             if ( 'yes' === $settings['autoplay'] ) {
                 $slider_config['autoplay'] = [ 'delay' => 3000, 'disableOnInteraction' => false ];
             }
+            $look = $this->rows_look(
+                $this->slider_rows( $settings, $query->post_count ),
+                [ $slider_config['breakpoints'][1025]['slidesPerView'], $slider_config['breakpoints'][768]['slidesPerView'], $slider_config['slidesPerView'] ],
+                $slider_config['spaceBetween'],
+                true
+            );
         }
         ?>
         <div class="tno-flash-deal-wrapper" id="<?php echo esc_attr($wrapper_id); ?>">
-            <section class="<?php echo $is_carousel ? 'prod-scroll swiper tno-flash-swiper' : 'prod-scroll'; ?>" 
+            <section class="<?php echo $is_carousel ? 'prod-scroll swiper tno-flash-swiper' . esc_attr( $look['class'] ) : 'prod-scroll'; ?>" 
+                <?php echo $look['style'] ? 'style="' . esc_attr( $look['style'] ) . '"' : ''; ?>
                 dir="<?php echo esc_attr($dir); ?>"
                 <?php echo $is_carousel ? "data-settings='" . esc_attr( wp_json_encode($slider_config) ) . "'" : ''; ?>>
                 
