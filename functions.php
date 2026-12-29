@@ -131,7 +131,7 @@ function add_theme_scripts() {
 }
 add_action( 'wp_enqueue_scripts', 'add_theme_scripts' );
 function register_trendino_menu() {
-  	register_nav_menu('header-menu',__( 'Header Menu' ));
+  	register_nav_menu( 'header-menu', 'منوی اصلی هدر' );
 }
 add_action( 'init', 'register_trendino_menu' );
 
@@ -266,10 +266,6 @@ require_once get_template_directory() . '/inc/sms.php';
 require_once get_template_directory() . '/inc/login.php';
 require_once get_template_directory() . '/inc/general-settings.php';
 require_once get_template_directory() . '/inc/admin-settings.php';
-// Not part of the sold copy.
-if ( is_file( get_template_directory() . '/inc/theme-updater.php' ) ) {
-	require_once get_template_directory() . '/inc/theme-updater.php';
-}
 require_once get_template_directory() . '/inc/pdp-icons.php';
 require_once get_template_directory() . '/inc/pdp-view.php';
 require_once get_template_directory() . '/inc/pdp-functions.php';

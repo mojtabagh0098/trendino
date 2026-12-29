@@ -293,12 +293,6 @@ function tno_settings_schema() {
 				),
 			),
 		),
-		'update' => array(
-			'title'       => 'بروزرسانی قالب',
-			'icon'        => 'dashicons-update',
-			'description' => 'بروزرسانی مستقیم و یک‌مرحله‌ای قالب از مخزن رسمی گیت.',
-			'groups'      => array(),
-		),
 	);
 
 	foreach ( array( 'whatsapp' => 'واتساپ', 'instagram' => 'اینستاگرام', 'youtube' => 'یوتیوب', 'telegram' => 'تلگرام' ) as $key => $label ) {
@@ -317,11 +311,6 @@ function tno_settings_schema() {
 	}
 	foreach ( array( 'breadcrumb' => 'مسیر راهنما', 'top_cats' => 'دسته‌بندی‌های بالا', 'sidebar' => 'سایدبار فیلترها', 'cat_filter' => 'فیلتر دسته‌بندی', 'brand_filter' => 'فیلتر برند', 'color_filter' => 'فیلتر رنگ', 'price_filter' => 'فیلتر قیمت', 'toggles' => 'سوئیچ‌های موجودی و حراج', 'seo_box' => 'باکس سئو' ) as $key => $label ) {
 		$sections['shop']['groups']['اجزای صفحه'][ 'tno_plp_show_' . $key ] = array( 'label' => 'نمایش ' . $label, 'type' => 'checkbox', 'default' => true );
-	}
-
-	// Updates from Git are for the developer's own copy; the marketplace updates the sold one.
-	if ( ! function_exists( 'tno_render_update_settings' ) ) {
-		unset( $sections['update'] );
 	}
 
 	return apply_filters( 'tno_settings_schema', $sections );
@@ -633,44 +622,40 @@ function tno_settings_page(): void {
 						role="tabpanel"
 						<?php echo $id === $active_tab ? '' : 'hidden'; ?>
 					>
-						<?php if ( 'update' === $id ) : ?>
-							<?php tno_render_update_settings(); ?>
-						<?php else : ?>
-							<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="tno-ajax-form" data-form-tab="<?php echo esc_attr( $id ); ?>">
-								<input type="hidden" name="action" value="tno_save_settings">
-								<input type="hidden" name="tab" value="<?php echo esc_attr( $id ); ?>">
-								<?php wp_nonce_field( 'tno_save_settings' ); ?>
+						<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="tno-ajax-form" data-form-tab="<?php echo esc_attr( $id ); ?>">
+							<input type="hidden" name="action" value="tno_save_settings">
+							<input type="hidden" name="tab" value="<?php echo esc_attr( $id ); ?>">
+							<?php wp_nonce_field( 'tno_save_settings' ); ?>
 
-								<?php if ( ! empty( $tab_sec['render'] ) ) { call_user_func( $tab_sec['render'] ); } ?>
-								<?php foreach ( $tab_sec['groups'] as $group => $fields ) : ?>
-									<section class="tno-card">
-										<div class="tno-card-head">
-											<div>
-												<span class="tno-card-indicator"></span>
-												<h3><?php echo esc_html( $group ); ?></h3>
-											</div>
-											<span class="tno-card-caption">تنظیمات بخش</span>
+							<?php if ( ! empty( $tab_sec['render'] ) ) { call_user_func( $tab_sec['render'] ); } ?>
+							<?php foreach ( $tab_sec['groups'] as $group => $fields ) : ?>
+								<section class="tno-card">
+									<div class="tno-card-head">
+										<div>
+											<span class="tno-card-indicator"></span>
+											<h3><?php echo esc_html( $group ); ?></h3>
 										</div>
-										<div class="tno-fields">
-											<?php foreach ( $fields as $key => $field ) : ?>
-												<?php tno_settings_field( $id, $key, $field ); ?>
-											<?php endforeach; ?>
-										</div>
-									</section>
-								<?php endforeach; ?>
-
-								<div class="tno-savebar">
-									<div>
-										<strong>تغییرات بخش «<?php echo esc_html( $tab_sec['title'] ); ?>»</strong>
-										<span class="tno-savebar-sub" data-saved="با کلیک روی دکمه، تغییرات بدون رفرش صفحه ذخیره می‌شوند." data-dirty="تغییرات این بخش هنوز ذخیره نشده است.">با کلیک روی دکمه، تغییرات بدون رفرش صفحه ذخیره می‌شوند.</span>
+										<span class="tno-card-caption">تنظیمات بخش</span>
 									</div>
-									<button class="tno-save" type="submit">
-										<span class="dashicons dashicons-saved"></span>
-										<span class="tno-save-label">ذخیره تغییرات</span>
-									</button>
+									<div class="tno-fields">
+										<?php foreach ( $fields as $key => $field ) : ?>
+											<?php tno_settings_field( $id, $key, $field ); ?>
+										<?php endforeach; ?>
+									</div>
+								</section>
+							<?php endforeach; ?>
+
+							<div class="tno-savebar">
+								<div>
+									<strong>تغییرات بخش «<?php echo esc_html( $tab_sec['title'] ); ?>»</strong>
+									<span class="tno-savebar-sub" data-saved="با کلیک روی دکمه، تغییرات بدون رفرش صفحه ذخیره می‌شوند." data-dirty="تغییرات این بخش هنوز ذخیره نشده است.">با کلیک روی دکمه، تغییرات بدون رفرش صفحه ذخیره می‌شوند.</span>
 								</div>
-							</form>
-						<?php endif; ?>
+								<button class="tno-save" type="submit">
+									<span class="dashicons dashicons-saved"></span>
+									<span class="tno-save-label">ذخیره تغییرات</span>
+								</button>
+							</div>
+						</form>
 					</div>
 				<?php endforeach; ?>
 			</main>

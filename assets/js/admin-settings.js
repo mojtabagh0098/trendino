@@ -67,7 +67,6 @@
 				url.searchParams.set('page', 'tno-settings');
 				url.searchParams.set('tab', tabId);
 				url.searchParams.delete('saved');
-				url.searchParams.delete('updated');
 				window.history.replaceState({}, '', url.toString());
 			}
 		}
@@ -384,87 +383,5 @@
 				}
 			});
 		});
-
-		/* ----------------------------------------------------------------------
-		   4. One-Step Git Theme Update + Return to Update Tab
-		   ---------------------------------------------------------------------- */
-		const updateBtn = document.getElementById('tno-one-click-update-btn');
-		const updateFeedback = document.getElementById('tno-update-feedback');
-		const updateHint = document.getElementById('tno-update-progress-hint');
-
-		if (updateBtn) {
-			updateBtn.addEventListener('click', async () => {
-				if (!window.confirm('فایل‌های قالب اصلی از آخرین نسخه شاخه main گیت جایگزین می‌شوند. ادامه می‌دهید؟')) {
-					return;
-				}
-
-				const textEl = updateBtn.querySelector('.tno-update-btn-text');
-				const icon = updateBtn.querySelector('.dashicons');
-				const origText = textEl ? textEl.textContent : '';
-
-				updateBtn.disabled = true;
-				updateBtn.classList.add('is-loading');
-				if (icon) icon.className = 'dashicons dashicons-update';
-				if (textEl) textEl.textContent = 'در حال دریافت و نصب...';
-				if (updateHint) updateHint.hidden = false;
-				if (updateFeedback) updateFeedback.hidden = true;
-
-				try {
-					const body = new URLSearchParams({
-						action: 'tno_one_click_theme_update',
-						nonce: cfg.nonce,
-					});
-
-					const res = await fetch(cfg.ajaxUrl, {
-						method: 'POST',
-						credentials: 'same-origin',
-						headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
-						body: body.toString(),
-					});
-					const json = await res.json();
-
-					if (!json.success) {
-						if (updateFeedback) {
-							updateFeedback.hidden = false;
-							updateFeedback.className = 'tno-alert error';
-							const msg = json.data?.message || 'بروزرسانی با خطا مواجه شد.';
-							const icon = document.createElement('span');
-							icon.className = 'dashicons dashicons-warning';
-							const box = document.createElement('div');
-							const title = document.createElement('strong');
-							title.textContent = json.data?.fallbackUrl ? 'خطا در بروزرسانی مستقیم' : 'خطا در بروزرسانی';
-							const para = document.createElement('p');
-							para.textContent = msg;
-							box.append(title, para);
-							updateFeedback.replaceChildren(icon, box);
-							if (json.data?.fallbackUrl) {
-								const link = document.createElement('a');
-								link.className = 'tno-inline-tab-link';
-								link.textContent = 'نصب با صفحه استاندارد وردپرس ←';
-								const u = String(json.data.fallbackUrl);
-								if (/^https?:\/\//i.test(u)) link.href = u;
-								updateFeedback.append(link);
-							}
-						}
-						showToast(json.data?.message || 'خطا در بروزرسانی قالب.', 'error');
-						return;
-					}
-
-					showToast(json.data?.message || 'قالب با موفقیت بروزرسانی شد!', 'success');
-
-					// Reload directly back into the Update tab so fresh PHP files take effect immediately
-					const targetUrl = json.data?.redirectUrl || `${cfg.baseUrl}&tab=update&updated=1`;
-					window.location.assign(targetUrl);
-				} catch (_) {
-					showToast('ارتباط با سرور هنگام بروزرسانی قطع شد.', 'error');
-				} finally {
-					updateBtn.disabled = false;
-					updateBtn.classList.remove('is-loading');
-					if (icon) icon.className = 'dashicons dashicons-cloud-saved';
-					if (textEl) textEl.textContent = origText;
-					if (updateHint) updateHint.hidden = true;
-				}
-			});
-		}
 	});
 })();

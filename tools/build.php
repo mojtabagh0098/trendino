@@ -24,7 +24,6 @@ const ENCODE  = array(
 /** Only for development, or not used by any page. */
 const LEAVE_OUT = '~^(
 	\..*|AGENTS\.md|docs/.*|tools/.*|dist/.*|node_modules/.*|index2\.html|indexx\.html|logo\.png|.*\.patch|.*\.log|
-	inc/theme-updater\.php|
 	template-parts/components/header\.php|
 	assets/fonts/rokh/(eot|woff|woff2)/.*|
 	assets/fonts/yekanbakh/(YekanBakh-VF|YekanBakhNoEnVF)\.ttf|

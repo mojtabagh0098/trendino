@@ -332,9 +332,7 @@ add_filter( 'tno_settings_schema', function ( array $sections ): array {
 			),
 		),
 	);
-	$update = isset( $sections['update'] ) ? array( 'update' => $sections['update'] ) : array();
-	unset( $sections['update'] );
-	return $sections + $blog + $update;
+	return $sections + $blog;
 } );
 
 /**
