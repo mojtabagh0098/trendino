@@ -24,7 +24,7 @@ function tno_plp_enqueue_assets() {
         'tno-plp-style',
         get_template_directory_uri() . '/assets/css/plp.css',
         array( 'style' ),
-        '1.0.1'
+        (string) filemtime( get_template_directory() . '/assets/css/plp.css' )
     );
 
     wp_enqueue_script(

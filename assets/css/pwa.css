@@ -1,0 +1,42 @@
+/* Card that offers the installation of the web app. Loaded by pwa.js only when the card is shown. */
+.tno-pwa-card {
+	position: fixed;
+	z-index: 99995;
+	right: 12px;
+	bottom: calc(var(--bar, 0px) + 12px);
+	left: 12px;
+	max-width: 420px;
+	margin-inline: auto;
+	padding: 16px;
+	border-radius: 18px;
+	background: #fff;
+	box-shadow: 0 10px 40px rgba(6, 20, 45, .22);
+	color: #212121;
+	direction: rtl;
+	animation: tno-pwa-in .3s ease-out;
+}
+
+.tno-pwa-card__head { display: flex; align-items: flex-start; gap: 12px; }
+.tno-pwa-card__icon { flex: none; width: 52px; height: 52px; border: 1px solid #ececec; border-radius: 13px; }
+.tno-pwa-card__words strong { display: block; font-size: 15px; font-weight: 700; line-height: 1.8; }
+.tno-pwa-card__words p { margin: 2px 0 0; color: #5b5b5e; font-size: 13px; line-height: 1.9; }
+.tno-pwa-card__buttons { display: flex; gap: 8px; margin-top: 14px; }
+
+.tno-pwa-card__buttons button {
+	flex: 1;
+	min-height: 44px;
+	padding: 0 16px;
+	border: 0;
+	border-radius: 12px;
+	font: inherit;
+	font-size: 14px;
+	font-weight: 700;
+	cursor: pointer;
+}
+
+.tno-pwa-card__yes { background: var(--tno-primary, #012561); color: #fff; }
+.tno-pwa-card__no { background: #f2f3f5; color: #44464d; }
+.tno-pwa-card__buttons button:focus-visible { outline: 2px solid var(--tno-primary, #012561); outline-offset: 2px; }
+
+@keyframes tno-pwa-in { from { opacity: 0; transform: translateY(16px); } }
+@media (prefers-reduced-motion: reduce) { .tno-pwa-card { animation: none; } }

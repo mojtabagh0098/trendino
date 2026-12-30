@@ -603,6 +603,14 @@
 .tno-color-reset[hidden] { display: none; }
 .tno-admin .tno-color-note { margin: 7px 0 0; color: #8a5a0b; font-size: 11.5px; line-height: 1.8; }
 
+/* State of the web app, with its icon as it looks on a phone */
+.tno-pwa-status { align-items: flex-start; gap: 18px; }
+.tno-pwa-app { display: grid; flex: none; justify-items: center; gap: 6px; width: 76px; color: #26334a; font-size: 11.5px; text-align: center; }
+.tno-pwa-app img { width: 60px; height: 60px; border-radius: 50%; box-shadow: 0 1px 5px rgba(10, 30, 70, .22); }
+.tno-pwa-status ul { margin: 6px 0 8px; }
+.tno-pwa-status li { display: flex; align-items: center; gap: 6px; margin: 0 0 3px; font-size: 12.5px; line-height: 1.9; }
+.tno-pwa-status li .dashicons { width: 18px; height: 18px; font-size: 18px; }
+
 /* Page of a copy without a licence */
 .tno-license-card { max-width: 640px; margin: 24px auto; padding: 36px 28px; text-align: center; }
 .tno-license-card > .dashicons { width: 56px; height: 56px; border-radius: 16px; background: #fff3d6; color: #8a5a0b; font-size: 28px; line-height: 56px; }

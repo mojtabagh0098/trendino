@@ -21,6 +21,7 @@ $caret    = '<svg width="20" height="20" viewBox="0 0 256 256" fill="currentColo
 	<meta name="robots" content="noindex">
 	<title>ورود / ثبت نام | <?php bloginfo( 'name' ); ?></title>
 	<?php wp_site_icon(); ?>
+	<?php tno_pwa_head(); ?>
 	<link rel="preload" href="<?php echo esc_url( $asset . '/assets/fonts/yekanbakh/webfonts/YekanBakhFa-400.woff2' ); ?>" as="font" type="font/woff2" crossorigin media="(max-width: 700px)">
 	<link rel="stylesheet" href="<?php echo esc_url( $file( '/assets/css/auth.css' ) ); ?>">
 	<?php tno_print_brand_css(); ?>

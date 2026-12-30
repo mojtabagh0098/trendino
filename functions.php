@@ -281,6 +281,7 @@ require_once get_template_directory() . '/inc/invoice.php';
 require_once get_template_directory() . '/inc/signups.php';
 require_once get_template_directory() . '/inc/signup-services.php';
 require_once get_template_directory() . '/inc/stock-alerts.php';
+require_once get_template_directory() . '/inc/pwa.php';
 if ( is_admin() ) {
 	require_once get_template_directory() . '/inc/sms-settings.php';
 	require_once get_template_directory() . '/inc/signups-admin.php';
