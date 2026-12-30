@@ -264,6 +264,7 @@ require_once get_template_directory() . '/inc/product-labels.php';
 require_once get_template_directory() . '/inc/sms-providers.php';
 require_once get_template_directory() . '/inc/sms.php';
 require_once get_template_directory() . '/inc/login.php';
+require_once get_template_directory() . '/inc/images.php';
 require_once get_template_directory() . '/inc/general-settings.php';
 require_once get_template_directory() . '/inc/admin-settings.php';
 require_once get_template_directory() . '/inc/pdp-icons.php';
@@ -282,6 +283,7 @@ require_once get_template_directory() . '/inc/signups.php';
 require_once get_template_directory() . '/inc/signup-services.php';
 require_once get_template_directory() . '/inc/stock-alerts.php';
 require_once get_template_directory() . '/inc/pwa.php';
+require_once get_template_directory() . '/inc/performance.php';
 if ( is_admin() ) {
 	require_once get_template_directory() . '/inc/sms-settings.php';
 	require_once get_template_directory() . '/inc/signups-admin.php';

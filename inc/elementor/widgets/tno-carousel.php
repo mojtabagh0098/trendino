@@ -564,6 +564,13 @@ class Elementor_TNO_Carousel_Widget extends \TNO_Widget_Base {
 		$is_focus = 'focus' === ( $settings['slider_animation'] ?? '' );
 		$look     = $this->rows_look( $this->slider_rows( $settings, count( $slides ) ), [ $desktop_slides, $tablet_slides, $mobile_slides ], $spacing );
 
+		$lead         = tno_is_lead_widget( $this );
+		$image_widths = [
+			round( 92 / max( 1, (float) $mobile_slides ), 1 ) . 'vw',
+			round( 96 / max( 1, (float) $tablet_slides ), 1 ) . 'vw',
+			(int) round( 1280 / max( 1, (float) $desktop_slides ) ) . 'px',
+		];
+
 		$outer_vars = sprintf(
 			'--tno-car-cols: %s; --tno-car-cols-tablet: %s; --tno-car-cols-mobile: %s; --tno-car-gap: %dpx;',
 			esc_attr( (string) $desktop_slides ),
@@ -665,11 +672,11 @@ class Elementor_TNO_Carousel_Widget extends \TNO_Widget_Base {
 							<?php if ( $slide_inline !== '' ) : ?>style="<?php echo $slide_inline; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>"<?php endif; ?>
 						>
 							<?php if ( $has_img ) : ?>
-								<img src="<?php echo esc_url( $bg_url ); ?>" class="tno-carousel-bg-img tno-carousel-bg-img--normal" alt="">
+								<?php echo tno_image( [ 'id' => $slide['slide_bg']['id'] ?? 0, 'url' => $bg_url ], [ 'sizes' => $image_widths, 'class' => 'tno-carousel-bg-img tno-carousel-bg-img--normal', 'lead' => $lead && 0 === $idx, 'eager' => $lead && $idx < 2, 'natural' => 'contain' === $image_fit ] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 							<?php endif; ?>
 
 							<?php if ( $has_himg ) : ?>
-								<img src="<?php echo esc_url( $hover_img_url ); ?>" class="tno-carousel-bg-img tno-carousel-bg-img--hover" alt="">
+								<?php echo tno_image( [ 'id' => $slide['slide_hover_bg']['id'] ?? 0, 'url' => $hover_img_url ], [ 'sizes' => $image_widths, 'class' => 'tno-carousel-bg-img tno-carousel-bg-img--hover', 'natural' => 'contain' === $image_fit ] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 							<?php endif; ?>
 
 							<?php if ( $has_icon ) : ?>

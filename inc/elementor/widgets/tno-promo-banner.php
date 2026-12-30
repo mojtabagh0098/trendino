@@ -122,7 +122,7 @@ class Elementor_TNO_Promo_Banner_Widget extends \TNO_Widget_Base {
 
 			<?php if ( ! empty( $settings['banner_image']['url'] ) ) : ?>
 				<div class="tno-promo-image">
-					<?php echo \Elementor\Group_Control_Image_Size::get_attachment_image_html( $settings, 'thumbnail', 'banner_image' ); ?>
+					<?php echo tno_image( $settings['banner_image'], [ 'sizes' => '160px', 'alt' => \Elementor\Control_Media::get_image_alt( $settings['banner_image'] ), 'natural' => true ] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 				</div>
 			<?php endif; ?>
 

@@ -162,10 +162,7 @@ class Elementor_TNO_Taste_Box_Widget extends \TNO_Widget_Base {
 							</svg>
 						</span>
 						<?php if ( ! empty( $settings['main_image']['url'] ) ) : ?>
-							<?php
-							list( $main_img_width, $main_img_height ) = $this->get_image_dimensions( $settings['main_image'] );
-							?>
-							<img src="<?php echo esc_url( $settings['main_image']['url'] ); ?>" class="tno-tb-main-img" width="<?php echo esc_attr( $main_img_width ); ?>" height="<?php echo esc_attr( $main_img_height ); ?>" alt="Product" loading="lazy" decoding="async">
+							<?php echo tno_image( $settings['main_image'], [ 'sizes' => '180px', 'class' => 'tno-tb-main-img', 'natural' => true ] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 						<?php endif; ?>
 					</div>
 				</div>
@@ -173,9 +170,9 @@ class Elementor_TNO_Taste_Box_Widget extends \TNO_Widget_Base {
 				<!-- Cells 2-4: product cards (hover card) or plain grid images -->
 				<?php
 				$grid_cells = array(
-					1 => array( 'image' => 'grid_image_1', 'product' => 'grid_product_1', 'alt' => 'Grid Image 1' ),
-					2 => array( 'image' => 'grid_image_2', 'product' => 'grid_product_2', 'alt' => 'Grid Image 2' ),
-					3 => array( 'image' => 'grid_image_3', 'product' => 'grid_product_3', 'alt' => 'Grid Image 3' ),
+					1 => array( 'image' => 'grid_image_1', 'product' => 'grid_product_1' ),
+					2 => array( 'image' => 'grid_image_2', 'product' => 'grid_product_2' ),
+					3 => array( 'image' => 'grid_image_3', 'product' => 'grid_product_3' ),
 				);
 				$auto_ids = 'filter' === $settings['q_source'] && function_exists( 'wc_get_product' )
 					? wp_list_pluck( tno_content_query( $this->query_choice( $settings ), 3 )->posts, 'ID' )
@@ -196,7 +193,7 @@ class Elementor_TNO_Taste_Box_Widget extends \TNO_Widget_Base {
 						: \Elementor\Utils::get_placeholder_image_src();
 					?>
 					<div class="tno-tb-cell tno-tb-img-cell">
-						<img src="<?php echo esc_url( $fallback_url ); ?>" alt="<?php echo esc_attr( $grid_cell['alt'] ); ?>">
+						<?php echo tno_image( [ 'id' => $settings[ $grid_cell['image'] ]['id'] ?? 0, 'url' => $fallback_url ], [ 'sizes' => '180px', 'natural' => true ] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 					</div>
 				<?php endforeach; ?>
 
@@ -228,7 +225,7 @@ class Elementor_TNO_Taste_Box_Widget extends \TNO_Widget_Base {
 
 		$name        = $product->get_name();
 		$permalink   = $product->get_permalink();
-		$image_html  = $product->get_image( 'woocommerce_thumbnail', array( 'alt' => $name ) );
+		$image_html  = $product->get_image( 'woocommerce_thumbnail', array( 'alt' => $name, 'sizes' => '127px' ) );
 		$percent_txt = function_exists( 'tno_fa_num' ) ? tno_fa_num( $percent ) : (string) $percent;
 		$show_old    = $percent > 0 && $regular > 0;
 
@@ -258,68 +255,5 @@ class Elementor_TNO_Taste_Box_Widget extends \TNO_Widget_Base {
 		</div>
 		<?php
 		return (string) ob_get_clean();
-	}
-
-	/**
-	 * Width/height of an image chosen with an Elementor MEDIA control.
-	 *
-	 * The MEDIA control stores the attachment id (and url), not the dimensions,
-	 * so they are read from the attachment; URL-only images are resolved through
-	 * the media library or the local file. A neutral fallback guarantees the
-	 * rendered <img> always carries width and height attributes.
-	 *
-	 * @param array $image MEDIA control value.
-	 * @return array{0:int,1:int}
-	 */
-	private function get_image_dimensions( $image ) {
-		if ( ! is_array( $image ) ) {
-			$image = array();
-		}
-
-		// Some Elementor versions already include the dimensions in the value.
-		$width  = ! empty( $image['width'] ) ? (int) $image['width'] : 0;
-		$height = ! empty( $image['height'] ) ? (int) $image['height'] : 0;
-
-		if ( ( ! $width || ! $height ) && ! empty( $image['id'] ) && function_exists( 'wp_get_attachment_image_src' ) ) {
-			$src = wp_get_attachment_image_src( (int) $image['id'], 'full' );
-			if ( is_array( $src ) && ! empty( $src[1] ) && ! empty( $src[2] ) ) {
-				$width  = (int) $src[1];
-				$height = (int) $src[2];
-			}
-		}
-
-		if ( ( ! $width || ! $height ) && ! empty( $image['url'] ) && function_exists( 'attachment_url_to_postid' ) ) {
-			$attachment_id = (int) attachment_url_to_postid( (string) $image['url'] );
-			if ( $attachment_id && function_exists( 'wp_get_attachment_image_src' ) ) {
-				$src = wp_get_attachment_image_src( $attachment_id, 'full' );
-				if ( is_array( $src ) && ! empty( $src[1] ) && ! empty( $src[2] ) ) {
-					$width  = (int) $src[1];
-					$height = (int) $src[2];
-				}
-			}
-		}
-
-		// File on this server without a media-library record.
-		if ( ( ! $width || ! $height ) && ! empty( $image['url'] ) && function_exists( 'getimagesize' ) && function_exists( 'wp_parse_url' ) ) {
-			$path = (string) wp_parse_url( (string) $image['url'], PHP_URL_PATH );
-			if ( '' !== $path && defined( 'ABSPATH' ) ) {
-				$file = rtrim( ABSPATH, '/\\' ) . $path;
-				if ( is_readable( $file ) ) {
-					$size = @getimagesize( $file ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
-					if ( is_array( $size ) && ! empty( $size[0] ) && ! empty( $size[1] ) ) {
-						$width  = (int) $size[0];
-						$height = (int) $size[1];
-					}
-				}
-			}
-		}
-
-		// Last resort: never render the image without width/height.
-		if ( ! $width || ! $height ) {
-			$width  = 164;
-			$height = 164;
-		}
-
-		return array( $width, $height );
 	}
 }

@@ -216,7 +216,7 @@ class Elementor_TNO_Articles_Widget extends \TNO_Widget_Base {
 						'title' => get_the_title(),
 						'link' => [ 'url' => get_permalink(), 'is_external' => false, 'nofollow' => false ],
 						'date' => tno_blog_jalali_date( (int) get_the_ID() ),
-						'image_html' => get_the_post_thumbnail( get_the_ID(), 'medium' ),
+						'image_html' => get_the_post_thumbnail( get_the_ID(), 'medium', [ 'loading' => 'lazy', 'sizes' => '(max-width: 767px) 80vw, (max-width: 1024px) 45vw, 320px' ] ),
 					];
 				}
 				wp_reset_postdata();
@@ -225,7 +225,7 @@ class Elementor_TNO_Articles_Widget extends \TNO_Widget_Base {
 			foreach ( $settings['manual_items'] as $item ) {
 				$img_html = '';
 				if ( ! empty( $item['image']['url'] ) ) {
-					$img_html = '<img src="' . esc_url( $item['image']['url'] ) . '" alt="' . esc_attr( $item['title'] ) . '">';
+					$img_html = tno_image( $item['image'], [ 'sizes' => [ '80vw', '45vw', '320px' ], 'alt' => $item['title'] ] );
 				}
 				$items[] = [
 					'title' => $item['title'],

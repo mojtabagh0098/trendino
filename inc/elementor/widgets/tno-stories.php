@@ -323,9 +323,10 @@ class Elementor_TNO_Stories_Widget extends \TNO_Widget_Base {
 			$stories_data[] = array(
 				'key'       => $story_key,
 				'title'     => (string) ( $item['story_title'] ?? '' ),
-				'thumb'     => (string) $thumb_url,
+				'thumb'     => tno_own_url( (string) $thumb_url ),
+				'media'     => array( 'id' => $item['story_image']['id'] ?? 0, 'url' => $thumb_url ),
 				'mediaType' => $media_type,
-				'image'     => (string) $slide_img,
+				'image'     => tno_perf( 'webp' ) ? tno_perf_swap( tno_own_url( (string) $slide_img ) ) : tno_own_url( (string) $slide_img ),
 				'video'     => (string) $video_url,
 				'duration'  => max( 2, (int) ( $item['story_duration'] ?? 6 ) ),
 				'likes'     => $likes_total,
@@ -347,7 +348,7 @@ class Elementor_TNO_Stories_Widget extends \TNO_Widget_Base {
 						>
 							<span class="tno-story-item__ring">
 								<span class="tno-story-item__inner">
-									<img src="<?php echo esc_url( $st['thumb'] ); ?>" alt="<?php echo esc_attr( $st['title'] ); ?>" loading="lazy">
+									<?php echo tno_image( $st['media'], array( 'sizes' => '80px', 'alt' => $st['title'], 'eager' => $i < 6 ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 								</span>
 							</span>
 							<span class="tno-story-item__title"><?php echo esc_html( $st['title'] ); ?></span>
@@ -356,7 +357,7 @@ class Elementor_TNO_Stories_Widget extends \TNO_Widget_Base {
 				</div>
 			</div>
 
-			<script type="application/json" class="tno-stories-json"><?php echo wp_json_encode( $stories_data ); ?></script>
+			<script type="application/json" class="tno-stories-json"><?php echo wp_json_encode( array_map( static fn( array $st ): array => array_diff_key( $st, array( 'media' => 1 ) ), $stories_data ) ); ?></script>
 		</div>
 		<?php
 	}

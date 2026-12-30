@@ -288,6 +288,18 @@ class Elementor_TNO_Hero_Widget extends \TNO_Widget_Base {
 		);
 
 		$repeater->add_control(
+			'bg_image_mobile',
+			[
+				'label' => 'تصویر پس‌زمینه در موبایل (اختیاری)',
+				'type' => \Elementor\Controls_Manager::MEDIA,
+				'description' => 'یک تصویر تقریباً مربع، حدود ۸۰۰ پیکسل. موبایل فقط همین را بارگذاری می‌کند و صفحه سریع‌تر باز می‌شود.',
+				'condition' => [
+					'bg_type' => 'image',
+				],
+			]
+		);
+
+		$repeater->add_control(
 			'bg_gradient_color_a',
 			[
 				'label' => 'رنگ اول گرادیانت',
@@ -567,6 +579,28 @@ class Elementor_TNO_Hero_Widget extends \TNO_Widget_Base {
 		$this->end_controls_section();
 	}
 
+	/**
+	 * Background picture of a slide. It is an <img> and not a CSS background, so that the browser finds it early and
+	 * takes the copy that fits the screen.
+	 */
+	private function background_image( array $item, bool $is_lead ): string {
+		$id     = tno_media_id( $item['bg_image'] );
+		$meta   = $id ? wp_get_attachment_metadata( $id ) : [];
+		$ratio  = ! empty( $meta['width'] ) && ! empty( $meta['height'] ) ? $meta['width'] / $meta['height'] : 2;
+		$height = 'px' === ( $item['min_height']['unit'] ?? 'px' ) && ! empty( $item['min_height']['size'] ) ? (int) $item['min_height']['size'] : 260;
+		// The picture covers the slide: on a narrow and high one its height decides, not the width of the screen.
+		$cover  = (int) round( $height * $ratio ) . 'px';
+		$image  = tno_image( $item['bg_image'], [ 'sizes' => [ "max(92vw, $cover)", "max(96vw, $cover)", "max(min(100vw, 1280px), $cover)" ], 'lead' => $is_lead ] );
+
+		$phone = $item['bg_image_mobile'] ?? [];
+		if ( empty( $phone['url'] ) ) {
+			return $image;
+		}
+		$phone_id = tno_media_id( $phone );
+		$set      = $phone_id ? (string) wp_get_attachment_image_srcset( $phone_id, 'large' ) : '';
+		return sprintf( '<picture><source media="(max-width: 767px)" srcset="%s" sizes="92vw">%s</picture>', esc_attr( $set ?: esc_url( tno_own_url( $phone['url'] ) ) ), $image );
+	}
+
 	protected function render() {
 		$settings    = $this->get_settings_for_display();
 		$slides      = ! empty( $settings['slides'] ) && is_array( $settings['slides'] ) ? $settings['slides'] : [];
@@ -576,6 +610,7 @@ class Elementor_TNO_Hero_Widget extends \TNO_Widget_Base {
 		$is_carousel = ( 'yes' === ( $settings['enable_carousel'] ?? '' ) );
 		$loop        = ( 'yes' === ( $settings['loop'] ?? 'yes' ) ) ? 'true' : 'false';
 		$look        = $is_carousel ? $this->rows_look( $this->slider_rows( $settings, count( $slides ) ), [ 1, 1, 1 ], 14 ) : [ 'class' => '', 'style' => '' ];
+		$lead        = tno_is_lead_widget( $this );
 		?>
 		<section class="c-hero <?php echo $is_carousel ? 'swiper tno-hero-swiper' . esc_attr( $look['class'] ) : ''; ?>"<?php echo $look['style'] ? ' style="' . esc_attr( $look['style'] ) . '"' : ''; ?> data-loop="<?php echo esc_attr( $loop ); ?>">
 			<div class="<?php echo $is_carousel ? 'swiper-wrapper' : 'c-hero__list'; ?>">
@@ -608,11 +643,12 @@ class Elementor_TNO_Hero_Widget extends \TNO_Widget_Base {
 					}
 
 					$bg_style = '';
+					$bg_image = '';
 					$bg_type  = $item['bg_type'] ?? 'color';
 					if ( 'color' === $bg_type && ! empty( $item['bg_color'] ) ) {
 						$bg_style .= 'background-color: ' . esc_attr( $item['bg_color'] ) . ';';
 					} elseif ( 'image' === $bg_type && ! empty( $item['bg_image']['url'] ) ) {
-						$bg_style .= 'background-image: url(' . esc_url( $item['bg_image']['url'] ) . '); background-size: cover; background-position: center; background-repeat: no-repeat;';
+						$bg_image = $this->background_image( $item, $lead && 0 === $index );
 					} elseif ( 'gradient' === $bg_type ) {
 						$color_a = ! empty( $item['bg_gradient_color_a'] ) ? $item['bg_gradient_color_a'] : '#E81327';
 						$color_b = ! empty( $item['bg_gradient_color_b'] ) ? $item['bg_gradient_color_b'] : '#0000FF';
@@ -624,8 +660,8 @@ class Elementor_TNO_Hero_Widget extends \TNO_Widget_Base {
 					$has_image = ! empty( $item['card_image']['url'] );
 					?>
 					<div class="<?php echo esc_attr($card_class . ($is_carousel ? ' swiper-slide' : '') . ($has_image ? ' has-image' : '')); ?>" style="<?php echo esc_attr( $card_style ); ?>">
-						<?php if ( '' !== $bg_style ) : ?>
-							<div class="c-hero__bg" aria-hidden="true" style="<?php echo esc_attr( $bg_style ); ?>"></div>
+						<?php if ( '' !== $bg_style . $bg_image ) : ?>
+							<div class="c-hero__bg" aria-hidden="true"<?php echo '' !== $bg_style ? ' style="' . esc_attr( $bg_style ) . '"' : ''; ?>><?php echo $bg_image; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></div>
 						<?php endif; ?>
 						<div class="c-hero__inner">
 							<?php 
@@ -667,7 +703,7 @@ class Elementor_TNO_Hero_Widget extends \TNO_Widget_Base {
 
 							<?php if ( $has_image ) : ?>
 								<div class="c-hero__media">
-									<?php echo \Elementor\Group_Control_Image_Size::get_attachment_image_html( $item, 'card_image', 'card_image' ); ?>
+									<?php echo tno_image( $item['card_image'], [ 'sizes' => [ '110px', '40vw', '600px' ], 'alt' => \Elementor\Control_Media::get_image_alt( $item['card_image'] ), 'eager' => $lead && 0 === $index, 'natural' => true ] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 								</div>
 							<?php endif; ?>
 						</div>

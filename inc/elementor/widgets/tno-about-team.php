@@ -281,7 +281,7 @@ class TNO_Widget_About_Team extends \TNO_Widget_Base {
                     ?>
                     <article class="tno-about-team-card">
                         <div class="tno-about-team-card__media">
-                            <img src="<?php echo esc_url( $img_url ); ?>" alt="<?php echo esc_attr( $name ); ?>" class="tno-about-team-card__img" loading="lazy">
+                            <?php echo tno_image( array( 'id' => $member['member_image']['id'] ?? 0, 'url' => $img_url ), array( 'sizes' => array( '50vw', '33vw', '300px' ), 'alt' => $name, 'class' => 'tno-about-team-card__img' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
                         </div>
                         <div class="tno-about-team-card__body">
                             <?php if ( $name !== '' ) : ?>

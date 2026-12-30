@@ -271,7 +271,7 @@ class Elementor_Trendino_Products_Widget extends \TNO_Widget_Base {
 		<div class="tno-hz-card">
 			<div class="tno-hz-image">
 				<a href="<?php echo esc_url( $product->get_permalink() ); ?>">
-					<?php echo $product->get_image( 'woocommerce_thumbnail', [ 'draggable' => 'false' ] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+					<?php echo $product->get_image( 'woocommerce_thumbnail', [ 'draggable' => 'false', 'sizes' => '(max-width: 767px) 96px, 142px' ] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 				</a>
 			</div>
 			<div class="tno-hz-info">

@@ -327,7 +327,7 @@ class TNO_Widget_Social_Cards extends \TNO_Widget_Base {
                     ?>
                     <<?php echo esc_attr( $tag ); ?> <?php echo $link_url !== '' ? $this->get_render_attribute_string( 'social_card_' . $index ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?> class="tno-social-card">
                         <div class="tno-social-card__media <?php echo $has_dots ? 'has-dots' : ''; ?><?php echo $is_preset ? ' is-preset' : ''; ?>">
-                            <img src="<?php echo esc_url( $img_url ); ?>" alt="<?php echo esc_attr( $title ); ?>" class="tno-social-card__img" loading="lazy" decoding="async">
+                            <?php echo tno_image( array( 'id' => $is_preset ? 0 : ( $card['card_image']['id'] ?? 0 ), 'url' => $img_url ), array( 'sizes' => array( '80vw', '45vw', '400px' ), 'alt' => $title, 'class' => 'tno-social-card__img', 'natural' => true ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
                         </div>
 
                         <div class="tno-social-card__body">

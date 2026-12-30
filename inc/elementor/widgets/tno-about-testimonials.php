@@ -251,7 +251,7 @@ class TNO_Widget_About_Testimonials extends \TNO_Widget_Base {
                             <article class="tno-about-testi-card">
                                 <div class="tno-about-testi-card__avatar" aria-hidden="true">
                                     <?php if ( $avatar_url !== '' ) : ?>
-                                        <img src="<?php echo esc_url( $avatar_url ); ?>" alt="<?php echo esc_attr( $name ); ?>" loading="lazy">
+                                        <?php echo tno_image( $item['author_avatar'], array( 'sizes' => '96px', 'alt' => $name ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
                                     <?php else : ?>
                                         <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
                                     <?php endif; ?>

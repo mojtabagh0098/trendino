@@ -42,6 +42,16 @@ function tno_plp_enqueue_assets() {
 }
 
 /**
+ * A search without a kind (/?s=…, as Google and other sites link to it) is a search for products.
+ */
+add_filter( 'request', function ( array $vars ): array {
+    if ( ! is_admin() && isset( $vars['s'] ) && empty( $vars['post_type'] ) && empty( $vars['feed'] ) && post_type_exists( 'product' ) ) {
+        $vars['post_type'] = 'product';
+    }
+    return $vars;
+} );
+
+/**
  * ۳. متاباکس تنظیمات کارت محصول (لیبل سفارشی، رنگ لیبل، ارسال امروز)
  */
 add_action( 'add_meta_boxes', 'tno_register_product_plp_metabox' );
@@ -486,7 +496,7 @@ function tno_render_plp_top_categories( $custom_items = array() ) {
         ?>
             <a href="<?php echo esc_url( $item['url'] ); ?>" class="tno-plp-cat-item<?php echo esc_attr( $active_cls ); ?>">
                 <div class="tno-plp-cat-box">
-                    <img src="<?php echo esc_url( $item['img'] ); ?>" alt="<?php echo esc_attr( $item['title'] ); ?>" loading="lazy">
+                    <?php echo tno_image( (string) $item['img'], array( 'sizes' => '140px', 'alt' => $item['title'], 'natural' => true ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
                 </div>
                 <span class="tno-plp-cat-title"><?php echo esc_html( $item['title'] ); ?></span>
             </a>
@@ -616,7 +626,7 @@ function tno_render_plp_products_loop( $query ) {
                 <?php echo tno_get_product_labels_html( get_the_ID() ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 
                 <a href="<?php the_permalink(); ?>" class="prod-thumb">
-                    <?php echo woocommerce_get_product_thumbnail( 'woocommerce_thumbnail' ); ?>
+                    <?php echo woocommerce_get_product_thumbnail( 'woocommerce_thumbnail', array( 'sizes' => '145px' ) ); ?>
                 </a>
 
                 <h3 class="prod-title">

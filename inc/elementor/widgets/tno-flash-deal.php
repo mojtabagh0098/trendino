@@ -320,7 +320,7 @@ class Elementor_TNO_Flash_Deal_Widget extends \TNO_Widget_Base {
 
                                 <div class="prod-thumb">
                                     <a href="<?php the_permalink(); ?>">
-                                        <?php echo woocommerce_get_product_thumbnail('woocommerce_thumbnail'); ?>
+                                        <?php echo woocommerce_get_product_thumbnail( 'woocommerce_thumbnail', [ 'sizes' => '(max-width: 767px) 115px, 235px' ] ); ?>
                                     </a>
                                 </div>
                                 <div class="prod-title">

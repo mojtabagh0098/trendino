@@ -140,7 +140,7 @@ class Elementor_TNO_Categories_Widget extends \TNO_Widget_Base {
 				<div class="c-cat-card">
 					<?php if ( ! empty( $link_url ) ) : ?><a <?php echo $this->get_render_attribute_string( 'cat_link_' . $item['_id'] ); ?>><?php endif; ?>
 					<div class="c-cat-card__icon">
-						<img src="<?php echo esc_url( $item['cat_icon']['url'] ); ?>" alt="<?php echo esc_attr( $item['cat_title'] ); ?>" />
+						<?php echo tno_image( $item['cat_icon'], [ 'sizes' => '164px', 'alt' => $item['cat_title'], 'natural' => true ] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 					</div>
 					<span class="c-cat-card__title">
 						<?php echo esc_html( $item['cat_title'] ); ?>
