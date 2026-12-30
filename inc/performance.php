@@ -294,7 +294,10 @@ function tno_perf_css_copy( string $file, string $url ): array {
 			return array();
 		}
 		foreach ( (array) glob( "$folder/$name-??????????.css" ) as $old ) {
-			unlink( $old );
+			// A page cache can go on printing the address of an older copy for a while.
+			if ( filemtime( $old ) < time() - 30 * DAY_IN_SECONDS ) {
+				unlink( $old );
+			}
 		}
 		$css  = tno_perf_minify( (string) file_get_contents( $file ), dirname( $url ) . '/' );
 		$temp = "$folder/$copy." . wp_rand();
@@ -312,7 +315,8 @@ function tno_perf_minify( string $css, string $base ): string {
 	$out = '';
 	foreach ( (array) preg_split( '~("(?:[^"\\\\]|\\\\.)*"|\'(?:[^\'\\\\]|\\\\.)*\')~s', $css, -1, PREG_SPLIT_DELIM_CAPTURE ) as $i => $part ) {
 		if ( 0 === $i % 2 ) {
-			$part = (string) preg_replace( array( '~\s+~', '~ ?([{};]) ?~', '~, ~', '~;}~' ), array( ' ', '$1', ',', '}' ), $part );
+			$short = preg_replace( array( '~\s+~', '~ ?([{};]) ?~', '~, ~', '~;}~' ), array( ' ', '$1', ',', '}' ), $part );
+			$part  = $short ?? $part;
 		}
 		$out .= $part;
 	}

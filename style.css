@@ -527,32 +527,6 @@ button {
     font-weight: 700;
 }
 
-.main-header-menu ul {
-    display: flex;
-    gap: 24px;
-}
-
-.main-header-menu ul.sub-menu {
-    display: none;
-}
-
-.main-header-menu ul li {
-    font-size: 16px;
-    line-height: 32px;
-    color: #131313;
-}
-
-.main-header-menu ul li.current-menu-item {
-    font-weight: 900;
-}
-
-.main-header-menu ul li.menu-item-has-children a {
-    display: flex;
-    flex-flow: row;
-    gap: 8px;
-    align-items: center;
-}
-
 /* ===== Hero Component ===== */
 .c-hero {
     /* display: grid;
@@ -788,8 +762,8 @@ button {
     gap: 5px;
     padding: 4px 9px;
     border-radius: 8px;
-    background: var(--tno-label-bg, color-mix(in srgb, var(--tno-label-color, #e81327) 14%, white));
-    color: var(--tno-label-color, #e81327);
+    background: var(--tno-label-bg, color-mix(in srgb, var(--tno-label-color, var(--tno-accent, #E81327)) 14%, white));
+    color: var(--tno-label-color, var(--tno-accent, #E81327));
     font-size: 11.5px;
     font-weight: 700;
     line-height: 1.5;
@@ -805,6 +779,7 @@ button {
 
 .tno-label-icon { display: inline-block; flex: 0 0 auto; color: var(--tno-label-icon-color, currentColor); }
 .tno-label-icon--dot { width: 7px; height: 7px; border-radius: 50%; background: var(--tno-label-icon-color, currentColor); }
+.tno-label-icon--dot svg { display: none; }
 .tno-label-icon--discount { width: 12px; height: 12px; fill: var(--tno-label-icon-color, currentColor); }
 
 .prod-badge::before {
@@ -3623,311 +3598,461 @@ a.tno-taste-box-wrapper:hover,
 }
 
 /* ==================================================
-   Trendino Mega Menu Styles
+   Header menu: dropdowns and mega menu
    ================================================== */
 .main-header-menu {
     position: relative;
     z-index: 999;
-    padding: 8px 0;
+    flex: 1 1 auto;
+    min-width: 0;
 }
 
-.main-header-menu>ul {
+.main-header-menu ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.main-header-menu > ul {
     display: flex;
     align-items: center;
-    gap: 28px;
+    gap: 4px;
+    margin-right: -12px;
+}
+
+.main-header-menu > ul > li {
     position: relative;
+    flex: none;
 }
 
-.main-header-menu>ul>li {
+.main-header-menu > ul > li.has-tno-megamenu {
     position: static;
-    padding: 8px 0;
 }
 
-.main-header-menu>ul>li>a {
-    display: inline-flex;
+.main-header-menu > ul > li > a {
+    display: flex;
     align-items: center;
     gap: 8px;
+    height: 44px;
+    padding: 0 12px;
+    border-radius: 12px;
+    color: #212121;
     font-size: 15px;
     font-weight: 500;
-    color: #212121;
-    transition: color 0.2s ease;
+    line-height: 28px;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color .18s, color .18s;
 }
 
-.main-header-menu>ul>li.current-menu-item>a {
-    font-weight: 800;
+.main-header-menu > ul > li:hover > a,
+.main-header-menu > ul > li.is-open > a {
+    color: var(--tno-primary, #012561);
+}
+
+.main-header-menu > ul > li:is(.current-menu-item, .current-menu-ancestor, .current-menu-parent) > a {
     color: #131313;
+    font-weight: 800;
 }
 
-.main-header-menu>ul>li.current-menu-item>a::before {
+.main-header-menu > ul > li:is(.current-menu-item, .current-menu-ancestor, .current-menu-parent) > a::before {
     content: "";
-    display: inline-block;
     width: 6px;
     height: 6px;
-    background-color: #131313;
     border-radius: 2px;
-    margin-left: 4px;
+    background: #000;
 }
 
-.main-header-menu>ul>li>a .tno-menu-chevron {
-    transition: transform 0.25s ease;
+.main-header-menu a:focus-visible,
+.tno-mobile-menu :is(a, button):focus-visible {
+    outline: 2px solid var(--tno-primary, #012561);
+    outline-offset: -2px;
 }
 
-.main-header-menu>ul>li.has-tno-megamenu:hover>a .tno-menu-chevron {
+.tno-menu-chevron {
+    flex: none;
+    transition: transform .2s;
+}
+
+.main-header-menu li.is-open > a > .tno-menu-chevron {
     transform: rotate(180deg);
 }
 
-/* باکس اصلی مگامنو */
+/* Panels: closed by default, opened by header-menu.js (or by hover when it has not loaded). */
+.main-header-menu .sub-menu,
 .tno-megamenu-dropdown {
     position: absolute;
-    top: 100%;
-    right: 0;
-    width: 940px;
-    background-color: #ffffff;
-    border-radius: 20px;
-    box-shadow: 0 15px 45px rgba(0, 0, 0, 0.08);
-    border: 1px solid #f2f2f2;
-    padding: 20px;
-    opacity: 0;
-    visibility: hidden;
-    transform: translateY(10px);
-    transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s;
-    pointer-events: none;
     z-index: 1000;
+    top: calc(100% + 8px);
+    right: 0;
+    border: 1px solid #ececec;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 16px 40px rgba(1, 37, 97, .1);
+    display: none; /* A hidden box would still widen the page near its edges. */
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity .18s, transform .18s, display .18s allow-discrete;
 }
 
-.main-header-menu>ul>li.has-tno-megamenu:hover .tno-megamenu-dropdown {
+.main-header-menu li.is-open > .sub-menu,
+.main-header-menu li.is-open > .tno-megamenu-dropdown,
+.main-header-menu:not(.is-ready) li:is(:hover, :focus-within) > :is(.sub-menu, .tno-megamenu-dropdown) {
+    display: block;
     opacity: 1;
-    visibility: visible;
-    transform: translateY(0);
-    pointer-events: auto;
+    transform: none;
+
+    @starting-style {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+}
+
+/* Keeps the pointer inside the item while it crosses the gap to the panel. */
+.main-header-menu > ul > li > :is(.sub-menu, .tno-megamenu-dropdown)::before {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 100%;
+    left: 0;
+    height: 10px;
+}
+
+/* ---- Simple dropdown ---- */
+.main-header-menu .sub-menu {
+    width: max-content;
+    min-width: 232px;
+    max-width: 320px;
+    padding: 8px;
+}
+
+.main-header-menu .sub-menu li {
+    position: relative;
+}
+
+.main-header-menu .sub-menu a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 6px 12px;
+    border-radius: 10px;
+    color: #212121;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 24px;
+    transition: background-color .15s, color .15s;
+}
+
+.main-header-menu .sub-menu li:is(:hover, .is-open) > a {
+    background: #f3f5f8;
+    color: var(--tno-primary, #012561);
+}
+
+.main-header-menu .sub-menu li:is(.current-menu-item, .current-menu-ancestor) > a {
+    color: var(--tno-accent, #E81327);
+    font-weight: 700;
+}
+
+.tno-sub-icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 36px;
+    height: 36px;
+    overflow: hidden;
+    border-radius: 8px;
+    background: #f5f5f5;
+}
+
+.tno-sub-icon img {
+    width: 30px;
+    height: 30px;
+    object-fit: contain;
+    mix-blend-mode: multiply;
+}
+
+.tno-sub-text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.tno-sub-text small {
+    color: #707072;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 20px;
+}
+
+.tno-sub-arrow {
+    flex: none;
+    width: 6px;
+    height: 10px;
+    color: #707072;
+    transition: transform .18s;
+}
+
+.main-header-menu .sub-menu li.is-open > a > .tno-sub-arrow {
+    transform: translateX(-3px);
+}
+
+/* Third level opens beside its parent, or on the other side when there is no room. */
+.main-header-menu .sub-menu .sub-menu {
+    top: -9px;
+    right: calc(100% + 4px);
+}
+
+.main-header-menu .sub-menu .sub-menu::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 100%;
+    width: 14px;
+}
+
+.main-header-menu .sub-menu .sub-menu.is-flipped {
+    right: auto;
+    left: calc(100% + 4px);
+}
+
+.main-header-menu .sub-menu .sub-menu.is-flipped::before {
+    right: 100%;
+    left: auto;
+}
+
+/* ---- Mega menu ---- */
+.tno-megamenu-dropdown {
+    width: min(960px, 100vw - 40px);
+    overflow: clip;
+    overflow-clip-margin: 10px;
 }
 
 .tno-megamenu-inner {
     display: flex;
-    flex-direction: row;
-    gap: 24px;
-    height: 440px;
+    min-height: 320px;
+    max-height: min(480px, 100vh - 200px);
+    border-radius: 15px;
+    overflow: hidden;
 }
 
-/* ستون سمت راست (تب‌های دسته‌بندی به همراه عکس) */
 .tno-mm-tabs {
-    width: 220px;
-    flex-shrink: 0;
-    display: flex !important;
+    display: flex;
+    flex: none;
     flex-direction: column;
-    gap: 6px !important;
+    gap: 4px;
+    width: 248px;
     overflow-y: auto;
-    padding-left: 8px;
+    background: #f7f8fa;
+    scrollbar-width: thin;
 }
 
-.tno-mm-tabs::-webkit-scrollbar {
-    width: 4px;
+.main-header-menu .tno-mm-tabs {
+    padding: 12px;
 }
 
-.tno-mm-tabs::-webkit-scrollbar-thumb {
-    background: #e0e0e0;
-    border-radius: 4px;
-}
-
-.tno-mm-tab-item {
-    width: 100%;
-}
-
-.tno-mm-tab-item>a {
-    display: flex !important;
+.tno-mm-tab-item > a {
+    display: flex;
     align-items: center;
-    gap: 12px !important;
-    padding: 10px 14px;
-    border-radius: 12px;
+    gap: 10px;
+    min-height: 48px;
+    padding: 6px 12px;
+    border-radius: 10px;
+    color: #212121;
     font-size: 14px;
     font-weight: 500;
-    color: #212121;
-    background-color: transparent;
-    transition: background-color 0.2s ease, font-weight 0.2s ease;
+    line-height: 24px;
 }
 
-.tno-mm-tab-item.active>a,
-.tno-mm-tab-item:hover>a {
-    background-color: #F5F5F5;
+.tno-mm-tab-item.active > a {
+    background: #fff;
+    color: var(--tno-primary, #012561);
     font-weight: 700;
-    color: #131313;
+    box-shadow: 0 2px 8px rgba(1, 37, 97, .07);
 }
 
 .tno-mm-tab-icon {
-    width: 34px;
-    height: 34px;
-    flex-shrink: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 36px;
+    height: 36px;
 }
 
 .tno-mm-tab-icon img {
-    max-width: 100%;
-    max-height: 100%;
+    width: 36px;
+    height: 36px;
     object-fit: contain;
+    mix-blend-mode: multiply;
 }
 
-/* بخش سمت چپ (محتوای زیرمنوها) */
+.tno-mm-tab-title {
+    flex: 1;
+    min-width: 0;
+}
+
+.tno-mm-tab-arrow {
+    flex: none;
+    width: 6px;
+    height: 10px;
+    opacity: 0;
+}
+
+.tno-mm-tab-item.active .tno-mm-tab-arrow {
+    opacity: 1;
+}
+
 .tno-mm-panels-wrapper {
     flex: 1;
+    min-width: 0;
+    padding: 24px;
     overflow-y: auto;
-    padding-left: 16px;
-    direction: ltr;
-    /* برای قرارگیری اسکرول‌بار در سمت چپ باکس طبق عکس */
+    scrollbar-width: thin;
 }
 
 .tno-mm-panel {
-    direction: rtl;
-    /* بازگرداندن جهت متن محتوا به راست‌چین */
     display: none;
 }
 
 .tno-mm-panel.active {
     display: block;
-    animation: tnoMegaFade 0.2s ease-in-out;
+    animation: tnoMegaFade .2s;
 }
 
 @keyframes tnoMegaFade {
-    from {
-        opacity: 0;
-    }
-
-    to {
-        opacity: 1;
-    }
+    from { opacity: 0; }
 }
 
-/* استایل اسکرول‌بار سمت چپ مگامنو */
-.tno-mm-panels-wrapper::-webkit-scrollbar {
-    width: 5px;
+.tno-mm-arrow {
+    flex: none;
+    width: 6px;
+    height: 10px;
+    transition: transform .18s;
 }
 
-.tno-mm-panels-wrapper::-webkit-scrollbar-track {
-    background: #F5F5F5;
-    border-radius: 10px;
-}
-
-.tno-mm-panels-wrapper::-webkit-scrollbar-thumb {
-    background: #757575;
-    border-radius: 10px;
-}
-
-/* لینک "همه ی محصولات ..." در بالای پنل */
-.tno-mm-all-link {
-    display: inline-flex !important;
-    align-items: center;
-    gap: 8px !important;
-    font-size: 13px;
-    font-weight: 700;
-    color: var(--tno-primary, #012561) !important;
-    margin-bottom: 22px;
-    transition: color 0.2s ease;
-}
-
-.tno-mm-all-link .tno-mm-dot {
-    width: 5px;
-    height: 5px;
-    border-radius: 50%;
-    background-color: var(--tno-primary, #012561);
-    transition: background-color 0.2s ease;
-}
-
-.tno-mm-all-link:hover {
-    color: var(--tno-accent, #E81327) !important;
-}
-
-.tno-mm-all-link:hover .tno-mm-dot {
-    background-color: var(--tno-accent, #E81327);
-}
-
-/* چیدمان ۳ ستونی دسته‌ها */
-.tno-mm-columns {
-    column-count: 3;
-    column-gap: 32px;
-}
-
-.tno-mm-group {
-    break-inside: avoid;
-    page-break-inside: avoid;
-    margin-bottom: 24px;
-}
-
-/* عناوین دسته‌های میانی (سطح ۲ - مثل: برندهای مختلف گوشی موبایل) */
-.tno-mm-heading {
-    display: inline-flex !important;
-    align-items: center;
-    gap: 8px !important;
-    font-size: 14px;
-    font-weight: 500;
-    color: #131313 !important;
-    margin-bottom: 12px;
-    line-height: 1.6;
-    transition: color 0.15s ease;
-}
-
-.tno-mm-heading .tno-mm-dot {
-    width: 5px;
-    height: 5px;
-    border-radius: 50%;
-    background-color: #131313;
-    flex-shrink: 0;
-    transition: background-color 0.15s ease;
-}
-
-.tno-mm-heading svg {
-    margin-right: 2px;
-    transition: transform 0.2s ease;
-}
-
-/* راهنمای پیاده‌سازی ۱: در حالت هاور رنگ متن تبدیل به var(--tno-accent, #E81327) و فونت تبدیل به bold (700) بشه */
-.tno-mm-heading:hover {
-    color: var(--tno-accent, #E81327) !important;
-    font-weight: 700 !important;
-}
-
-.tno-mm-heading:hover .tno-mm-dot {
-    background-color: var(--tno-accent, #E81327);
-}
-
-.tno-mm-heading:hover svg {
+a:hover > .tno-mm-arrow {
     transform: translateX(-3px);
 }
 
-/* لیست زیرمنوها (سطح ۳ - مثل: گوشی اپل، گوشی نوکیا و...) */
-.tno-mm-sublist {
-    display: flex !important;
-    flex-direction: column;
-    gap: 8px !important;
-    padding-right: 13px;
+.tno-mm-all-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 20px;
+    color: var(--tno-primary, #012561);
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 28px;
 }
 
-.tno-mm-sublist li {
-    line-height: 1.8 !important;
+.tno-mm-columns {
+    columns: 3 170px;
+    column-gap: 24px;
 }
 
-.tno-mm-sublist li a {
-    display: inline-block !important;
+.tno-mm-group {
+    margin-bottom: 20px;
+    break-inside: avoid;
+}
+
+.tno-mm-heading {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #131313;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 28px;
+}
+
+.tno-mm-sublist a {
+    display: block;
+    padding: 4px 0;
+    color: #707072;
     font-size: 13px;
-    font-weight: 400;
-    color: #757575 !important;
-    transition: color 0.15s ease;
+    line-height: 24px;
 }
 
-/* راهنمای پیاده‌سازی ۲: در حالت هاور رنگ متن تبدیل به var(--tno-accent, #E81327) و فونت تبدیل به medium (500) بشه */
-.tno-mm-sublist li a:hover {
-    color: var(--tno-accent, #E81327) !important;
-    font-weight: 500 !important;
+.tno-mm-all-link:hover,
+.tno-mm-heading:hover,
+.tno-mm-sublist a:hover,
+.main-header-menu .tno-mm-panel a[aria-current] {
+    color: var(--tno-accent, #E81327);
 }
 
-/* ریسپانسیو تبلت */
-@media (max-width: 992px) {
-    .tno-megamenu-dropdown {
-        width: 100%;
+/* A tab without subcategories */
+.tno-mm-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 212px;
+    border-radius: 12px;
+    background: #f7f8fa;
+    text-align: center;
+}
+
+.tno-mm-card img {
+    width: 104px;
+    height: 104px;
+    margin-bottom: 12px;
+    object-fit: contain;
+    mix-blend-mode: multiply;
+}
+
+.tno-mm-card strong {
+    font-size: 16px;
+    font-weight: 800;
+    line-height: 32px;
+}
+
+.tno-mm-card > span:last-child {
+    color: #707072;
+    font-size: 13px;
+    line-height: 24px;
+}
+
+/* Items that do not fit move into "بیشتر"; there a mega menu is just a link. */
+.tno-menu-more .tno-megamenu-dropdown,
+.tno-menu-more .has-tno-megamenu > a > svg {
+    display: none;
+}
+
+.tno-menu-more .sub-menu .tno-menu-chevron {
+    margin-right: auto;
+    transform: rotate(90deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .main-header-menu *,
+    .tno-mobile-menu,
+    .tno-mobile-menu * {
+        transition-duration: .01s !important;
+        animation: none !important;
+    }
+}
+
+/* Small laptops and tablets: the header row has to share less space. */
+@media (min-width: 769px) and (max-width: 1320px) {
+    .c-header .c-header__container,
+    .container.tno-nav-bar {
+        padding-right: 20px;
+        padding-left: 20px;
+    }
+}
+
+@media (min-width: 769px) and (max-width: 992px) {
+    .c-header .c-header__logo-search,
+    .c-header .tno-search-wrap {
+        flex: 1 1 auto;
+        min-width: 0;
     }
 
-    .tno-mm-columns {
-        column-count: 2;
+    .c-header .c-header__logo,
+    .c-header__actions {
+        flex: none;
     }
 }
 
@@ -4037,7 +4162,7 @@ a.tno-taste-box-wrapper:hover,
 }
 
 .tno-hd-box {
-    background-color: var(--tno-hd-primary, #E81327);
+    background-color: var(--tno-hd-primary, var(--tno-accent, #E81327));
     color: var(--tno-hd-num, #ffffff);
     font-size: 13px;
     font-weight: 700;
@@ -4052,14 +4177,14 @@ a.tno-taste-box-wrapper:hover,
 }
 
 .tno-hd-label {
-    color: var(--tno-hd-primary, #E81327);
+    color: var(--tno-hd-primary, var(--tno-accent, #E81327));
     font-size: 10px;
     font-weight: 700;
     line-height: 1;
 }
 
 .tno-hd-sep {
-    color: var(--tno-hd-primary, #E81327);
+    color: var(--tno-hd-primary, var(--tno-accent, #E81327));
     font-weight: 800;
     font-size: 14px;
     line-height: 24px;
@@ -4086,17 +4211,13 @@ a.tno-taste-box-wrapper:hover,
 }
 
 .tno-header-deal__badge {
-    color: var(--tno-hd-primary, #E81327);
+    color: var(--tno-hd-primary, var(--tno-accent, #E81327));
     display: inline-flex;
     align-items: center;
     justify-content: center;
 }
 
 @media (max-width: 992px) {
-    .tno-nav-bar {
-        flex-wrap: wrap;
-    }
-
     .c-announcement__side--right {
         display: none;
     }
@@ -4823,9 +4944,9 @@ a.tno-taste-box-wrapper:hover,
 .tno-faq__list {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 16px;
     width: 100%;
-    max-width: 980px;
+    max-width: 1200px;
     margin: 0 auto;
     counter-reset: tno-faq-counter;
 }
@@ -4857,7 +4978,7 @@ a.tno-taste-box-wrapper:hover,
     align-items: center;
     justify-content: space-between;
     gap: 16px;
-    padding: 20px 24px;
+    padding: 14px 23px;
     border: 0;
     background: transparent;
     cursor: pointer;
@@ -4867,10 +4988,10 @@ a.tno-taste-box-wrapper:hover,
 
 .tno-faq__question {
     margin: 0;
-    color: #1A1A1A;
-    font-size: 14.5px;
+    color: #212121;
+    font-size: 16px;
     font-weight: 700;
-    line-height: 1.7;
+    line-height: 32px;
     display: flex;
     align-items: baseline;
     gap: 6px;
@@ -4934,16 +5055,16 @@ a.tno-taste-box-wrapper:hover,
 
 .tno-faq__answer-inner {
     overflow: hidden;
-    padding: 0 24px;
-    color: #6B7280;
-    font-size: 13.5px;
-    line-height: 1.95;
+    padding: 0 23px;
+    color: #707072;
+    font-size: 14px;
+    line-height: 32px;
     opacity: 0;
     transition: padding-bottom 0.26s ease, opacity 0.2s ease;
 }
 
 .tno-faq__item.is-open .tno-faq__answer-inner {
-    padding-bottom: 22px;
+    padding-bottom: 26px;
     opacity: 1;
 }
 
@@ -4985,15 +5106,26 @@ a.tno-taste-box-wrapper:hover,
     }
 
     .tno-faq__trigger {
-        padding: 16px 18px;
+        padding: 9px 15px;
+    }
+
+    .tno-faq__question {
+        font-size: 12px;
+        line-height: 28px;
+    }
+
+    .tno-faq__item.is-open .tno-faq__question {
+        font-size: 14px;
     }
 
     .tno-faq__answer-inner {
-        padding-inline: 18px;
+        padding-inline: 15px;
+        font-size: 12px;
+        line-height: 24px;
     }
 
     .tno-faq__item.is-open .tno-faq__answer-inner {
-        padding-bottom: 18px;
+        padding-bottom: 26px;
     }
 }
 
@@ -5228,7 +5360,7 @@ a.tno-taste-box-wrapper:hover,
 
 .tno-about-team-card__media {
     width: 100%;
-    height: 240px;
+    height: 221px;
     border-radius: 12px;
     overflow: hidden;
     background-color: #D4E2FF;
@@ -5442,30 +5574,46 @@ a.tno-taste-box-wrapper:hover,
 }
 
 /* ==========================================================================
-   TNO Widget: Contact Info 3-Cards (کارت‌های اطلاعات تماس)
+   TNO Widgets: contact page (کارت‌های تماس، بنر پشتیبانی، شبکه‌های اجتماعی)
+   Sizes follow the "contact us" frame of the design.
    ========================================================================== */
-.tno-contact-cards {
-    width: 100%;
+
+/* The design font has no Latin letters; this file completes it. */
+@font-face {
+    font-family: tno-latin;
+    font-weight: 400 900;
+    font-display: swap;
+    src: url(./assets/fonts/yekanbakh/webfonts/YekanBakhFa-Latin.woff2) format("woff2");
+    unicode-range: U+24-26, U+2C, U+3B, U+3F-5A, U+5E, U+60-7A, U+7E, U+2212;
+}
+
+.tno-page-intro,
+.tno-faq,
+.tno-contact-cards,
+.tno-support-banner,
+.tno-social-cards {
+    font-family: tno-latin, "Yekan Bakh", yekanbakh, sans-serif;
+}
+
+/* Dotted panel: add this class to any container (پیشرفته ← کلاس‌های CSS). */
+.tno-dots-bg {
+    background-color: #f5f6f8;
+    background-image: radial-gradient(#dfe3ea 1px, transparent 1px);
+    background-size: 12px 12px;
 }
 
 .tno-contact-cards__grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 22px;
+    gap: 32px;
 }
 
 .tno-contact-card {
-    background-color: #FFFFFF;
-    border-radius: 16px;
-    padding: 24px 24px 20px;
     display: flex;
     flex-direction: column;
-    box-shadow: 0 4px 20px rgba(15, 23, 42, 0.03);
-    transition: box-shadow 0.25s ease, transform 0.25s ease;
-}
-
-.tno-contact-card:hover {
-    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+    padding: 24px;
+    border-radius: 16px;
+    background-color: #fff;
 }
 
 .tno-contact-card__top {
@@ -5473,220 +5621,263 @@ a.tno-taste-box-wrapper:hover,
     align-items: flex-start;
     justify-content: space-between;
     gap: 12px;
-    margin-bottom: 18px;
+    margin-bottom: 16px;
 }
 
 .tno-contact-card__icon {
-    width: 52px;
-    height: 52px;
-    border-radius: 50%;
-    background-color: #F5F6F8;
-    color: #1F2937;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 20px;
-    flex-shrink: 0;
-    transition: background-color 0.25s ease, color 0.25s ease;
+    flex: none;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background-color: #f5f6f8;
+    color: #212121;
+    font-size: 24px;
+    transition: background-color .2s, color .2s;
 }
 
 .tno-contact-card__icon svg {
-    width: 20px;
-    height: 20px;
+    width: 24px;
+    height: 24px;
     fill: currentColor;
-    transition: fill 0.25s ease, color 0.25s ease;
 }
 
 .tno-contact-card:hover .tno-contact-card__icon {
-    background-color: var(--tno-primary, #03255C);
-    color: #FFFFFF;
+    background-color: var(--tno-primary, #012561);
+    color: #fff;
 }
 
 .tno-contact-card__action {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 6px 12px;
+    gap: 4px;
+    height: 32px;
+    padding: 0 12px 0 11px;
     border-radius: 8px;
-    background-color: #EFF6FF;
-    color: #1F2937;
-    font-size: 12px;
-    font-weight: 600;
+    background-color: #eff6ff;
+    color: #212121;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 28px;
     text-decoration: none;
-    transition: background-color 0.2s ease;
+    transition: background-color .2s;
 }
 
 .tno-contact-card__action:hover {
-    background-color: #DBEAFE;
+    background-color: #dbeafe;
 }
 
 .tno-contact-card__action-icon {
     display: inline-flex;
     align-items: center;
-    color: #10B981;
-    font-size: 13px;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    color: #10b981;
+    font-size: 20px;
 }
 
 .tno-contact-card__action-icon svg {
-    width: 14px;
-    height: 14px;
+    width: 20px;
+    height: 20px;
     fill: currentColor;
 }
 
 .tno-contact-card__title {
-    margin: 0 0 10px;
-    font-size: 13px;
+    margin: 0 0 8px;
+    color: #707072;
+    font-size: 16px;
     font-weight: 500;
-    color: #4B5563;
+    line-height: 32px;
 }
 
 .tno-contact-card__value-wrap {
     display: flex;
     flex-wrap: wrap;
-    align-items: baseline;
-    gap: 5px;
-    font-size: 14px;
-    line-height: 1.7;
+    align-items: center;
+    gap: 0 5px;
+    min-height: 40px;
+    font-size: 16px;
+    line-height: 32px;
 }
 
 .tno-contact-card__prefix {
-    color: #6B7280;
     font-weight: 500;
 }
 
 .tno-contact-card__value {
-    color: #1F2937;
+    color: #212121;
     font-weight: 700;
     text-decoration: none;
 }
 
 .tno-contact-card__value-accent {
-    color: #10B981;
+    color: #10b981;
     font-weight: 700;
 }
 
-.tno-contact-card__divider {
-    border: 0;
-    border-top: 1px dashed #E5E7EB;
-    margin: 22px 0 16px;
+/* A number with an accent part is the large phone line of the design. */
+.tno-contact-card__value-wrap:has(.tno-contact-card__value-accent) {
+    font-size: 20px;
+    line-height: 40px;
+}
+
+.tno-contact-card .tno-contact-card__divider { /* Elementor resets the margin of every hr. */
     width: 100%;
+    margin: 40px 0 16px;
+    border: 0;
+    border-top: 1px dashed #dcdcdc;
 }
 
 .tno-contact-card__footer {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
     margin-top: auto;
 }
 
 .tno-contact-card__dot {
-    width: 7px;
-    height: 7px;
+    flex: none;
+    width: 8px;
+    height: 8px;
     border-radius: 50%;
-    flex-shrink: 0;
 }
 
 .tno-contact-card__footer-text {
-    font-size: 12px;
-    color: #9CA3AF;
-    line-height: 1.6;
+    color: #707072;
+    font-size: 14px;
+    line-height: 28px;
 }
 
 @media (max-width: 1024px) {
     .tno-contact-cards__grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
     }
+}
+
+/* Ready pictures always stand on the bottom edge, whatever the card width is. */
+.tno-social-card__media.is-preset {
+    align-items: flex-end;
 }
 
 @media (max-width: 767px) {
     .tno-contact-cards__grid {
         grid-template-columns: 1fr;
     }
+
+    .tno-contact-cards.is-mobile-reverse .tno-contact-cards__grid {
+        display: flex;
+        flex-direction: column-reverse;
+    }
+
+    /* Icon and title share one line. */
+    .tno-contact-card {
+        display: grid;
+        grid-template-columns: 48px minmax(0, 1fr) auto;
+        gap: 0 8px;
+        align-items: center;
+        padding: 16px;
+    }
+
+    .tno-contact-card__top {
+        display: contents;
+    }
+
+    .tno-contact-card__icon {
+        width: 48px;
+        height: 48px;
+    }
+
+    .tno-contact-card__title {
+        grid-column: 2;
+        grid-row: 1;
+        margin: 0;
+        color: #212121;
+    }
+
+    .tno-contact-card__action {
+        grid-column: 3;
+        grid-row: 1;
+    }
+
+    .tno-contact-card__value-wrap,
+    .tno-contact-card__divider,
+    .tno-contact-card__footer {
+        grid-column: 1 / -1;
+    }
+
+    .tno-contact-card__value-wrap {
+        min-height: 0;
+        margin-top: 16px;
+    }
+
+    .tno-contact-card .tno-contact-card__divider {
+        margin: 32px 0 15px;
+    }
 }
 
-/* ==========================================================================
-   TNO Widget: Support CTA Banner (بنر پشتیبانی بدون معطلی)
-   ========================================================================== */
+/* ---- Support banner ---- */
 .tno-support-banner {
-    width: 100%;
-    background-color: var(--tno-primary, #002460);
-    border-radius: 16px;
-    padding: 26px 34px;
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 24px;
+    width: 100%;
+    min-height: 140px;
+    padding: 23px 40px;
     overflow: hidden;
-    position: relative;
+    border-radius: 16px;
+    background-color: var(--tno-primary, #012561);
 }
 
 .tno-support-banner__content {
     display: flex;
     align-items: center;
-    gap: 28px;
+    gap: 16px;
     min-width: 0;
 }
 
 .tno-support-banner__icon-wrap {
+    --ring: 94px;
     position: relative;
-    width: 58px;
-    height: 58px;
-    flex-shrink: 0;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: var(--ring);
+    height: var(--ring);
 }
 
 .tno-support-banner__ring {
     position: absolute;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
+    border: 1px solid rgba(255, 255, 255, .3);
     border-radius: 50%;
-    border: 1px solid rgba(255, 255, 255, 0.14);
     pointer-events: none;
 }
 
-.tno-support-banner__ring--1 {
-    width: 76px;
-    height: 76px;
-    border-color: rgba(255, 255, 255, 0.16);
-}
-
-.tno-support-banner__ring--2 {
-    width: 96px;
-    height: 96px;
-    border-color: rgba(255, 255, 255, 0.09);
-}
-
-.tno-support-banner__ring--3 {
-    width: 118px;
-    height: 118px;
-    border-color: rgba(255, 255, 255, 0.045);
-}
+.tno-support-banner__ring--1 { inset: 16.5%; }
+.tno-support-banner__ring--2 { inset: 8.5%; border-color: rgba(255, 255, 255, .2); }
+.tno-support-banner__ring--3 { inset: 0; border-color: rgba(255, 255, 255, .1); }
 
 .tno-support-banner__icon-circle {
     position: relative;
-    z-index: 2;
-    width: 58px;
-    height: 58px;
+    display: grid;
+    place-items: center;
+    width: 53.2%;
+    height: 53.2%;
     border-radius: 50%;
-    background-color: #FFFFFF;
-    color: var(--tno-primary, #002460);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 22px;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
-}
-
-.tno-support-banner__icon-circle i {
+    background-color: #fff;
+    color: var(--tno-primary, #012561);
+    font-size: 25px;
     line-height: 1;
 }
 
 .tno-support-banner__icon-circle svg {
-    width: 24px;
-    height: 24px;
+    width: 1em;
+    height: 1em;
 }
 
 .tno-support-banner__texts {
@@ -5694,45 +5885,49 @@ a.tno-taste-box-wrapper:hover,
 }
 
 .tno-support-banner__title {
-    margin: 0 0 8px;
-    font-size: 15px;
+    margin: 0;
+    color: #fff;
+    font-size: 16px;
     font-weight: 700;
-    color: #FFFFFF;
-    line-height: 1.5;
+    line-height: 32px;
 }
 
 .tno-support-banner__desc {
+    max-width: 518px;
     margin: 0;
-    max-width: 520px;
-    font-size: 12.5px;
-    line-height: 1.9;
-    color: rgba(255, 255, 255, 0.82);
+    color: rgba(255, 255, 255, .82);
+    font-size: 14px;
+    line-height: 28px;
 }
 
 .tno-support-banner__btn {
-    flex-shrink: 0;
     display: inline-flex;
+    flex: none;
     align-items: center;
     justify-content: center;
-    gap: 10px;
-    padding: 13px 26px;
+    gap: 12px;
+    height: 48px;
+    padding: 0 16px;
     border-radius: 999px;
-    background-color: #FFFFFF;
-    color: #1F2937;
-    font-size: 13px;
-    font-weight: 600;
+    background-color: #fff;
+    color: #212121;
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 32px;
     text-decoration: none;
     white-space: nowrap;
-    transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+    transition: background-color .2s, color .2s;
 }
 
 .tno-support-banner__btn:hover {
-    background-color: #F3F4F6;
-    color: #111827;
+    background-color: #f3f5f8;
 }
 
 .tno-support-banner__arrow {
-    transition: transform 0.2s ease;
+    width: 24px;
+    height: 24px;
+    stroke-width: 1.5;
+    transition: transform .2s;
 }
 
 .tno-support-banner__btn:hover .tno-support-banner__arrow {
@@ -5741,70 +5936,88 @@ a.tno-taste-box-wrapper:hover,
 
 @media (max-width: 767px) {
     .tno-support-banner {
-        flex-direction: column;
-        align-items: flex-start;
-        padding: 22px 20px;
+        display: grid;
+        gap: 16px;
+        padding: 16px;
     }
 
     .tno-support-banner__content {
-        gap: 16px;
         align-items: flex-start;
+        gap: 8px;
+    }
+
+    .tno-support-banner__icon-wrap {
+        --ring: 64px;
+    }
+
+    .tno-support-banner__icon-circle {
+        font-size: 17px;
+    }
+
+    .tno-support-banner__title {
+        font-size: 14px;
+        line-height: 28px;
+    }
+
+    .tno-support-banner__desc {
+        font-size: 12px;
+        line-height: 24px;
     }
 
     .tno-support-banner__btn {
-        width: 100%;
+        width: auto;
+        height: 40px;
+        margin-right: 72px;
+        font-size: 14px;
+        line-height: 28px;
+    }
+
+    .tno-support-banner__arrow {
+        width: 20px;
+        height: 20px;
     }
 }
 
-/* ==========================================================================
-   TNO Widget: Social Media Cards (کارت‌های شبکه‌های اجتماعی)
-   ========================================================================== */
-.tno-social-cards {
-    width: 100%;
-}
-
+/* ---- Social cards ---- */
 .tno-social-cards__grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 24px;
+    gap: 48px;
 }
 
 .tno-social-card {
     display: flex;
     flex-direction: column;
-    text-decoration: none;
     color: inherit;
+    text-decoration: none;
 }
 
 .tno-social-card__media {
-    height: 220px;
-    border-radius: 16px;
-    background-color: #F8F9FA;
-    padding: 20px 22px 0;
-    overflow: hidden;
     display: flex;
-    align-items: flex-end;
+    align-items: flex-start;
     justify-content: center;
+    height: 222px;
+    overflow: hidden;
+    border-radius: 16px;
+    background-color: #f5f6f8;
 }
 
 .tno-social-card__media.has-dots {
-    background-image: radial-gradient(#E5E7EB 1px, transparent 1px);
+    background-image: radial-gradient(#dfe3ea 1px, transparent 1px);
     background-size: 12px 12px;
 }
 
 .tno-social-card__img {
-    max-width: 100%;
-    max-height: 100%;
-    width: auto;
-    height: auto;
-    object-fit: contain;
-    object-position: bottom center;
     display: block;
-    transition: transform 0.3s ease;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center bottom;
+    transition: transform .3s;
 }
 
 .tno-social-card:hover .tno-social-card__img {
-    transform: translateY(-4px) scale(1.02);
+    transform: translateY(-4px);
 }
 
 .tno-social-card__body {
@@ -5812,7 +6025,7 @@ a.tno-taste-box-wrapper:hover,
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    padding: 14px 4px 0;
+    padding-top: 16px;
 }
 
 .tno-social-card__info {
@@ -5823,41 +6036,87 @@ a.tno-taste-box-wrapper:hover,
     display: flex;
     align-items: center;
     gap: 8px;
-    margin-bottom: 6px;
 }
 
 .tno-social-card__dot {
+    flex: none;
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    flex-shrink: 0;
 }
 
 .tno-social-card__title {
     margin: 0;
-    font-size: 14.5px;
+    color: #212121;
+    font-size: 16px;
     font-weight: 700;
-    color: #1F2937;
+    line-height: 32px;
 }
 
 .tno-social-card__desc {
     margin: 0;
-    font-size: 12.5px;
-    color: #6B7280;
-    line-height: 1.7;
+    color: #707072;
+    font-size: 14px;
+    line-height: 26px;
 }
 
 .tno-social-card__arrow {
-    flex-shrink: 0;
-    color: #374151;
-    display: inline-flex;
-    align-items: center;
-    transition: transform 0.2s ease, color 0.2s ease;
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #f5f6f8;
+    color: #212121;
+    transition: background-color .2s, color .2s;
 }
 
 .tno-social-card:hover .tno-social-card__arrow {
-    transform: translateX(-4px);
-    color: #111827;
+    background: var(--tno-primary, #012561);
+    color: #fff;
+}
+
+@media (max-width: 1024px) {
+    .tno-social-cards__grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 24px;
+    }
+}
+
+@media (max-width: 767px) {
+    .tno-social-cards__grid {
+        grid-template-columns: 1fr;
+    }
+
+    .tno-social-cards.is-mobile-scroll .tno-social-cards__grid {
+        display: flex;
+        overflow-x: auto;
+        margin: 0 -20px;
+        padding: 0 20px;
+        scroll-padding: 0 20px;
+        scroll-snap-type: x proximity;
+        scrollbar-width: none;
+    }
+
+    .tno-social-cards.is-mobile-scroll .tno-social-card {
+        flex: 0 0 274px;
+        scroll-snap-align: start;
+    }
+
+    .is-mobile-scroll .tno-social-card__media {
+        height: 178px;
+    }
+
+    .tno-social-card__title {
+        font-size: 14px;
+        line-height: 28px;
+    }
+
+    .tno-social-card__desc {
+        font-size: 12px;
+        line-height: 24px;
+    }
 }
 
 .tno-title-dot {
@@ -6344,30 +6603,33 @@ a.tno-taste-box-wrapper:hover,
         top: 0;
         right: 0;
         bottom: 0;
-        width: min(84vw, 320px);
-        padding: 18px 16px;
-        background: #fff;
-        box-shadow: -6px 0 30px rgba(6, 20, 45, .14);
-        transform: translateX(105%);
-        transition: transform .25s ease;
-        overflow-y: auto;
         display: flex;
         flex-direction: column;
-        gap: 14px;
+        width: min(86vw, 340px);
+        background: #fff;
+        visibility: hidden;
+        transform: translateX(100%);
+        transition: transform .28s cubic-bezier(.2, .7, .3, 1), visibility 0s .28s;
+    }
+
+    body.tno-menu-open {
+        overflow: hidden;
     }
 
     body.tno-menu-open .tno-mobile-menu {
-        transform: translateX(0);
+        visibility: visible;
+        transform: none;
+        transition-delay: 0s;
     }
 
     .tno-mobile-menu__overlay {
         position: fixed;
         z-index: 100000;
         inset: 0;
-        background: rgba(8, 18, 38, .45);
+        background: rgba(8, 18, 38, .5);
         opacity: 0;
         visibility: hidden;
-        transition: opacity .25s ease, visibility .25s ease;
+        transition: opacity .25s, visibility .25s;
     }
 
     body.tno-menu-open .tno-mobile-menu__overlay {
@@ -6379,65 +6641,208 @@ a.tno-taste-box-wrapper:hover,
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding-bottom: 12px;
-        border-bottom: 1px solid #F1F1F3;
+        flex: none;
+        height: 64px;
+        padding: 0 20px 0 10px;
     }
 
     .tno-mobile-menu__title {
-        font-size: 15px;
+        font-size: 18px;
         font-weight: 800;
-        color: #1B1F2A;
     }
 
-    .tno-mobile-menu__close {
-        width: 32px;
-        height: 32px;
-        border-radius: 10px;
-        background: #F5F6F8;
-        color: #4b5160;
-        font-size: 20px;
-        line-height: 1;
+    .tno-mobile-menu__close,
+    .tno-dm-toggle {
+        display: grid;
+        place-items: center;
+        flex: none;
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        border: 0;
+        border-radius: 12px;
+        background: none;
+        color: #212121;
     }
 
-    .tno-mobile-menu .tno-mobile-menu__list,
-    .tno-mobile-menu__nav ul {
+    .tno-mobile-menu__user {
         display: flex;
+        align-items: center;
+        flex: none;
+        gap: 12px;
+        margin: 0 16px 8px;
+        padding: 12px;
+        border-radius: 16px;
+        background: #f3f5f8;
+    }
+
+    .tno-mobile-menu__avatar {
+        display: grid;
+        place-items: center;
+        flex: none;
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        background: #fff;
+    }
+
+    .tno-mobile-menu__user-text {
+        display: flex;
+        flex: 1;
         flex-direction: column;
-        gap: 2px;
+        min-width: 0;
+    }
+
+    .tno-mobile-menu__user-text strong {
+        overflow: hidden;
+        font-size: 14px;
+        font-weight: 700;
+        line-height: 24px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .tno-mobile-menu__user-text small {
+        color: #707072;
+        font-size: 12px;
+        line-height: 20px;
+    }
+
+    .tno-mobile-menu__arrow {
+        flex: none;
+        margin-left: 4px;
+    }
+
+    .tno-mobile-menu__nav {
+        flex: 1;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding: 0 16px 16px;
+    }
+
+    .tno-mobile-menu__nav ul {
         margin: 0;
         padding: 0;
     }
 
-    .tno-mobile-menu__nav li a {
-        display: block;
-        padding: 12px 6px;
-        border-radius: 10px;
-        font-size: 13.5px;
-        font-weight: 600;
-        color: #23283a;
+    .tno-mobile-menu__list > li + li {
+        border-top: 1px solid #f3f3f3;
     }
 
-    .tno-mobile-menu__nav li a:active {
-        background: #F5F6F8;
+    .tno-dm-row {
+        display: flex;
+        align-items: center;
+    }
+
+    .tno-dm-row > a {
+        display: flex;
+        align-items: center;
+        flex: 1;
+        gap: 10px;
+        min-width: 0;
+        min-height: 52px;
+        padding: 6px 4px;
+        font-size: 15px;
+        font-weight: 600;
+        line-height: 28px;
+    }
+
+    .tno-mobile-menu__nav li:is(.current-menu-item, .current-menu-ancestor) > .tno-dm-row > a {
+        color: var(--tno-accent, #E81327);
+        font-weight: 800;
+    }
+
+    .tno-dm-chevron {
+        transition: transform .22s;
+    }
+
+    .tno-mobile-menu__nav li.is-open > .tno-dm-row .tno-dm-chevron {
+        transform: rotate(180deg);
+    }
+
+    .tno-dm-icon {
+        flex: none;
+    }
+
+    .tno-dm-icon img {
+        width: 32px;
+        height: 32px;
+        object-fit: contain;
+        mix-blend-mode: multiply;
+    }
+
+    .tno-dm-sub {
+        display: grid;
+        grid-template-rows: 0fr;
+        visibility: hidden;
+        transition: grid-template-rows .22s, visibility 0s .22s;
+    }
+
+    .tno-mobile-menu__nav li.is-open > .tno-dm-sub {
+        grid-template-rows: 1fr;
+        visibility: visible;
+        transition-delay: 0s;
+    }
+
+    .tno-dm-sub > ul {
+        min-height: 0;
+        overflow: hidden;
+        border-radius: 12px;
+        background: #f7f8fa;
+    }
+
+    .tno-dm-sub > ul > li {
+        padding: 0 12px 0 0;
+    }
+
+    .tno-mobile-menu__list > li.is-open > .tno-dm-sub {
+        margin-bottom: 12px;
+    }
+
+    .tno-dm-sub .tno-dm-row > a {
+        min-height: 46px;
+        font-size: 14px;
+        font-weight: 500;
+    }
+
+    /* Third level: a line instead of another box */
+    .tno-dm-sub .tno-dm-sub > ul {
+        margin-right: 4px;
+        border-right: 2px solid #e3e7ee;
+        border-radius: 0;
+    }
+
+    .tno-dm-sub .tno-dm-sub .tno-dm-row > a {
+        min-height: 44px;
+        color: #57585c;
+        font-size: 13px;
     }
 
     .tno-mobile-menu__foot {
         display: flex;
-        gap: 8px;
-        margin-top: auto;
-        padding-top: 12px;
-        border-top: 1px solid #F1F1F3;
+        flex: none;
+        gap: 10px;
+        padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+        border-top: 1px solid #ececec;
     }
 
     .tno-mobile-menu__link {
+        display: flex;
+        align-items: center;
+        justify-content: center;
         flex: 1 1 0;
-        padding: 10px 8px;
-        border-radius: 12px;
-        background: #F5F6F8;
-        font-size: 12px;
+        gap: 8px;
+        height: 48px;
+        border: 1px solid #ececec;
+        border-radius: 999px;
+        font-size: 14px;
         font-weight: 600;
-        text-align: center;
-        color: #23283a;
+    }
+
+    .tno-mobile-menu__link--primary {
+        border-color: var(--tno-primary, #012561);
+        background: var(--tno-primary, #012561);
+        color: #fff;
     }
 
     /* ---------- stories / category circles ---------- */
@@ -7150,41 +7555,6 @@ a.tno-taste-box-wrapper:hover,
         font-weight: 700;
     }
 
-    /* ---------- support banner ---------- */
-    .tno-support-banner {
-        margin: 18px 16px;
-        padding: 18px 16px;
-        gap: 14px;
-        border-radius: 16px;
-        flex-direction: column;
-        align-items: stretch;
-    }
-
-    .tno-support-banner__content {
-        gap: 12px;
-        align-items: center;
-    }
-
-    .tno-support-banner__title {
-        font-size: 13px;
-        line-height: 1.8;
-    }
-
-    .tno-support-banner__desc {
-        font-size: 10.5px;
-        line-height: 1.9;
-        max-width: 100%;
-    }
-
-    .tno-support-banner__btn {
-        width: 100%;
-        justify-content: center;
-        height: 40px;
-        border-radius: 999px;
-        font-size: 12px;
-        white-space: normal;
-    }
-
     /* ---------- taste box ---------- */
     .tno-taste-box-wrapper {
         margin: 0 16px;
@@ -7623,28 +7993,6 @@ a.tno-taste-box-wrapper:hover,
         bottom: 2px;
     }
 
-    /* support banner: keep the decorative rings inside the card */
-    .tno-support-banner__icon-wrap {
-        width: 54px;
-        height: 54px;
-        flex: 0 0 54px;
-    }
-
-    .tno-support-banner__ring--1,
-    .tno-support-banner__ring--2,
-    .tno-support-banner__ring--3 {
-        display: none;
-    }
-
-    .tno-support-banner__icon-circle {
-        width: 54px;
-        height: 54px;
-    }
-
-    .tno-support-banner__content {
-        width: 100%;
-    }
-
     /* brands: white tiles with a hairline border, like the design */
     .tno-carousel-slide {
         background: #fff;
@@ -7688,23 +8036,6 @@ a.tno-taste-box-wrapper:hover,
     /* the floating hover card is a desktop interaction */
     .tno-tb-pop {
         display: none;
-    }
-
-    /* support banner: smaller leading icon, no overflow over the card edge */
-    .tno-support-banner__content {
-        gap: 10px;
-    }
-
-    .tno-support-banner__icon-wrap,
-    .tno-support-banner__icon-circle {
-        width: 46px;
-        height: 46px;
-        flex: 0 0 46px;
-    }
-
-    .tno-support-banner__icon-circle img {
-        max-width: 38px;
-        max-height: 38px;
     }
 
     .tf-footer__newsletter {
