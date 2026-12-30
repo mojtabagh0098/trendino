@@ -25,7 +25,7 @@ trait TNO_Ticker_Trait {
     }
 
     public function get_style_depends() {
-        return $this->is_editing() || $this->uses_ticker() ? [ 'tno-ticker' ] : [];
+        return $this->is_editing() ? [ 'swiper', 'tno-ticker' ] : ( $this->uses_ticker() ? [ 'tno-ticker' ] : [ 'swiper' ] );
     }
 
     private function is_editing(): bool {
@@ -242,7 +242,10 @@ trait TNO_Ticker_Trait {
         $price   = (float) ( $product->is_type( 'variable' ) ? $product->get_variation_price( 'min' ) : $product->get_price() );
         $off     = $product->is_in_stock() && $product->is_on_sale() && $regular > $price ? (int) round( ( 1 - $price / $regular ) * 100 ) : 0;
         ?>
-        <div class="prod-title"><a href="<?php echo esc_url( $product->get_permalink() ); ?>" draggable="false"><?php echo esc_html( $product->get_name() ); ?></a></div>
+        <div class="prod-title"><a href="<?php echo esc_url( $product->get_permalink() ); ?>" draggable="false"><?php
+            // کد مدل مثل KD-49X7500H در سطر نشکند.
+            echo preg_replace( '~(?<![&#\w-])[A-Za-z0-9]{1,12}(?:-[A-Za-z0-9]{1,12}){1,3}(?![\w;-])~', '<span style="white-space:nowrap">$0</span>', esc_html( $product->get_name() ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+        ?></a></div>
         <div class="<?php echo $off ? 'prod-price-row' : 'prod-price-row-simple'; ?>">
             <?php if ( $off && 'yes' === ( $settings['show_discount'] ?? 'yes' ) ) : ?>
                 <span class="prod-discount"><?php echo esc_html( tno_fa_num( $off ) ); ?>٪</span>
@@ -254,6 +257,9 @@ trait TNO_Ticker_Trait {
                 } elseif ( '' === (string) $product->get_price() ) {
                     echo '<ins>تماس بگیرید</ins>';
                 } elseif ( $product->is_type( 'variable' ) && $product->get_variation_price( 'min' ) !== $product->get_variation_price( 'max' ) ) {
+                    if ( $off && 'offer' === ( $settings['card_look'] ?? '' ) ) {
+                        echo '<del>' . wc_price( $product->get_variation_regular_price( 'min', true ) ) . '</del> '; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+                    }
                     echo '<ins><small>از</small> ' . wc_price( $product->get_variation_price( 'min', true ) ) . '</ins>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
                 } else {
                     echo $product->get_price_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped

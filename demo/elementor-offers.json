@@ -1,0 +1,162 @@
+{
+  "content": [
+    {
+      "id": "5a1f0e1",
+      "elType": "container",
+      "isInner": false,
+      "settings": {
+        "_title": "پیشنهاد شگفت‌انگیز",
+        "container_type": "flex",
+        "content_width": "boxed",
+        "boxed_width": {
+          "unit": "px",
+          "size": 1280,
+          "sizes": []
+        },
+        "flex_direction": "column",
+        "flex_gap": {
+          "unit": "px",
+          "size": 60,
+          "column": "60",
+          "row": "60",
+          "isLinked": true
+        },
+        "flex_gap_tablet": {
+          "unit": "px",
+          "size": 52,
+          "column": "52",
+          "row": "52",
+          "isLinked": true
+        },
+        "flex_gap_mobile": {
+          "unit": "px",
+          "size": 18,
+          "column": "18",
+          "row": "18",
+          "isLinked": true
+        },
+        "background_background": "classic",
+        "background_color": "#F7F7F7",
+        "padding": {
+          "unit": "px",
+          "top": "60",
+          "right": "0",
+          "bottom": "40",
+          "left": "0",
+          "isLinked": false
+        },
+        "padding_tablet": {
+          "unit": "px",
+          "top": "40",
+          "right": "20",
+          "bottom": "40",
+          "left": "20",
+          "isLinked": false
+        },
+        "padding_mobile": {
+          "unit": "px",
+          "top": "24",
+          "right": "0",
+          "bottom": "32",
+          "left": "0",
+          "isLinked": false
+        },
+        "margin": {
+          "unit": "px",
+          "top": "16",
+          "right": "0",
+          "bottom": "40",
+          "left": "0",
+          "isLinked": false
+        },
+        "margin_tablet": {
+          "unit": "px",
+          "top": "12",
+          "right": "0",
+          "bottom": "32",
+          "left": "0",
+          "isLinked": false
+        },
+        "margin_mobile": {
+          "unit": "px",
+          "top": "12",
+          "right": "0",
+          "bottom": "32",
+          "left": "0",
+          "isLinked": false
+        }
+      },
+      "elements": [
+        {
+          "id": "5a1f0e2",
+          "elType": "widget",
+          "widgetType": "tno_box_title",
+          "isInner": false,
+          "elements": [],
+          "settings": {
+            "layout": "center",
+            "title_text": "پیشنهاد شگفت انگیز ترندینو",
+            "title_tag": "h1",
+            "icon_type": "none",
+            "show_divider": "yes",
+            "show_offer_time": "yes",
+            "offer_end_time": "",
+            "show_see_all": "yes",
+            "see_all_text": "تا ۷۰٪ صرفه‌جویی کنید",
+            "see_all_arrow": "",
+            "see_all_link": {
+              "url": "",
+              "is_external": "",
+              "nofollow": "",
+              "custom_attributes": ""
+            },
+            "_padding_mobile": {
+              "unit": "px",
+              "top": "0",
+              "right": "20",
+              "bottom": "0",
+              "left": "20",
+              "isLinked": false
+            }
+          }
+        },
+        {
+          "id": "5a1f0e3",
+          "elType": "widget",
+          "widgetType": "tno_flash_deal",
+          "isInner": false,
+          "elements": [],
+          "settings": {
+            "q_source": "filter",
+            "q_on_sale": "yes",
+            "q_order": "newest",
+            "posts_per_page": 10,
+            "show_label": "yes",
+            "show_discount": "yes",
+            "enable_carousel": "yes",
+            "slider_animation": "classic",
+            "slides_to_show": 5,
+            "slides_to_show_tablet": 3,
+            "slides_to_show_mobile": 1.7,
+            "cards_gap": 24,
+            "cards_gap_tablet": 16,
+            "cards_gap_mobile": 14,
+            "mobile_edge": "yes",
+            "card_look": "offer",
+            "autoplay": "yes",
+            "loop": "yes",
+            "show_arrows": "yes",
+            "show_dots": ""
+          }
+        }
+      ]
+    }
+  ],
+  "page_settings": {
+    "hide_title": "yes",
+    "template": "page-full-width.php"
+  },
+  "version": "0.4",
+  "title": "شگفت‌انگیز - ترندینو",
+  "type": "page"
+}

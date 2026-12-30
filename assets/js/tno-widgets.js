@@ -88,7 +88,12 @@ jQuery(window).on('elementor/frontend/init', function () {
 
         var countDownDate = new Date(endTime).getTime();
 
-        var x = setInterval(function () {
+        // در چیدمان «شمارنده در وسط» عددهای یک‌رقمی بدون صفر نوشته می‌شوند.
+        var plain = $countdown[0].hasAttribute('data-plain');
+        var two = function (number) { return !plain && number < 10 ? "0" + number : number; };
+
+        var x;
+        var tick = function () {
             var now = new Date().getTime();
             var distance = countDownDate - now;
 
@@ -103,11 +108,13 @@ jQuery(window).on('elementor/frontend/init', function () {
             var minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
             var seconds = Math.floor((distance % (1000 * 60)) / 1000);
 
-            $countdown.find('.days').text(days < 10 ? "0" + days : days);
-            $countdown.find('.hours').text(hours < 10 ? "0" + hours : hours);
-            $countdown.find('.minutes').text(minutes < 10 ? "0" + minutes : minutes);
-            $countdown.find('.seconds').text(seconds < 10 ? "0" + seconds : seconds);
-        }, 1000);
+            $countdown.find('.days').text(two(days));
+            $countdown.find('.hours').text(two(hours));
+            $countdown.find('.minutes').text(two(minutes));
+            $countdown.find('.seconds').text(two(seconds));
+        };
+        x = setInterval(tick, 1000);
+        tick();
     };
     elementorFrontend.hooks.addAction('frontend/element_ready/tno_box_title.default', TNO_Countdown);
 

@@ -31,7 +31,7 @@ class Elementor_TNO_Carousel_Widget extends \TNO_Widget_Base {
 	}
 
 	public function get_style_depends() {
-		return $this->is_editing() || $this->is_focus() ? [ 'tno-ticker' ] : [];
+		return $this->is_editing() ? [ 'swiper', 'tno-ticker' ] : ( $this->is_focus() ? [ 'tno-ticker' ] : [ 'swiper' ] );
 	}
 
 	private function is_editing(): bool {

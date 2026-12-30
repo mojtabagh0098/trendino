@@ -100,9 +100,34 @@ class Elementor_TNO_Flash_Deal_Widget extends \TNO_Widget_Base {
             [
                 'label' => 'تعداد نمایش در هر اسلاید',
                 'type' => \Elementor\Controls_Manager::NUMBER,
+                'min' => 1,
+                'max' => 8,
+                'step' => 0.1,
                 'default' => 5,
                 'tablet_default' => 3,
                 'mobile_default' => 2,
+                'condition' => [ 'enable_carousel' => 'yes', 'slider_animation' => 'classic' ],
+            ]
+        );
+
+        $this->add_responsive_control(
+            'cards_gap',
+            [
+                'label' => 'فاصله کارت‌ها (پیکسل)',
+                'type' => \Elementor\Controls_Manager::NUMBER,
+                'min' => 0,
+                'max' => 60,
+                'default' => 12,
+                'condition' => [ 'enable_carousel' => 'yes', 'slider_animation' => 'classic' ],
+            ]
+        );
+
+        $this->add_control(
+            'mobile_edge',
+            [
+                'label' => 'ادامه کارت‌ها تا لبه صفحه در موبایل',
+                'type' => \Elementor\Controls_Manager::SWITCHER,
+                'default' => '',
                 'condition' => [ 'enable_carousel' => 'yes', 'slider_animation' => 'classic' ],
             ]
         );
@@ -155,6 +180,20 @@ class Elementor_TNO_Flash_Deal_Widget extends \TNO_Widget_Base {
             [
                 'label' => 'استایل کارت محصول',
                 'tab' => \Elementor\Controls_Manager::TAB_STYLE,
+            ]
+        );
+
+        $this->add_control(
+            'card_look',
+            [
+                'label' => 'طرح کارت',
+                'type' => \Elementor\Controls_Manager::SELECT,
+                'default' => 'default',
+                'options' => [
+                    'default' => 'معمولی',
+                    'offer'   => 'صفحه شگفت‌انگیز (تصویر بزرگ‌تر در موبایل)',
+                ],
+                'condition' => [ 'slider_animation' => [ '', 'classic' ] ],
             ]
         );
 
@@ -274,13 +313,15 @@ class Elementor_TNO_Flash_Deal_Widget extends \TNO_Widget_Base {
         $slider_config = [];
         $look = [ 'class' => '', 'style' => '' ];
         if ($is_carousel) {
+            // فاصله هر دستگاه؛ اگر خالی باشد همان فاصله دسکتاپ
+            $gap = static fn( string $key ): int => (int) ( is_numeric( $settings[ $key ] ?? '' ) ? $settings[ $key ] : ( is_numeric( $settings['cards_gap'] ?? '' ) ? $settings['cards_gap'] : 12 ) );
             $slider_config = [
                 'slidesPerView' => (float) ( ( $settings['slides_to_show_mobile'] ?? 0 ) ?: 2 ),
-                'spaceBetween' => 12,
+                'spaceBetween' => $gap( 'cards_gap_mobile' ),
                 'loop' => 'yes' === $settings['loop'],
                 'breakpoints' => [
-                    768 => [ 'slidesPerView' => (float) ( ( $settings['slides_to_show_tablet'] ?? 0 ) ?: 3 ) ],
-                    1025 => [ 'slidesPerView' => (float) ( $settings['slides_to_show'] ?: 5 ) ],
+                    768 => [ 'slidesPerView' => (float) ( ( $settings['slides_to_show_tablet'] ?? 0 ) ?: 3 ), 'spaceBetween' => $gap( 'cards_gap_tablet' ) ],
+                    1025 => [ 'slidesPerView' => (float) ( $settings['slides_to_show'] ?: 5 ), 'spaceBetween' => $gap( 'cards_gap' ) ],
                 ]
             ];
             if ( 'yes' === $settings['autoplay'] ) {
@@ -292,9 +333,10 @@ class Elementor_TNO_Flash_Deal_Widget extends \TNO_Widget_Base {
                 $slider_config['spaceBetween'],
                 true
             );
+            $look['style'] .= sprintf( ';--gap-d:%dpx;--gap-t:%dpx;--gap-m:%dpx', $gap( 'cards_gap' ), $gap( 'cards_gap_tablet' ), $gap( 'cards_gap_mobile' ) );
         }
         ?>
-        <div class="tno-flash-deal-wrapper" id="<?php echo esc_attr($wrapper_id); ?>">
+        <div class="tno-flash-deal-wrapper<?php echo ( 'offer' === ( $settings['card_look'] ?? '' ) ? ' is-offer' : '' ) . ( $is_carousel && 'yes' === ( $settings['mobile_edge'] ?? '' ) ? ' is-edge' : '' ); ?>" id="<?php echo esc_attr($wrapper_id); ?>">
             <section class="<?php echo $is_carousel ? 'prod-scroll swiper tno-flash-swiper' . esc_attr( $look['class'] ) : 'prod-scroll'; ?>" 
                 <?php echo $look['style'] ? 'style="' . esc_attr( $look['style'] ) . '"' : ''; ?>
                 dir="<?php echo esc_attr($dir); ?>"
@@ -323,6 +365,9 @@ class Elementor_TNO_Flash_Deal_Widget extends \TNO_Widget_Base {
                                         <?php echo woocommerce_get_product_thumbnail( 'woocommerce_thumbnail', [ 'sizes' => '(max-width: 767px) 115px, 235px' ] ); ?>
                                     </a>
                                 </div>
+                                <?php if ( 'offer' === ( $settings['card_look'] ?? '' ) ) : ?>
+                                    <?php $this->render_ticker_info( $product, $settings ); ?>
+                                <?php else : ?>
                                 <div class="prod-title">
                                     <a href="<?php the_permalink(); ?>"><?php the_title(); ?></a>
                                 </div>
@@ -330,15 +375,16 @@ class Elementor_TNO_Flash_Deal_Widget extends \TNO_Widget_Base {
                                 <?php if ( $is_on_sale ) : ?>
                                     <div class="prod-price-row">
                                         <?php if ( 'yes' === $settings['show_discount'] ) : 
-                                            $regular_price = $product->get_regular_price();
-                                            $sale_price = $product->get_sale_price();
+                                            $is_variable   = $product->is_type( 'variable' );
+                                            $regular_price = (float) ( $is_variable ? $product->get_variation_regular_price( 'min' ) : $product->get_regular_price() );
+                                            $sale_price    = (float) ( $is_variable ? $product->get_variation_price( 'min' ) : $product->get_sale_price() );
                                             if ( $regular_price > 0 ) {
                                                 $percentage = round( ( ( $regular_price - $sale_price ) / $regular_price ) * 100 );
                                             } else {
                                                 $percentage = 0;
                                             }
                                         ?>
-                                            <span class="prod-discount"><?php echo $percentage; ?>%</span>
+                                            <?php if ( $percentage > 0 ) : ?><span class="prod-discount"><?php echo (int) $percentage; ?>%</span><?php endif; ?>
                                         <?php endif; ?>
                                         <span class="prod-price"><?php echo $product->get_price_html(); ?></span>
                                     </div>
@@ -346,6 +392,7 @@ class Elementor_TNO_Flash_Deal_Widget extends \TNO_Widget_Base {
                                     <div class="prod-price-row-simple">
                                         <span class="prod-price"><?php echo $product->get_price_html(); ?></span>
                                     </div>
+                                <?php endif; ?>
                                 <?php endif; ?>
                             </div>
                         </div>

@@ -8266,6 +8266,81 @@ a:hover > .tno-mm-arrow {
 }
 
 /* ==========================================================================
+   AMAZING OFFERS PAGE (Figma 602:17680 / 602:17938)
+   Title widget with the countdown in the middle, and the taller product card.
+   ========================================================================== */
+.products-carousel-widget.is-center { gap: 16px; }
+.is-center .tno-offer-side { display: flex; flex: 1 1 0; align-items: center; gap: 35px; min-width: 0; }
+.is-center .widget-title { position: relative; top: 5px; margin: 0; color: #212121; font-family: 'Yekan Bakh', sans-serif; font-size: 24px; font-weight: 800; line-height: 32px; white-space: nowrap; }
+.is-center .divider { height: 1px; background: linear-gradient(to left, transparent, #dedede); }
+.is-center .divider--end { background: linear-gradient(to right, transparent, #dedede); }
+.is-center .offer-time-widget { flex: none; }
+.is-center .see-all { position: relative; top: 5px; flex: none; color: #212121; font-family: 'Yekan Bakh', sans-serif; font-size: 14px; font-weight: 500; line-height: 32px; }
+.is-center .off-timer { align-items: center; gap: 4.2px; height: 32px; color: #131313; font-size: 16px; line-height: 32px; }
+.is-center .off-timer .timer-box { position: relative; width: 32px; height: 32px; border-radius: 6px; }
+.is-center .off-timer .timer-box .value { position: relative; top: 2px; font-size: 20px; font-weight: 500; line-height: 32px; }
+.is-center .off-timer .timer-box .label { position: absolute; top: 100%; margin-top: 5px; color: var(--tno-accent, #E81327); font-family: 'Yekan Bakh', sans-serif; font-size: 14px; font-weight: 700; line-height: 18px; white-space: nowrap; }
+.is-center .off-timer .expired { font-size: 14px; white-space: nowrap; }
+
+.tno-flash-swiper.tno-rows { --col-gap: var(--gap-d) !important; }
+.is-offer .prod-scroll { padding: 0; }
+.tno-flash-deal-wrapper.is-offer .prod-card { gap: 0; font-family: 'Yekan Bakh', sans-serif; padding: 11px 11px 17px; border: 1px solid #ECECEC; border-radius: 12px; }
+.tno-flash-deal-wrapper.is-offer .tno-product-label-list { top: 11px; right: 11px; z-index: 2; }
+.tno-flash-deal-wrapper.is-offer .prod-thumb { height: 160px; min-height: 0; margin: 0 0 11px; }
+.tno-flash-deal-wrapper.is-offer .prod-thumb img { width: auto; height: auto; max-width: 100%; max-height: 160px; object-fit: contain; }
+.tno-flash-deal-wrapper.is-offer .prod-title { min-height: 64px; margin: 0; color: #212121; font-size: 16px; font-weight: 700; line-height: 32px; text-align: right; }
+.tno-flash-deal-wrapper.is-offer .prod-title a { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.tno-flash-deal-wrapper.is-offer :is(.prod-price-row, .prod-price-row-simple) { min-height: 38px; margin: 8px 0 0; }
+.tno-flash-deal-wrapper.is-offer .prod-price-row-simple { display: flex; align-items: flex-end; justify-content: flex-end; }
+.tno-flash-deal-wrapper.is-offer .prod-price { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; margin-inline-start: auto; color: #28292C; font-family: yekanbakh, sans-serif; font-size: 17px; font-weight: 900; line-height: 20px; }
+.tno-flash-deal-wrapper.is-offer .prod-price del { color: #292C2D; font-size: 12px; line-height: 14px; }
+.tno-flash-deal-wrapper.is-offer .prod-price del bdi { font-size: 12px; font-weight: 800; line-height: 14px; }
+.tno-flash-deal-wrapper.is-offer .prod-price bdi { align-items: center; gap: 6px; line-height: 20px; }
+.tno-flash-deal-wrapper.is-offer .prod-price ins { display: flex; align-items: center; gap: 6px; }
+.tno-flash-deal-wrapper.is-offer .prod-price del .woocommerce-Price-currencySymbol { display: none; }
+.tno-flash-deal-wrapper.is-offer .prod-price :is(small, ins .woocommerce-Price-currencySymbol, bdi > .woocommerce-Price-currencySymbol) { color: #292C2D; font-family: 'Yekan Bakh', sans-serif; font-size: 12px; font-weight: 700; line-height: 20px; }
+.tno-flash-deal-wrapper.is-offer .prod-discount { min-width: 36px; padding: 0 5px; border-radius: 4px; background: var(--tno-sale, #E54B4B); font-size: 14px; font-weight: 700; line-height: 20px; text-align: center; }
+
+@media (max-width: 1024px) {
+    .is-center .tno-offer-side { gap: 16px; }
+    .is-center .widget-title { font-size: 20px; }
+    .tno-flash-swiper.tno-rows { --col-gap: var(--gap-t) !important; }
+}
+
+@media (max-width: 768px) {
+    .products-carousel-widget.is-center { gap: 12px 16px; margin: 0; }
+    .tno-flash-deal-wrapper.is-edge { padding: 0; }
+    .is-center .tno-offer-side { gap: 12px; }
+    .is-center :is(.widget-title, .see-all) { top: 2px; }
+    .is-center .off-timer .timer-box .value { top: 1px; }
+    .is-center .tno-offer-side:first-child { flex: 1 0 100%; }
+    .is-center .widget-title { font-size: 16px; font-weight: 800; line-height: 28px; }
+    .is-center .divider--end { display: none !important; }
+    .products-carousel-widget.is-center .offer-time-widget { order: 0; flex: none; }
+    .products-carousel-widget.is-center .see-all { order: 0; margin-inline-start: auto; font-size: 12px; font-weight: 700; }
+    .products-carousel-widget.is-center .off-timer { gap: 4px; font-size: 16px; }
+    .products-carousel-widget.is-center .offer-time-widget .timer-box { gap: 0; width: 32px; height: 32px; border-radius: 8px; }
+    .products-carousel-widget.is-center .offer-time-widget .timer-box .value { font-size: 12px; font-weight: 700; line-height: 14px; }
+    .products-carousel-widget.is-center .offer-time-widget .timer-box .label { position: static; margin: 0; color: #fff; font-size: 9px; font-weight: 500; line-height: 13px; }
+
+    .tno-flash-deal-wrapper.is-offer .prod-card { padding: 41px 11px 15px; }
+    .tno-flash-deal-wrapper.is-offer .prod-thumb { margin: 0; }
+    .tno-flash-deal-wrapper.is-offer .prod-thumb img { max-height: 150px; }
+    .tno-flash-deal-wrapper.is-offer .prod-title { font-size: 14px; font-weight: 500; }
+    .tno-flash-deal-wrapper.is-offer .prod-price { font-size: 16px; }
+    .tno-flash-deal-wrapper.is-offer .prod-price :is(del, del bdi) { font-size: 11px; }
+    .tno-flash-deal-wrapper.is-offer .prod-price-row { direction: rtl; }
+    .tno-flash-deal-wrapper.is-offer .tno-product-label { padding: 0 8px; font-size: 12px; line-height: 28px; }
+    .tno-flash-deal-wrapper.is-offer .prod-discount { min-width: 29px; padding: 0 4px; font-size: 12px; }
+}
+
+@media (max-width: 767px) {
+    .tno-flash-swiper.tno-rows { --col-gap: var(--gap-m) !important; }
+    .tno-flash-deal-wrapper.is-edge { padding: 0 20px 0 0; }
+    [dir="ltr"] .tno-flash-deal-wrapper.is-edge { padding: 0 0 0 20px; }
+}
+
+/* ==========================================================================
    TASTE BOX — hover product card (Figma design)
    Each product cell shows a white floating card above the box with the
    product title on the right and the old price / price / discount on the left,

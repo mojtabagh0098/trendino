@@ -11,6 +11,10 @@ class Elementor_TNO_Articles_Widget extends \TNO_Widget_Base {
 	public function get_icon() { return 'eicon-post-list'; }
 	public function get_categories() { return [ 'trendino' ]; }
 	
+	public function get_style_depends() {
+		return [ 'swiper' ];
+	}
+
 	public function get_script_depends() { return [ 'swiper', 'tno-widgets-script' ]; }
 
 	protected function register_controls() {
