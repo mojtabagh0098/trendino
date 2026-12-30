@@ -37,10 +37,10 @@ function tno_general_settings_section(): array {
 			'هویت سایت' => array(
 				'blogname'                => array( 'label' => 'نام سایت', 'type' => 'text', 'option' => 'blogname', 'required' => true, 'description' => 'در عنوان مرورگر، نتایج گوگل، ایمیل‌ها و فاکتور دیده می‌شود.' ),
 				'blogdescription'         => array( 'label' => 'معرفی کوتاه سایت', 'type' => 'text', 'option' => 'blogdescription', 'description' => 'یک جمله درباره فروشگاه؛ در عنوان صفحه اصلی کنار نام سایت می‌آید.' ),
-				'custom_logo'             => array( 'label' => 'لوگوی سایت', 'type' => 'media', 'default' => 0, 'description' => 'لوگوی هدر در دسکتاپ و موبایل. اگر لوگوی صفحه ورود و فاکتور را جدا انتخاب نکرده باشید، آنجا هم همین دیده می‌شود. PNG یا WebP با زمینه شفاف بهتر است.' ),
+				'custom_logo'             => array( 'label' => 'لوگوی سایت', 'type' => 'media', 'default' => 0, 'description' => 'لوگوی هدر در دسکتاپ و موبایل. اگر لوگوی صفحه ورود و فاکتور را جدا انتخاب نکرده باشید، آنجا هم همین دیده می‌شود. PNG یا WebP با زمینه شفاف بهتر است؛ وردپرس فایل SVG را نمی‌پذیرد.' ),
 				'tno_logo_height'         => array( 'label' => 'ارتفاع لوگو در دسکتاپ (پیکسل)', 'type' => 'number', 'default' => TNO_LOGO_HEIGHT, 'min' => 24, 'max' => 90, 'when' => array( 'custom_logo' => 'filled' ) ),
 				'tno_logo_height_mobile'  => array( 'label' => 'ارتفاع لوگو در موبایل (پیکسل)', 'type' => 'number', 'default' => TNO_LOGO_HEIGHT_MOBILE, 'min' => 20, 'max' => 78, 'when' => array( 'custom_logo' => 'filled' ) ),
-				'site_icon'               => array( 'label' => 'فاوآیکون', 'type' => 'media', 'option' => 'site_icon', 'default' => 0, 'square' => 512, 'description' => 'آیکون کنار عنوان صفحه در مرورگر و نتایج گوگل. تصویر مربع، بهتر است ۵۱۲ در ۵۱۲ پیکسل باشد.' ),
+				'site_icon'               => array( 'label' => 'فاوآیکون', 'type' => 'media', 'option' => 'site_icon', 'default' => 0, 'square' => 512, 'description' => 'آیکون کنار عنوان صفحه در مرورگر و نتایج گوگل. تصویر مربع PNG، بهتر است ۵۱۲ در ۵۱۲ پیکسل باشد. وردپرس فایل SVG را نمی‌پذیرد.' ),
 			),
 			'رنگ‌های قالب' => array(
 				'tno_color_primary' => array( 'label' => 'رنگ اصلی', 'type' => 'color', 'default' => $colors['tno_color_primary']['default'], 'on_white' => true, 'description' => 'سرمه‌ای قالب: فوتر، دکمه‌های اصلی، لینک‌ها و نوار اعلان.' ),
